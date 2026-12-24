@@ -71,6 +71,7 @@ h2{font-family:'Black Ops One',Impact,sans-serif;font-size:clamp(28px,8vw,54px);
 #cmd .dogstat{width:100%;text-align:center;font-size:11px;color:#e0cfae;letter-spacing:1px;margin-bottom:3px}
 #cmd .dogstat i s{background:#c8a070}
 #touch{position:fixed;inset:0;z-index:5;pointer-events:none}
+body.scr #touch{visibility:hidden}
 .tbtn{position:absolute;pointer-events:auto;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(20,24,16,.55);color:#fff;font:inherit;font-size:11px;letter-spacing:1px;display:flex;align-items:center;justify-content:center}
 .tbtn:active{background:rgba(214,169,60,.6)}
 @media (max-height:500px) and (orientation:landscape){ /* phone held sideways: buttons sit just above your thumbs and clear of the HUD */
@@ -133,6 +134,29 @@ h2{font-family:'Black Ops One',Impact,sans-serif;font-size:clamp(28px,8vw,54px);
 #ipad .call{border-left:4px solid}
 #ipad .calling{border:1px solid;animation:ipblink 1.2s infinite}#ipad .calling div{margin-top:4px;color:#dde6ee;font-style:italic}
 @keyframes ipblink{50%{opacity:.72}}
+.merit{margin:6px auto 16px;max-width:400px;border:1px solid #6b5a2a;background:rgba(40,32,8,.55);padding:10px 14px;text-align:left}
+.merit .mh{color:#ffd23f;font-size:19px;letter-spacing:3px;text-align:center;margin-bottom:6px}
+.merit .ml{display:grid;grid-template-columns:1fr auto;gap:2px 16px;font-size:13px;color:#c8c0a0}
+.merit .ml b{color:#ffd23f;font-weight:normal;text-align:right}
+.merit .mx{margin-top:7px;font-size:12px;color:#9aa58e;text-align:center}.merit .mx b{color:#ffd23f;font-weight:normal}
+.merit .rk{margin-top:8px;text-align:center;color:#3ddc84;letter-spacing:3px;font-size:15px;animation:rkp 1s ease-in-out infinite alternate}
+@keyframes rkp{from{text-shadow:0 0 4px rgba(61,220,132,.3)}to{text-shadow:0 0 14px rgba(61,220,132,.9)}}
+.rankline{margin:4px auto 10px;font-size:13px;color:#c8c0a0;letter-spacing:1px;max-width:420px}
+.rankline b{color:#ffd23f;font-weight:normal}.rankline small{display:block;color:#86907a;font-size:11px;margin-top:3px}
+.rkbar{height:4px;background:rgba(255,255,255,.1);margin:6px auto 0;max-width:300px}.rkbar i{display:block;height:100%;background:linear-gradient(90deg,#b8862a,#ffd23f)}
+.card.upcard{max-width:880px}
+.uptabs{display:flex;justify-content:center;flex-wrap:wrap}.uptabs .btn{font-size:14px;padding:9px 16px}.uptabs .btn small{display:block;font-size:10px;letter-spacing:1px;opacity:.75;text-transform:none}
+.upgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin:12px 0 8px;text-align:left}
+.upc{display:flex;gap:10px;align-items:center;border:1px solid #3a4430;background:rgba(12,16,11,.88);padding:9px 10px}
+.upc.got{border-color:#5a5a2a}.upc.max{border-color:#8a6d2a;background:rgba(40,32,8,.55)}
+.upi{font-size:24px;width:34px;text-align:center;flex:none;color:#ffd23f}
+.upt{flex:1;min-width:0}.upt b{color:#e8e0c0;letter-spacing:1px;font-size:13px;font-weight:normal;margin-right:6px}
+.pips{color:#ffd23f;letter-spacing:2px;font-size:11px;white-space:nowrap}
+.upd{font-size:11.5px;color:#9aa58e;margin-top:3px;line-height:1.35}.upn{font-size:11.5px;color:#d6d0a0;margin-top:2px;line-height:1.35}
+.btn.upb{flex:none;font-size:13px;padding:8px 10px;margin:0;letter-spacing:1px;min-width:74px}
+.upmax{flex:none;color:#ffd23f;font-size:11px;letter-spacing:2px;min-width:74px;text-align:center}
+.uphint{font-size:12px;color:#86907a;max-width:600px;margin:4px auto 10px;line-height:1.5}
+.uprow{margin:6px auto 10px;font-size:12px;color:#c8c0a0;max-width:560px;line-height:1.7}.uprow span{display:inline-block;margin:0 6px;color:#ffd23f}.uprow span.dim{color:#86907a}
 </style>
 </head>
 <body>
@@ -1453,7 +1477,7 @@ function takeArmoury(i) {
   const [w, , n] = a, W = WEAPONS[w];
   closeCmd(); c.used = true;
   P.weapons = { sdpistol: true, [w]: true }; // only ONE weapon out of the armoury
-  P.ammo[W.ammo] = Math.max(P.ammo[W.ammo], n); P.weapon = w;
+  P.ammo[W.ammo] = Math.max(P.ammo[W.ammo], ammoUp(W.ammo, n)); P.weapon = w;
   const k = WEAPON_ORDER.indexOf(w) + 1;
   msg(W.name + ' — press ' + k + (W.scope ? '. Hold right-click to scope' : W.silenced ? '. Silenced: guards barely hear it' : '. Loud: the whole base will hear it'), '#ffd23f'); sfx('ok');
 }
@@ -1879,7 +1903,7 @@ function updateCamera(e, dt) {
   e.percT -= dt;
   if (e.percT <= 0) {
     e.percT = .12;
-    const range = ALERTS[G.alert].sight * T.sight;
+    const range = ALERTS[G.alert].sight * T.sight * (L.camX || 1);
     let best = null, bd = 1e9;
     for (const h of hostilesOf('D')) { const d = guardSees(e, h, range, T.cone); if (d && d < bd) { bd = d; best = h; } }
     e.seen = best; e.seenD = bd; e.range = range;
@@ -2968,8 +2992,8 @@ function updatePlayer(dt) {
   const sprint = !P.aiming && (keys['shift'] || (touch.move && ml > .95 && !P.crouchT)) && P.stamina > .05 && ml > 0;
   P.crouch = (P.crouchT || keys['control']) && !sprint;
   const caf = G.mode === 'dir' && G.dir && G.dir.coffeeT > G.time; // the Director's coffee
-  P.stamina = clamp(P.stamina + (sprint ? -dt * (caf ? .15 : .45) : dt * .25), 0, 1);
-  const spd = 175 * (caf ? 1.15 : 1) * (sprint ? 1.55 : 1) * (P.crouch ? .55 : 1) * (P.aiming ? (W.scope ? .45 : .6) : 1) * (W.heavy ? .85 : 1);
+  P.stamina = clamp(P.stamina + (sprint ? -dt * (caf ? .15 : .45) : dt * .25 * (P.stamX || 1)), 0, 1);
+  const spd = 175 * (caf ? 1.15 : 1) * (P.legsX || 1) * (sprint ? 1.55 : 1) * (P.crouch ? .55 : 1) * (P.aiming ? (W.scope ? .45 : .6) : 1) * (W.heavy ? .85 : 1);
   moveCircle(P, mx * spd * dt, my * spd * dt);
   P.still = ml === 0; P.sprinting = sprint;
   if (ml > 0) { P.walk += dt * (sprint ? 16 : P.crouch ? 7 : 11); P.heading = Math.atan2(my, mx); }
@@ -3211,7 +3235,7 @@ function updateBullets(dt) {
 function startOp(i, diff) {
   closeIpad(); G.camView = null;
   hideScreen(); closePanel();
-  G.mode = 'op'; G.level = i; G.diff = diff; G.stats = newStats(); G.msgs = []; G.meltdown = 0; G.calm = 0; G.shake = 0; G.spawnT = 5; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.lastContact = 0; G.flashT = 0; G.time = 0;
+  G.mode = 'op'; G.awarded = false; G.level = i; G.diff = diff; G.stats = newStats(); G.msgs = []; G.meltdown = 0; G.calm = 0; G.shake = 0; G.spawnT = 5; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.lastContact = 0; G.flashT = 0; G.time = 0;
   bullets = []; particles = []; grenades = []; floaters = []; lights = []; smokes = [];
   const def = LEVELS[i];
   L = buildLevel(def, null, GDIFF[diff]);
@@ -3220,7 +3244,7 @@ function startOp(i, diff) {
   const c = JSON.parse(JSON.stringify(G.carry || defaultCarry()));
   P = { team: 'A', x: (def.player[0] + .5) * TS, y: (def.player[1] + .5) * TS, r: 11, maxhp: 100, angle: 0, heading: 0, cd: 0, kick: 0, hurt: 0, muzzle: 0, walk: 0, stamina: 1,
         keys: {}, crouch: false, crouchT: false, knife: 0, stepT: 0, dead: false, still: true, ...c };
-  classPerks(); G.mapOpen = false;
+  classPerks(); applyUpgrades(); G.mapOpen = false;
   OPS = []; SQ = null; INTEL = { A: null, D: null };
   const tier = diff;
   ALLY_NAMES.forEach((n, k) => { const s = slotFor(P, k, 3, -Math.PI / 2), o = makeOp(n, 'A', 'escort', tier, s.x, s.y, 'smgsd'); o.maxhp = o.hp = Math.round(o.maxhp * 1.15); collide(o); OPS.push(o); }); // your 5: same level as you, tougher than any soldier
@@ -3258,12 +3282,12 @@ function statsHTML(s) {
 function winScreen() {
   showScreen(`<div class="card"><h1 style="font-size:clamp(34px,9vw,64px)">EXTRACTED<span style="color:#4fd8ff">FORT IRONGATE HAS NO COMMANDER</span></h1>
     <p class="sub">The evac heli lifts off the north pad as the base goes up behind you. VIPER pockets the General's access card. GHOST doesn't say a word.<br>Mission complete${G.stats && G.stats.alarms === 0 ? ' — <b style="color:#4fd8ff">GHOST</b>: not one alarm' : ''}.</p>
-    ${statsHTML(G.totalStats)}<button class="btn" data-act="newop">Play Again</button><button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.newop);
+    ${statsHTML(G.totalStats)}${meritOp(true)}<button class="btn" data-act="newop">Play Again</button>${upBtn('op')}<button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.newop);
 }
 function deathScreen() {
   G.state = 'dead'; stopSiren();
   showScreen(`<div class="card"><h2 style="color:#ff3b3b">${esc(G.dieReason)}</h2><p class="sub">${esc(L.def.name)} — ${G.mode === 'dir' ? 'the shift is over' : 'mission failed'}.</p>
-    <button class="btn" data-act="retry">Retry</button><button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.retry);
+    ${G.mode === 'op' ? meritOp(false) : ''}<button class="btn" data-act="retry">Retry</button>${upBtn(G.mode)}<button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.retry);
 }
 
 /* ---------------- MODE: DEFEND (you + 3 rookies vs the intruder squad) ---------------- */
@@ -3286,7 +3310,7 @@ function defSpot(minD) {
 function startDef(i, diff, carry) {
   hideScreen(); closePanel(); closeIpad(); G.camView = null;
   G.mode = 'def'; G.level = i; G.diff = diff; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.reinfT = 0; G.lastContact = 0; G.flashT = 0; G.time = 0;
-  if (!carry) { G.stats = newStats(); G.dealt = 0; G.lost = 0; G.deaths = 0; G.defStart = performance.now(); G.defDeep = null; G.defMin = 65535; G.deepT = 0; }
+  if (!carry) { G.awarded = false; G.stats = newStats(); G.dealt = 0; G.lost = 0; G.deaths = 0; G.defStart = performance.now(); G.defDeep = null; G.defMin = 65535; G.deepT = 0; }
   G.msgs = []; G.meltdown = 0; G.calm = 0; G.shake = 0; G.spawnT = 5;
   bullets = []; particles = []; grenades = []; floaters = []; lights = []; smokes = [];
   const def = LEVELS[i];
@@ -3351,10 +3375,10 @@ function startDef(i, diff, carry) {
   const sp = defSpot(440);
   L.camp = { x: sp.x, y: sp.y }; // defenders' camp: retreat here to heal
   P = { team: 'D', x: sp.x, y: sp.y, r: 11, maxhp: 100, angle: Math.PI, heading: Math.PI, cd: 0, kick: 0, hurt: 0, muzzle: 0, walk: 0, stamina: 1, keys: {}, crouch: false, crouchT: false, knife: 0, stepT: 0, dead: false, respawn: 0, still: true, ...c };
-  classPerks(); G.mapOpen = false;
+  classPerks(); applyUpgrades(); G.mapOpen = false;
   if (carry && carry.php) P.hp = Math.min(P.maxhp, carry.php);
   ROOKIE_NAMES.forEach((n, k) => { const s = slotFor(P, k, 3, P.heading); const o = makeOp(n, 'D', 'escort', 3, s.x, s.y, 'rifle'); o.maxhp = o.hp = Math.round(o.maxhp * 1.3); o.armorX = .15; o.shield = true; collide(o); OPS.push(o); }); // 5 sergeants: HARD-rank, heavy armour
-  spawnK9(); k9Intro();
+  spawnK9(); k9Intro(); applyBaseUpgrades();
   G.htime = TIERS[diff].time * (def.ascii ? 2.5 : 1); // the whole base to cross: a longer shift
   G.alert = def.base;
   prerender(); computeFlow(); for (const o of OPS) if (o.role === 'lead') planIntruder(o);
@@ -3393,7 +3417,8 @@ function defEnd(win, reason) {
   showScreen(`<div class="card"><h2 style="color:${win ? '#3ddc84' : '#ff3b3b'}">${win ? 'BASE DEFENDED' : 'THEY GOT AWAY'}</h2>
     <p class="sub">${esc(reason)}<br>${esc(L.def.name)} · Intruders: <span style="color:${T.color}">${T.name} ${'★'.repeat(T.stars)}</span></p>
     <div class="stats"><span>CLOSEST THEY GOT</span><b>${esc(G.defDeep || 'THE FENCE')}</b><span>TIME</span><b>${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}</b><span>INTRUDERS DOWN</span><b>${down} / ${OPS.filter(o => o.team === 'A').length}</b><span>DAMAGE TO INTRUDERS</span><b>${Math.round(G.dealt || 0)}</b><span>BASE PERSONNEL LOST</span><b>${G.lost || 0}</b><span>YOUR DEATHS</span><b>${G.deaths || 0}</b></div>
-    <button class="btn" data-act="dstart">Play Again</button><button class="btn alt" data-act="defmenu">Change Difficulty</button><button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.dstart);
+    ${awardMerit([win && ['Base defended', 150], ['Intruders down × ' + down, down * (win ? 4 : 3)]])}
+    <button class="btn" data-act="dstart">Play Again</button>${upBtn('def')}<button class="btn alt" data-act="defmenu">Change Difficulty</button><button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.dstart);
 }
 
 // The camera is always centred on you.
@@ -4149,10 +4174,10 @@ panel.addEventListener('click', e => { if (e.target === panel && panelCtx && pan
 const screen = document.getElementById('screen');
 let screenPrimary = null;
 function showScreen(html, primary) {
-  screen.innerHTML = html; screen.classList.remove('hidden'); screenPrimary = primary || null;
+  screen.innerHTML = html; screen.classList.remove('hidden'); screenPrimary = primary || null; document.body.classList.add('scr'); // menus: no touch buttons ghosting through
   screen.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { audioInit(); ACTIONS[b.dataset.act](b.dataset.arg); }));
 }
-function hideScreen() { screen.classList.add('hidden'); screenPrimary = null; }
+function hideScreen() { screen.classList.add('hidden'); screenPrimary = null; document.body.classList.remove('scr'); }
 
 const ACTIONS = {
   opmenu: () => opMenu(),
@@ -4184,8 +4209,8 @@ function menu() {
       <div class="code" style="color:#ff3b3b;border-color:#ff3b3b">RED · ALARM</div>
       <div class="code" style="color:#c070ff;border-color:#c070ff">BLACK · SELF-DESTRUCT / BUNKER LOCKDOWN</div>
     </div>
-    <p class="sub">Fort Irongate: one huge base, fence to fence — bunker, airfield, HQ, barracks, motor pool, kennels.<br>Sneak in with your squad, hold the base against an army, or run the whole place as the Director.</p>
-    <button class="btn" data-act="opmenu">▶ Infiltrate</button><button class="btn" data-act="defmenu" style="border-color:#3ddc84">⛨ Defend the Base</button><button class="btn" data-act="dirmenu" style="border-color:#c070ff">★ The Director</button>
+    <p class="sub">Fort Irongate: one huge base, fence to fence — bunker, airfield, HQ, barracks, motor pool, kennels.<br>Sneak in with your squad, hold the base against an army, or run the whole place as the Director.</p>${rankLine()}
+    <button class="btn" data-act="opmenu">▶ Infiltrate</button><button class="btn" data-act="defmenu" style="border-color:#3ddc84">⛨ Defend the Base</button><button class="btn" data-act="dirmenu" style="border-color:#c070ff">★ The Director</button><br>${upBtn('menu')}
     <div class="lbl">CLASS</div>${classButtons()}
     <div class="keys">
       <b>WASD</b><span>move · SHIFT sprint (loud) · C crouch (quiet)</span>
@@ -4258,6 +4283,181 @@ function classButtons() {
     `</div><div style="font-size:12px;color:#9aa58e;margin:4px auto 8px;max-width:560px">${CLASSES[cls()].desc}</div>`;
 }
 
+
+/* ================= MERIT + UPGRADES (saved on this device) =================
+   Every mission, defense and shift pays out MERIT. Spend it on upgrades that stay:
+   YOU (every mode) and FORT IRONGATE (the base: THE DIRECTOR; cameras and dogs in DEFEND too). */
+const SAVE = (() => {
+  const d = { merit: 0, total: 0, up: {} };
+  try {
+    const s = JSON.parse(localStorage.getItem('irongate_save') || 'null');
+    if (s && typeof s === 'object') {
+      d.merit = Math.max(0, Math.floor(+s.merit || 0)); d.total = Math.max(d.merit, Math.floor(+s.total || 0));
+      if (s.up && typeof s.up === 'object') for (const k in s.up) d.up[k] = Math.max(0, Math.floor(+s.up[k] || 0));
+    }
+  } catch (e) {}
+  return d;
+})();
+function saveGame() { try { localStorage.setItem('irongate_save', JSON.stringify(SAVE)); } catch (e) {} }
+const UPGRADES = [
+  { k: 'kevlar',  tab: 'you',  icon: '🦺', name: 'KEVLAR WEAVE',          max: 3, cost: [60, 120, 200], what: 'Start every mission with more armour', desc: l => '+' + 15 * l + ' armour at the start' },
+  { k: 'medic',   tab: 'you',  icon: '✚',  name: 'FIELD MEDIC',           max: 3, cost: [80, 150, 240], what: 'More health', desc: l => '+' + 10 * l + ' max health' },
+  { k: 'bando',   tab: 'you',  icon: '💣', name: 'BANDOLIER',             max: 2, cost: [100, 220],     what: 'Extra grenades', desc: l => '+' + l + ' frag, smoke and flashbang' },
+  { k: 'legs',    tab: 'you',  icon: '👟', name: 'CONDITIONING',          max: 3, cost: [70, 140, 220], what: 'Faster on your feet', desc: l => '+' + 6 * l + '% speed · stamina refills ' + 25 * l + '% faster' },
+  { k: 'ammo',    tab: 'you',  icon: '📦', name: 'AMMO CACHE',            max: 2, cost: [60, 140],      what: 'More rounds for every gun', desc: l => '+' + 30 * l + '% ammo (MP5, M4, LMG, shotgun) · +' + l + ' rocket' },
+  { k: 'k9',      tab: 'you',  icon: '🐕', name: 'K9 TRAINING',           max: 3, cost: [90, 170, 260], what: 'REX gets tougher (DOG HANDLER class)', desc: l => 'REX: +' + 25 * l + '% health · bites ' + 15 * l + '% harder' },
+  { k: 'cams',    tab: 'base', icon: '📹', name: 'HD CAMERAS',            max: 3, cost: [80, 160, 260], what: 'Better cameras all over the base', desc: l => 'cameras see ' + 15 * l + '% farther · ' + 50 * l + '% tougher' },
+  { k: 'detail',  tab: 'base', icon: '👥', name: 'PROTECTIVE DETAIL',     max: 2, cost: [150, 300],     what: 'A bigger, tougher bodyguard team', desc: l => 'a third bodyguard, AGENT REYES' + (l >= 2 ? ' · every bodyguard +25% health and heavier armour' : '') },
+  { k: 'sentry',  tab: 'base', icon: '🎯', name: 'BUNKER SENTRIES',       max: 2, cost: [120, 240],     what: 'More sentry guns in CODE BLACK', desc: l => '+' + l + ' sentry gun' + (l > 1 ? 's' : '') + ' in the airlock (' + (2 + l) + ' total)' },
+  { k: 'doors',   tab: 'base', icon: '🚪', name: 'REINFORCED BLAST DOORS', max: 3, cost: [100, 180, 280], what: 'Tougher bunker doors', desc: l => 'drills and torches take ' + 30 * l + '% longer' },
+  { k: 'hotline', tab: 'base', icon: '☎️', name: 'HOTLINE',               max: 3, cost: [90, 170, 250], what: 'Backup gets there sooner', desc: l => 'every backup team arrives ' + 15 * l + '% sooner' },
+  { k: 'kennel',  tab: 'base', icon: '🐾', name: 'KENNEL PROGRAM',        max: 2, cost: [100, 220],     what: 'Tougher base dogs, more K9 teams', desc: l => 'base dogs +' + 40 * l + '% health' + (l >= 2 ? ' · 2 extra K9 teams on patrol' : '') },
+  { k: 'drone',   tab: 'base', icon: '🛰️', name: 'RECON DRONE',           max: 1, cost: [200],          what: 'A drone you launch from the iPad', desc: () => 'iPad CODES tab: launch it and every intruder shows up for 10s (60s recharge)' },
+  { k: 'ups',     tab: 'base', icon: '🔋', name: 'BACKUP BATTERIES',      max: 1, cost: [140],          what: 'Blackouts don\'t last', desc: () => 'after a blackout the cameras come back on their own in 20s' },
+  { k: 'armory',  tab: 'base', icon: '⚔️', name: 'DIRECTOR\'S ARMORY',    max: 2, cost: [90, 180],      what: 'Better guns for the Director', desc: l => 'you start with an M4' + (l >= 2 ? ' and an LMG (+150 rounds)' : '') },
+];
+const upLv = k => { const u = UPGRADES.find(x => x.k === k); return u ? Math.min(u.max, SAVE.up[k] | 0) : 0; };
+const RANKS = [[0, 'RECRUIT'], [250, 'CORPORAL'], [700, 'SERGEANT'], [1400, 'LIEUTENANT'], [2400, 'CAPTAIN'], [3800, 'MAJOR'], [5600, 'COLONEL'], [8000, 'GENERAL'], [11000, 'FIVE-STAR GENERAL']];
+const rankOf = t => { let i = 0; for (let k = 0; k < RANKS.length; k++) if (t >= RANKS[k][0]) i = k; return i; };
+const DIFF_X = [1, .8, 1, 1.35, 1.8]; // merit multiplier by difficulty
+function rankLine() {
+  const i = rankOf(SAVE.total), nx = RANKS[i + 1], pct = nx ? Math.round((SAVE.total - RANKS[i][0]) / (nx[0] - RANKS[i][0]) * 100) : 100;
+  return `<div class="rankline">RANK <b>${RANKS[i][1]}</b> · <b>◆ ${SAVE.merit}</b> MERIT TO SPEND<div class="rkbar" title="${nx ? nx[1] + ' at ' + nx[0] + ' merit earned' : 'top rank'}"><i style="width:${pct}%"></i></div><small>${nx ? 'next rank: ' + nx[1] + ' (' + (nx[0] - SAVE.total) + ' more merit)' : 'the highest rank there is'}</small></div>`;
+}
+// paid once per run, from the end screen: [[label, amount], ...] × the difficulty multiplier
+function awardMerit(lines) {
+  if (G.awarded) return G.awardHTML || '';
+  G.awarded = true;
+  lines = lines.filter(Boolean).map(([l, n]) => [l, Math.max(0, Math.round(n))]).filter(([, n]) => n > 0);
+  const x = DIFF_X[G.diff] || 1, raw = lines.reduce((s, [, n]) => s + n, 0), tot = Math.round(raw * x), r0 = rankOf(SAVE.total);
+  SAVE.merit += tot; SAVE.total += tot; saveGame();
+  const r1 = rankOf(SAVE.total);
+  G.awardHTML = `<div class="merit"><div class="mh">◆ MERIT +${tot}</div>
+    ${lines.length ? `<div class="ml">${lines.map(([l, n]) => `<span>${esc(l)}</span><b>+${n}</b>`).join('')}</div>` : '<div class="mx">Nothing earned this time — kills, takedowns and waves pay out.</div>'}
+    ${tot ? `<div class="mx">× ${x} for ${TIERS[G.diff] ? TIERS[G.diff].name : 'this'} difficulty · you have <b>◆ ${SAVE.merit}</b> to spend</div>` : ''}
+    ${r1 > r0 ? `<div class="rk">★ PROMOTED: ${RANKS[r1][1]} ★</div>` : ''}</div>`;
+  if (r1 > r0) setTimeout(() => sfx('ok'), 350);
+  return G.awardHTML;
+}
+const upBtn = from => `<button class="btn alt" data-act="ups" data-arg="${from}">◆ Upgrades${SAVE.merit ? ' · ' + SAVE.merit : ''}</button>`;
+function upgradesScreen(tab) {
+  if (tab) G.upTab = tab; if (!G.upTab) G.upTab = 'you';
+  const sc = screen.scrollTop, list = UPGRADES.filter(u => u.tab === G.upTab);
+  const owned = UPGRADES.reduce((s, u) => s + u.cost.slice(0, upLv(u.k)).reduce((a, b) => a + b, 0), 0);
+  showScreen(`<div class="card upcard"><h2 style="color:#d6a93c">◆ UPGRADES</h2>${rankLine()}
+    <div class="uptabs"><button class="btn ${G.upTab === 'you' ? '' : 'alt'}" data-act="uptab" data-arg="you">YOU<small>every mode</small></button><button class="btn ${G.upTab === 'base' ? '' : 'alt'}" data-act="uptab" data-arg="base">FORT IRONGATE<small>the Director · Defend</small></button></div>
+    <div class="upgrid">${list.map(upCardHTML).join('')}</div>
+    <div class="uphint">${G.upTab === 'you' ? 'Your own gear and training — they work in Infiltrate, Defend and as the Director.' : 'The base itself. All of it works for THE DIRECTOR; HD cameras and the kennels help in DEFEND too.'} Merit comes from every mission: kills, takedowns, waves survived, wins — more on harder difficulties.</div>
+    <button class="btn" data-act="upback">Back</button>${owned ? `<button class="btn alt" data-act="uprefund" style="font-size:12px;padding:8px 12px">↺ Refund all (◆ ${owned})</button>` : ''}</div>`, ACTIONS.upback);
+  screen.scrollTop = sc;
+}
+function upCardHTML(u) {
+  const lv = upLv(u.k), maxed = lv >= u.max, cost = maxed ? 0 : u.cost[lv], can = !maxed && SAVE.merit >= cost;
+  return `<div class="upc${maxed ? ' max' : lv ? ' got' : ''}"><div class="upi">${u.icon}</div><div class="upt"><b>${esc(u.name)}</b><span class="pips">${'■'.repeat(lv)}${'□'.repeat(u.max - lv)}</span>
+    <div class="upd">${lv ? 'NOW: ' + esc(u.desc(lv)) : esc(u.what)}</div>${maxed ? '' : `<div class="upn">${lv ? 'NEXT: ' : '→ '}${esc(u.desc(lv + 1))}</div>`}</div>
+    ${maxed ? '<span class="upmax">MAXED</span>' : `<button class="btn upb${can ? '' : ' alt'}" data-act="buy" data-arg="${u.k}" ${can ? '' : 'disabled'}>◆ ${cost}</button>`}</div>`;
+}
+function buyUpgrade(k) {
+  const u = UPGRADES.find(x => x.k === k); if (!u) return;
+  const lv = upLv(k); if (lv >= u.max) return;
+  const cost = u.cost[lv]; if (SAVE.merit < cost) { sfx('deny'); return; }
+  SAVE.merit -= cost; SAVE.up[k] = lv + 1; saveGame(); sfx('ok');
+  upgradesScreen();
+}
+function refundUpgrades() {
+  let back = 0; for (const u of UPGRADES) back += u.cost.slice(0, upLv(u.k)).reduce((a, b) => a + b, 0);
+  SAVE.merit += back; SAVE.up = {}; saveGame(); sfx('beep'); upgradesScreen();
+}
+Object.assign(ACTIONS, {
+  ups: from => { G.upBack = { dir: dirMenu, def: defMenu, op: opMenu }[from] || menu; upgradesScreen(); },
+  uptab: t => upgradesScreen(t),
+  buy: k => buyUpgrade(k),
+  uprefund: () => refundUpgrades(),
+  upback: () => (G.upBack || menu)(),
+});
+// YOUR upgrades: put them on whoever you are this mission (after the class perks)
+function applyUpgrades() {
+  const md = upLv('medic'), kv = upLv('kevlar'), bd = upLv('bando'), am = upLv('ammo'), lg = upLv('legs');
+  if (md) { P.maxhp += 10 * md; P.hp = Math.min(P.maxhp, (P.hp || 0) + 10 * md); }
+  if (kv) P.armor = Math.min(200, (P.armor || 0) + 15 * kv);
+  if (bd) for (const g of ['frag', 'smoke', 'flash']) P.gadgets[g] = (P.gadgets[g] || 0) + bd;
+  if (am) { for (const k of ['smg', 'rifle', 'shells']) if (P.ammo[k] > 0) P.ammo[k] = Math.round(P.ammo[k] * (1 + .3 * am)); if (P.ammo.rockets > 0) P.ammo.rockets += am; }
+  P.legsX = 1 + .06 * lg; P.stamX = 1 + .25 * lg;
+}
+const ammoUp = (kind, n) => kind === 'sniper' ? n : kind === 'rockets' ? n + upLv('ammo') : Math.round(n * (1 + .3 * upLv('ammo')));
+// FORT IRONGATE upgrades: the base is yours (Director; cameras and dogs in Defend too)
+function applyBaseUpgrades() {
+  const cl = upLv('cams'), kl = upLv('kennel');
+  L.camX = 1 + .15 * cl;
+  if (kl >= 2) addK9Teams(2);
+  for (const e of L.enemies) {
+    if (cl && ETYPES[e.type].cam) e.maxhp = e.hp = e.hp * (1 + .5 * cl);
+    if (kl && e.type === 'dog') e.maxhp = e.hp = e.hp * (1 + .4 * kl);
+  }
+}
+function addK9Teams(n) { // turn a couple more patrolling guards into dog handlers
+  const cand = L.enemies.filter(e => e.type === 'guard' && e.route && !e.station && !e.bodyguard && !e.sleep && !e.dog && (!P || Math.hypot(e.x - P.x, e.y - P.y) > 10 * TS));
+  for (let k = 0; k < n && cand.length; k++) {
+    const e = cand.splice(Math.floor(Math.random() * cand.length), 1)[0], hk = e.maxhp / ETYPES.guard.hp;
+    Object.assign(e, { type: 'handler', hp: ETYPES.handler.hp * hk, maxhp: ETYPES.handler.hp * hk, r: ETYPES.handler.r });
+    const dg = makeEnemy('dog', e.x - 7, e.y + 7, null, gd()); dg.leash = e; dg.angle = e.angle; e.dog = dg; L.enemies.push(dg);
+  }
+}
+const bgNames = () => BG_NAMES.concat(upLv('detail') >= 1 ? ['AGENT REYES'] : []);
+const bgWord = () => ['no', 'one', 'two', 'three', 'four'][bgNames().length] + ' bodyguards';
+const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+function dirUpLine() {
+  const got = UPGRADES.filter(u => u.tab === 'base' && upLv(u.k));
+  return `<div class="uprow">BASE UPGRADES: ${got.length ? got.map(u => `<span>${u.icon} ${esc(u.name)}${u.max > 1 ? ' ' + ROMAN[upLv(u.k)] : ''}</span>`).join('') : '<span class="dim">none yet — every shift pays MERIT</span>'}</div>`;
+}
+const backupEta = k => Math.round(BACKUP[k].eta * (G.diff >= 4 ? 1.15 : 1) * (1 - .15 * upLv('hotline')));
+function meritOp(win) {
+  const s = (win ? G.totalStats : G.stats) || G.stats || newStats();
+  return awardMerit([win && ['Extracted', 120], ['Kills × ' + s.kills, s.kills * 2], ['Silent takedowns × ' + s.takedowns, s.takedowns * 3], win && s.alarms === 0 && ['GHOST — not one alarm', 60]]);
+}
+// the recon drone (upgrade): lifts off the bunker pad, laps the base, every intruder shows up
+function dirDrone() {
+  const W = G.dir; if (!W || !upLv('drone')) return;
+  if (W.droneCd > G.time) { msg('Drone recharging — ' + Math.ceil(W.droneCd - G.time) + 's', '#86907a'); sfx('deny'); return; }
+  const pad = tileC(18, 7);
+  W.droneT = G.time + 10; W.droneCd = G.time + 60; W.drone = { t0: G.time, x0: pad.x, y0: pad.y, x: pad.x, y: pad.y };
+  const n = OPS.filter(o => o.team === 'A' && o.state === 'ok').length;
+  msg('🛰 RECON DRONE UP — ' + (n ? n + ' intruder' + (n > 1 ? 's' : '') + ' on your screen for 10s' : 'nobody out there right now'), '#4fd8ff'); sfx('ok');
+  dirLog('Recon drone launched (10s).', '#4fd8ff');
+}
+function droneCardHTML() {
+  const W = G.dir, up = W.droneT > G.time, cd = W.droneCd > G.time;
+  return `<div class="ipcard"><div class="iph">🛰 RECON DRONE</div><div class="iprow"><span class="grow">${up ? '<b style="color:#4fd8ff">IN THE AIR · ' + Math.ceil(W.droneT - G.time) + 's</b> — every intruder is on your screen' : cd ? 'recharging ' + Math.ceil(W.droneCd - G.time) + 's' : 'ready on the bunker pad · works from anywhere'}</span><button class="ipb sm blue" data-ip="drone" ${cd ? 'disabled' : ''}>LAUNCH</button></div></div>`;
+}
+function droneTick() { // where the drone is this frame (a lap around the base after it climbs off the pad)
+  const W = G.dir, d = W.drone; if (!d) return null;
+  const t = G.time - d.t0; if (t > 11.5) { W.drone = null; return null; }
+  const cx = 60 * TS, cy = 46 * TS, a = -2.3 + t * .52, ox = cx + Math.cos(a) * 1250, oy = cy + Math.sin(a) * 900;
+  const k = Math.min(1, t / 1.6), e = k * k * (3 - 2 * k), out = t > 10 ? (t - 10) / 1.5 : 0;
+  d.x = d.x0 + (ox - d.x0) * e; d.y = d.y0 + (oy - d.y0) * e - out * 300;
+  return { x: d.x, y: d.y, h: Math.min(1, t / 1.2) * (1 - out), t };
+}
+function drawDrone(now, inView) {
+  const p = droneTick(); if (!p) return;
+  if (p.t < 10) { // scanner pulses
+    for (let i = 0; i < 2; i++) { const k = ((now * .7 + i * .5) % 1); ctx.strokeStyle = `rgba(79,216,255,${(1 - k) * .35})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 40 + k * 700, 0, TAU); ctx.stroke(); }
+  }
+  if (!inView(p.x, p.y, 80)) return;
+  const sh = 10 + p.h * 26;
+  ctx.save(); ctx.translate(p.x, p.y);
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(sh, sh * 1.2, 14, 9, 0, 0, TAU); ctx.fill();
+  ctx.rotate(now * .4);
+  ctx.strokeStyle = '#2b3138'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-12, -12); ctx.lineTo(12, 12); ctx.moveTo(12, -12); ctx.lineTo(-12, 12); ctx.stroke();
+  for (const [px, py] of [[-12, -12], [12, -12], [12, 12], [-12, 12]]) {
+    ctx.fillStyle = 'rgba(200,220,230,.22)'; ctx.beginPath(); ctx.arc(px, py, 8, 0, TAU); ctx.fill();
+    const r = now * 47 + px; ctx.strokeStyle = 'rgba(230,240,245,.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px + Math.cos(r) * 8, py + Math.sin(r) * 8); ctx.lineTo(px - Math.cos(r) * 8, py - Math.sin(r) * 8); ctx.stroke();
+  }
+  ctx.fillStyle = '#3a424a'; ctx.fillRect(-6, -5, 12, 10); ctx.fillStyle = '#4fd8ff'; ctx.beginPath(); ctx.arc(0, 3, 2.4, 0, TAU); ctx.fill();
+  ctx.fillStyle = Math.sin(now * 9) > 0 ? '#ff3b3b' : '#4a0a0a'; ctx.beginPath(); ctx.arc(0, -6, 1.8, 0, TAU); ctx.fill();
+  ctx.restore();
+  ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#4fd8ff'; ctx.fillText('RECON DRONE', p.x, p.y - 26);
+}
+
 /* ================= K9 PARTNER (Dog Handler class) ================= */
 let K9 = null;
 const K9_MODE = { heel: 'HEELING', stay: 'STAYING · GUARDING THE SPOT', sic: 'ATTACKING', bark: 'BARKING · LURE', guard: 'GUARD DUTY · PROTECTING YOU', fetch: 'FETCHING', track: 'TRACKING A SCENT' };
@@ -4278,7 +4478,8 @@ function spawnK9() {
   K9 = null;
   if (cls() !== 'handler' || !P) { syncTouch(); return; }
   const s = slotFor(P, 1, 2, P.heading || 0);
-  K9 = { k9: true, name: 'REX', team: P.team, x: s.x, y: s.y, r: 10, hp: 150, maxhp: 150, angle: P.angle || 0, state: 'ok', downT: 0, mode: 'heel', target: null, goal: null,
+  const kh = Math.round(150 * (1 + .25 * upLv('k9')));
+  K9 = { k9: true, name: 'REX', team: P.team, x: s.x, y: s.y, r: 10, hp: kh, maxhp: kh, biteX: 1 + .15 * upLv('k9'), angle: P.angle || 0, state: 'ok', downT: 0, mode: 'heel', target: null, goal: null,
     cd: 0, anim: 0, walk: 0, vx: 0, vy: 0, pf: new Uint16Array(L.w * L.h), pfKey: -1, barkN: 0, barkT: 0, sniffCd: 0, barkCd: 0, trackCd: 0, sniffT: 0, sicT: 0,
     crouch: false, still: true, hurt: 0, lunge: 0, smellT: 0, stuckT: 0, stayX: s.x, stayY: s.y, growlT: -9, carry: null, goalItem: null, fetchT: 0, trail: [], guardSaid: -99 };
   collide(K9); syncTouch();
@@ -4344,7 +4545,7 @@ function updateSic(dt, back) {
   if (k.cd > 0) return;
   k.lunge = .18; k.cd = .85;
   const src = { team: k.team, who: k, x: k.x, y: k.y };
-  if (t.op) { sfx('bark', shotVol(k.x, k.y)); hurtOp(t, 30, src); t.stun = Math.max(t.stun || 0, .4); return; }
+  if (t.op) { sfx('bark', shotVol(k.x, k.y)); hurtOp(t, 30 * (k.biteX || 1), src); t.stun = Math.max(t.stun || 0, .4); return; }
   const T = ETYPES[t.type];
   if (T.tk && t.type !== 'boss' && (t.state !== 'combat' || t.stun > 0 || t.sleep)) { // never saw him coming: silent takedown
     sfx('knife'); burst(t.x, t.y, '#9b1026', 10, 90, .4, 3); floater(t.x, t.y - 20, 'K9 TAKEDOWN', '#c8a070'); G.stats.takedowns++;
@@ -4353,7 +4554,7 @@ function updateSic(dt, back) {
     cine({ key: 'k9td', focus: () => K9, title: 'K9 TAKEDOWN', sub: 'REX dropped the ' + nm + ' without a sound', dur: 1.7, slow: .22, zoom: 1.9, gap: 12 });
     return;
   }
-  sfx('bark', shotVol(k.x, k.y)); damageEnemy(t, 32, src, true);
+  sfx('bark', shotVol(k.x, k.y)); damageEnemy(t, 32 * (k.biteX || 1), src, true);
   if (t.type !== 'boss' && L.enemies.includes(t)) t.stun = Math.max(t.stun, .45); // pinned: can't shoot while he's on him
   if (G.mode === 'op') noiseEvent(k.x, k.y, 220, k.team, false);
 }
@@ -4822,7 +5023,7 @@ function cutFence(cells) {
 // --------- setup
 function startDir(diff) {
   hideScreen(); closePanel(); closeCmd(); closeIpad();
-  G.mode = 'dir'; G.level = 0; G.diff = diff; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.reinfT = 0; G.lastContact = 0; G.flashT = 0; G.time = 0;
+  G.mode = 'dir'; G.awarded = false; G.level = 0; G.diff = diff; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.reinfT = 0; G.lastContact = 0; G.flashT = 0; G.time = 0;
   G.stats = newStats(); G.dealt = 0; G.lost = 0; G.deaths = 0; G.defStart = performance.now(); G.camView = null; G.cine = null;
   G.msgs = []; G.meltdown = 0; G.calm = 0; G.shake = 0; G.spawnT = 5; G.mapOpen = false;
   bullets = []; particles = []; grenades = []; floaters = []; lights = []; smokes = [];
@@ -4845,10 +5046,14 @@ function startDir(diff) {
   P = { team: 'D', x: st.x, y: st.y, r: 11, maxhp: 100, hp: 100, armor: 100, angle: 0, heading: 0, cd: 0, kick: 0, hurt: 0, muzzle: 0, walk: 0, stamina: 1,
     keys: { green: true, yellow: true, red: true }, crouch: false, crouchT: false, knife: 0, stepT: 0, dead: false, respawn: 0, still: true, cls: 'director',
     weapons: { sdpistol: true, smgsd: true }, weapon: 'smgsd', ammo: { smg: 300, rifle: 0, shells: 0, sniper: 0, rockets: 0 }, gadgets: { frag: 1, smoke: 2, flash: 2 }, gadget: 'smoke' };
-  BG_NAMES.forEach((n, k) => { const s = slotFor(P, k, 2, 0); const o = makeOp(n, 'D', 'escort', 3, s.x, s.y, 'rifle'); o.maxhp = o.hp = Math.round(o.maxhp * 1.45); o.armorX = .15; o.bodyguard = true; collide(o); OPS.push(o); });
+  const ar = upLv('armory'); if (ar >= 1) { P.weapons.rifle = true; P.ammo.rifle = 210; P.weapon = 'rifle'; } if (ar >= 2) { P.weapons.lmg = true; P.ammo.rifle = 360; }
+  applyUpgrades();
+  const bgs = bgNames(), dt2 = upLv('detail') >= 2;
+  bgs.forEach((n, k) => { const s = slotFor(P, k, bgs.length, 0); const o = makeOp(n, 'D', 'escort', 3, s.x, s.y, 'rifle'); o.maxhp = o.hp = Math.round(o.maxhp * 1.45 * (dt2 ? 1.25 : 1)); o.armorX = dt2 ? .22 : .15; o.bodyguard = true; collide(o); OPS.push(o); });
   G.dir = { wave: 0, waves: DIR_WAVE_COUNT[diff] || 4, phase: 'prep', t: 30, black: 2, blackOn: false, drillTeam: false, intel: { x: P.x, y: P.y, t: 0 }, intelT: 0, pingT: 30, decoyT: 0,
     calls: {}, backups: [], helis: [], paCd: 0, paT: 0, pa: null, sel: [], log: [], power: true, coffeeT: 0, medT: -99, lockerWave: -1, jamT: 0, jamCd: 0, drill: {},
     hqLock: false, lostT: 0, names: 0, leads: 0, moraleT: 0, strikes: 0, kills: 0, calledN: 0, blackUsed: 0, entries: [], sirenOn: false, strikeT: 0, strike: null, start: performance.now() };
+  applyBaseUpgrades();
   for (const e of L.enemies) if (!ETYPES[e.type].cam) e.post = { hx: e.hx, hy: e.hy, route: e.route, rover: e.rover, station: e.station, baseA: e.baseA };
   G.dir.cams = L.enemies.filter(e => ETYPES[e.type].cam); // every camera keeps its number all shift
   G.alert = 'GREEN';
@@ -4858,7 +5063,7 @@ function startDir(diff) {
   dirLog('Shift started. ' + G.dir.waves + ' attack waves expected. First contact in 30s.', '#d6a93c');
   const lvl = L;
   setTimeout(() => L === lvl && G.state === 'play' && msg('Your iPad runs the base: ' + padKey() + ' — cameras, orders, PA, alert codes, blast doors. The red phone is in the bunker.', '#d6a93c'), 3800);
-  cine({ key: 'dirin', focus: { x: P.x, y: P.y }, title: 'THE DIRECTOR', sub: 'Two bodyguards. A whole base. Someone is coming for you tonight.', color: '#d6a93c', dur: 2.6, zoom: 1.25, slow: 1, force: true, tag: '◆ FORT IRONGATE' });
+  cine({ key: 'dirin', focus: { x: P.x, y: P.y }, title: 'THE DIRECTOR', sub: bgWord()[0].toUpperCase() + bgWord().slice(1) + '. A whole base. Someone is coming for you tonight.', color: '#d6a93c', dur: 2.6, zoom: 1.25, slow: 1, force: true, tag: '◆ FORT IRONGATE' });
   last = performance.now();
 }
 function dirLog(text, c) { const W = G.dir; if (!W) return; W.log.unshift({ t: G.time, text, c: c || '#c8d0d8' }); if (W.log.length > 40) W.log.length = 40; ipadDirty(); }
@@ -4902,6 +5107,7 @@ function powerCut() {
   banner('BLACKOUT', 'THE INTRUDERS CUT THE MAIN POWER — CAMERAS DOWN · restart the backup generator in the bunker', '#ff3b3b', 3.4);
   sfx('deny'); shake(6); dirLog('POWER CUT — every camera is dark. Backup generator: bunker, generator room.', '#ff3b3b');
   if (G.camView) G.camView = null;
+  if (upLv('ups')) { W.upsAt = G.time + 20; setTimeout(() => G.dir === W && msg('🔋 BACKUP BATTERIES: the cameras come back on their own in 20s', '#ffd23f'), 1500); }
 }
 function powerOn() {
   const W = G.dir; if (W.power) { msg('The power is already on', '#86907a'); return; }
@@ -4915,6 +5121,7 @@ function dirUpdate(dt) {
   const W = G.dir; if (!W) return false;
   const army = OPS.filter(o => o.team === 'A' && o.state === 'ok');
   if (W.cutAt && G.time >= W.cutAt) { W.cutAt = 0; if (W.power && army.length) powerCut(); }
+  if (W.upsAt && G.time >= W.upsAt) { W.upsAt = 0; if (!W.power) { powerOn(); msg('🔋 BACKUP BATTERIES: cameras are back', '#ffd23f'); } }
   // waves
   if (W.phase === 'prep' || W.phase === 'break') {
     const before = Math.ceil(W.t); W.t -= dt;
@@ -4990,7 +5197,7 @@ function dirUpdate(dt) {
     for (const o of near) { o.atGate = true; o.gateT = (o.gateT || 0) + dt; }
     const drills = near.filter(o => o.driller).length, torches = near.filter(o => !o.driller && o.gateT > 6).length;
     if (!drills && !torches) continue;
-    const dr = W.drill[g] || (W.drill[g] = { prog: 0, need: g === 3 ? 22 : g === 4 ? 18 : 30, said: false });
+    const dr = W.drill[g] || (W.drill[g] = { prog: 0, need: (g === 3 ? 22 : g === 4 ? 18 : 30) * (1 + .3 * upLv('doors')), said: false });
     if (!dr.said) { dr.said = true; msg(drills ? 'THEY\'RE DRILLING THE ' + GATE_NAME[g] + '!' : 'THEY\'RE CUTTING THROUGH THE ' + GATE_NAME[g] + ' WITH A TORCH!', '#ff3b3b'); sfx('alarm'); dirLog((drills ? 'Drill' : 'Cutting torch') + ' on the ' + GATE_NAME[g].toLowerCase() + '!', '#ff3b3b'); ipadDirty(); }
     if (jam && drills) { if (!torches) continue; }
     const rate = jam ? torches * .1 : (drills ? .35 : 0) + drills * .45 + torches * .1;
@@ -5019,11 +5226,12 @@ function dirUpdate(dt) {
   for (let i = W.helis.length - 1; i >= 0; i--) { const h = W.helis[i]; h.t += dt; if (h.t > 9) W.helis.splice(i, 1); }
   if (W.strike) dirStrikeTick(dt);
   // the CIA in their radios: every intruder stays marked
+  if (W.droneT > G.time) for (const o of army) o.spottedT = G.time; // the recon drone sees everyone
   if (W.ciaT > G.time) for (const o of army) { o.markT = Math.max(o.markT || 0, G.time + 1); o.spottedT = G.time; }
   // whatever a live camera feed shows, you see
   const cv0 = G.camView && G.camView.e;
   if (cv0 && (!L.enemies.includes(cv0) || cv0.off)) { /* dead feed: static */ }
-  else if (cv0) for (const o of army) if (guardSees(cv0, o, ALERTS[G.alert].sight * ETYPES.camera.sight * 1.35, ETYPES.camera.cone * 1.5)) o.spottedT = G.time;
+  else if (cv0) for (const o of army) if (guardSees(cv0, o, ALERTS[G.alert].sight * ETYPES.camera.sight * 1.35 * (L.camX || 1), ETYPES.camera.cone * 1.5)) o.spottedT = G.time;
   // selected guards that died fall out of the selection
   if (W.sel.length && (W.selT = (W.selT || 0) - dt) <= 0) { W.selT = .5; const n = W.sel.length; W.sel = W.sel.filter(e => L.enemies.includes(e) && e.hp > 0); if (W.sel.length !== n) ipadDirty(); }
   if (W.pa && (W.paT -= dt) <= 0) W.pa = null;
@@ -5052,7 +5260,7 @@ function dirCodeBlack() {
   W.black--; W.blackUsed++; W.blackOn = true; W.drillTeam = false; W.drillAt = G.time + 8;
   G.alert = 'BLACK'; G.calm = 0; G.lastContact = G.time; G.spawnT = 4; G.stats.alarms++;
   setGate(3, true, true); setGate(4, true, true); if (inSafeRoom(P)) setGate(5, true, true);
-  for (const [x, y] of [[16, 17], [22, 17]]) { // the airlock's sentry guns drop out of the ceiling
+  for (const [x, y] of [[16, 17], [22, 17], [16, 15], [22, 15]].slice(0, 2 + upLv('sentry'))) { // the airlock's sentry guns drop out of the ceiling
     if (L.enemies.some(e => e.type === 'turret' && Math.hypot(e.x - (x + .5) * TS, e.y - (y + .5) * TS) < 20)) continue;
     const t = makeEnemy('turret', (x + .5) * TS, (y + .5) * TS, 90, gd()); t.bunker = true; L.enemies.push(t); burst(t.x, t.y, '#ff8a3d', 12, 120, .5, 3);
   }
@@ -5094,7 +5302,7 @@ function dirCall(k) {
   if (W.calls[k]) { msg(B.who + ' already sent help', '#86907a'); return; }
   if (!inBunker(P)) { msg('The secure line only works in the BUNKER — get to the red phone', '#ff8a3d'); sfx('deny'); return; }
   W.calls[k] = true; W.calledN++;
-  const eta = Math.round(B.eta * (G.diff >= 4 ? 1.15 : 1));
+  const eta = backupEta(k);
   W.backups.push({ k, at: G.time + eta, eta, done: false });
   W.call = { k, t: G.time, lines: B.line };
   sfx('radio'); msg('📞 ' + B.who + ': ' + B.unit + ' dispatched — ETA ' + fmtT(eta), B.color);
@@ -5148,11 +5356,12 @@ function dirStrikeTick(dt) {
 function dirEnd(win) {
   const W = G.dir;
   G.state = win ? 'dwin' : 'dlose'; stopSiren(); sfx(win ? 'ok' : 'alarm'); closeIpad(); closeCmd();
-  const tm = Math.floor(G.time);
+  const tm = Math.floor(G.time), surv = win ? W.waves : Math.max(0, W.phase === 'wave' ? W.wave - 1 : W.wave);
+  const merit = awardMerit([['Waves survived × ' + surv, surv * 40], ['Intruders down × ' + W.kills, W.kills * 3], win && ['Shift complete', 150], win && !W.calledN && ['No backup needed', 60]]);
   showScreen(`<div class="card"><h2 style="color:${win ? '#3ddc84' : '#ff3b3b'}">${win ? 'SHIFT COMPLETE' : 'THE DIRECTOR IS DOWN'}</h2>
     <p class="sub">${win ? 'Dawn over Fort Irongate. Every wave is dead or running, and the Director walks out of the bunker in one piece.' : 'They got to you.'}<br>Difficulty: <span style="color:${TIERS[G.diff].color}">${TIERS[G.diff].name} ${'★'.repeat(TIERS[G.diff].stars)}</span></p>
-    <div class="stats"><span>WAVES SURVIVED</span><b>${win ? W.waves : Math.max(0, W.wave - 1)} / ${W.waves}</b><span>TIME</span><b>${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}</b><span>INTRUDERS DOWN</span><b>${G.dir.kills}</b><span>BASE PERSONNEL LOST</span><b>${G.lost || 0}</b><span>BACKUP CALLED</span><b>${W.calledN} / 5</b><span>CODE BLACK USED</span><b>${W.blackUsed} / 2</b></div>
-    <button class="btn" data-act="dirstart">Play Again</button><button class="btn alt" data-act="dirmenu">Change Difficulty</button><button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.dirstart);
+    <div class="stats"><span>WAVES SURVIVED</span><b>${surv} / ${W.waves}</b><span>TIME</span><b>${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}</b><span>INTRUDERS DOWN</span><b>${G.dir.kills}</b><span>BASE PERSONNEL LOST</span><b>${G.lost || 0}</b><span>BACKUP CALLED</span><b>${W.calledN} / 5</b><span>CODE BLACK USED</span><b>${W.blackUsed} / 2</b></div>${merit}
+    <button class="btn" data-act="dirstart">Play Again</button>${upBtn('dir')}<button class="btn alt" data-act="dirmenu">Change Difficulty</button><button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.dirstart);
 }
 
 // --------- orders for base personnel (from the iPad or by tapping the live view)
@@ -5421,7 +5630,7 @@ function drawCamThumb(cvs, cam) {
   const rw = 15 * TS, rh = rw * H / W, sx = clamp(cam.x - rw / 2, 0, L.canvas.width - rw), sy = clamp(cam.y - rh / 2, 0, L.canvas.height - rh), k = W / rw;
   g.imageSmoothingEnabled = true; g.drawImage(L.canvas, sx, sy, rw, rh, 0, 0, W, H);
   g.fillStyle = 'rgba(10,40,24,.42)'; g.fillRect(0, 0, W, H);
-  const cx = (cam.x - sx) * k, cy = (cam.y - sy) * k, range = ALERTS[G.alert].sight * ETYPES.camera.sight * 1.35, cone = ETYPES.camera.cone * 1.5;
+  const cx = (cam.x - sx) * k, cy = (cam.y - sy) * k, range = ALERTS[G.alert].sight * ETYPES.camera.sight * 1.35 * (L.camX || 1), cone = ETYPES.camera.cone * 1.5;
   g.fillStyle = 'rgba(220,255,230,.1)'; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, range * k, cam.angle - cone, cam.angle + cone); g.closePath(); g.fill();
   const inR = u => u.x > sx && u.x < sx + rw && u.y > sy && u.y < sy + rh;
   let motion = false;
@@ -5478,7 +5687,7 @@ function ipadCodesHTML() {
     <div class="ipcard"><div class="iph">BUNKER SYSTEMS</div>
       <div class="iprow"><span class="grow">MAIN POWER · ${W.power ? '<b style="color:#3ddc84">ON</b>' : '<b style="color:#ff6b6b">CUT</b> — restart the generator (bunker, generator room)'}</span></div>
       <div class="iprow"><span class="grow">DRILL JAMMER · ${W.jamT > G.time ? '<b style="color:#4fd8ff">JAMMING ' + Math.ceil(W.jamT - G.time) + 's</b>' : W.jamCd > G.time ? 'recharging ' + Math.ceil(W.jamCd - G.time) + 's' : 'ready'}</span><button class="ipb sm" data-ip="jam" ${W.jamCd > G.time || !inBunker(P) ? 'disabled' : ''}>JAM</button></div>
-      <div class="iphint">${inBunker(P) ? 'You are in the bunker.' : 'The jammer, the red phone and CODE BLACK only work inside the bunker (north-west corner).'}</div></div>`;
+      <div class="iphint">${inBunker(P) ? 'You are in the bunker.' : 'The jammer, the red phone and CODE BLACK only work inside the bunker (north-west corner).'}</div></div>${upLv('drone') ? droneCardHTML() : ''}`;
 }
 // --- CALLS
 function ipadCallsHTML() {
@@ -5487,7 +5696,7 @@ function ipadCallsHTML() {
   if (W.call && G.time - W.call.t < 7) { const B = BACKUP[W.call.k], n = Math.min(W.call.lines.length, 1 + Math.floor((G.time - W.call.t) / 2.2)); h += `<div class="ipcard calling" style="border-color:${B.color}"><b style="color:${B.color}">📞 ${esc(B.who)}</b>${W.call.lines.slice(0, n).map(l => `<div>${esc(l)}</div>`).join('')}</div>`; }
   for (const k of BACKUP_ORDER) {
     const B = BACKUP[k], b = W.backups.find(x => x.k === k), left = b && !b.done ? Math.max(0, Math.ceil(b.at - G.time)) : 0;
-    h += `<div class="ipcard call" style="border-left-color:${B.color}"><div class="iprow"><span class="grow"><b style="color:${B.color}">${esc(B.who)}</b><br><small>${esc(B.unit)} · ETA ${fmtT(B.eta)}</small></span>
+    h += `<div class="ipcard call" style="border-left-color:${B.color}"><div class="iprow"><span class="grow"><b style="color:${B.color}">${esc(B.who)}</b><br><small>${esc(B.unit)} · ETA ${fmtT(backupEta(k))}</small></span>
       ${!b ? `<button class="ipb ${inb ? 'blue' : ''}" data-ip="call" data-arg="${k}" ${inb ? '' : 'disabled'}>CALL</button>` : b.done ? `<b style="color:#3ddc84">ON SITE</b>` : `<b>ETA ${fmtT(left)}</b>`}</div><div class="dim small">${esc(B.gear)}</div>
       ${k === 'rng' ? `<div class="iprow"><span class="grow small">✈ One precision strike on your newest MARKED target (7s, it hits a line)</span><button class="ipb sm red" data-ip="strike" ${inb && !W.strikes ? '' : 'disabled'}>${W.strikes ? 'USED' : 'AIR STRIKE'}</button></div>` : ''}</div>`;
   }
@@ -5534,6 +5743,7 @@ function ipAct(a, arg) {
     case 'jam': dirJam(); break;
     case 'call': dirCall(arg); break;
     case 'strike': dirAirStrike(); break;
+    case 'drone': dirDrone(); break;
   }
   ipadDirty(true);
 }
@@ -5578,7 +5788,7 @@ function dirConsole(c) {
       W.medT = G.time; P.hp = P.maxhp; floater(P.x, P.y - 24, 'HEALED', '#ff4d6d'); sfx('pick'); msg('MED STATION: patched up to full', '#ff4d6d'); return;
     case 'locker':
       if (W.lockerWave === W.wave) { msg('Locker is empty — it restocks every wave', '#86907a'); return; }
-      W.lockerWave = W.wave; P.ammo.smg = Math.max(P.ammo.smg, 300); P.armor = Math.max(P.armor, 100); P.gadgets.frag++; P.gadgets.smoke++; P.gadgets.flash++;
+      W.lockerWave = W.wave; P.ammo.smg = Math.max(P.ammo.smg, 300); if (P.weapons.rifle || P.weapons.lmg) P.ammo.rifle = Math.max(P.ammo.rifle, 210); P.armor = Math.max(P.armor, 100); P.gadgets.frag++; P.gadgets.smoke++; P.gadgets.flash++;
       if (!P.weapons.shotgun) { P.weapons.shotgun = true; P.ammo.shells = 24; msg('ARMORY LOCKER: shotgun added (key 4)', '#ff8a3d'); }
       else P.ammo.shells = Math.max(P.ammo.shells, 24);
       sfx('pick'); msg('ARMORY LOCKER: ammo, armour and grenades topped up', '#ffd23f'); return;
@@ -5654,6 +5864,7 @@ function drawDirWorld(now, inView) {
   }
   for (const h of W.helis) { const k = h.t < 2.5 ? 1 - h.t / 2.5 : h.t > 6.5 ? (h.t - 6.5) / 2.5 : 0; const x = h.x - k * 500, y = h.y - k * 260; ctx.save(); ctx.translate(x, y); ctx.scale(1 + k * .5, 1 + k * .5); drawHeli(0, 0, now); ctx.restore();
     ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = h.c; ctx.fillText(h.tag, x, y + 50); }
+  if (W.drone) drawDrone(now, inView);
   if (W.strike) { const s = W.strike; ctx.strokeStyle = `rgba(255,80,40,${.6 + .3 * Math.sin(now * 10)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, 30, 0, TAU); ctx.moveTo(s.x - 44, s.y); ctx.lineTo(s.x + 44, s.y); ctx.moveTo(s.x, s.y - 44); ctx.lineTo(s.x, s.y + 44); ctx.stroke();
     if (s.t < 0) { ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff8a3d'; ctx.fillText('STRIKE IN ' + Math.ceil(-s.t), s.x, s.y - 50); } }
 }
@@ -5761,11 +5972,11 @@ function dirMenu() {
   const d = G.xdiff || 2;
   showScreen(`<div class="card"><h2 style="color:#d6a93c">★ THE DIRECTOR</h2>
     <p class="sub">Tonight you run Fort Irongate — and somebody is coming to kill you. <b>${DIR_WAVE_COUNT[d]} waves</b> of intruders cut through the fence from every side.
-    You have <b>two bodyguards</b>, every guard, dog handler and camera on the base, and an <b style="color:#4fd8ff">iPad</b> (TAB / PAD): watch any camera, tap guards to select them and send them anywhere, <b>mark</b> intruders, release the dogs, make <b>PA announcements</b>, change the alert code and shut the blast doors.<br>
+    You have <b>${bgWord()}</b>, every guard, dog handler and camera on the base, and an <b style="color:#4fd8ff">iPad</b> (TAB / PAD): watch any camera, tap guards to select them and send them anywhere, <b>mark</b> intruders, release the dogs, make <b>PA announcements</b>, change the alert code and shut the blast doors.<br>
     When it goes bad, run for the <b>BUNKER</b> (north-west corner): shut the blast doors, go <b style="color:#c070ff">CODE BLACK</b> (twice per shift, only once they're close) and pick up the red phone — the <b style="color:#7fb2ff">Secret Service</b>, the <b style="color:#ffd23f">FBI</b>, the <b style="color:#d8d8d8">CIA</b>, <b style="color:#9bd36a">the Governor</b> and <b style="color:#e0b070">the General</b> each send different help. It takes a while to get there. And the intruders bring drills.</p>
     <div class="lbl">DIFFICULTY</div><div>${diffButtons(d, 'xdiff')}</div>
     <div style="margin:8px 0;font-size:12px;color:#9aa58e">${DIR_WAVE_COUNT[d]} waves · intruder leaders <span style="color:${TIERS[d].color}">${TIERS[d].name}</span> · their troops one level lower</div>
-    <button class="btn" data-act="dirstart">★ Start the shift</button><button class="btn alt" data-act="menu">Back</button></div>`, ACTIONS.dirstart);
+    ${dirUpLine()}<button class="btn" data-act="dirstart">★ Start the shift</button>${upBtn('dir')}<button class="btn alt" data-act="menu">Back</button></div>`, ACTIONS.dirstart);
 }
 // phones: a quick tap on the live view (with the iPad open) is an order, a drag on the left side still walks you
 function ipadTouchStart(e) {
@@ -5802,7 +6013,7 @@ function frame(t) {
   render();
   requestAnimationFrame(frame);
 }
-window.IRON = { G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause };
+window.IRON = { G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd };
 menu();
 requestAnimationFrame(frame);
 </script>
