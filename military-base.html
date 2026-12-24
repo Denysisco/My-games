@@ -57,6 +57,19 @@ h2{font-family:'Black Ops One',Impact,sans-serif;font-size:clamp(28px,8vw,54px);
 #cmd button:hover,#cmd button:active{background:var(--acc);color:#000}
 #cmd button b{color:var(--acc);margin-right:6px}
 #cmd button:hover b{color:#000}
+#cmd .roster{width:100%;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:0 0 4px}
+#cmd .chip{font-size:11px;letter-spacing:1px;border:1px solid #3a4a2a;background:#0e130b;padding:4px 8px;min-width:92px;color:#cfd8c0}
+#cmd .chip i,#cmd .dogstat i{display:block;height:4px;background:#26301e;margin-top:3px}
+#cmd .chip i s,#cmd .dogstat i s{display:block;height:100%;background:#7fe0d0}
+#cmd .chip.down{border-color:#ff8a3d;color:#ffb38a}#cmd .chip.down i s{background:#ff8a3d}
+#cmd .chip.dead{opacity:.45}
+#cmd button.dogchip{border-color:#c8a070;color:#f0d9b5;font-size:11px;padding:4px 8px}
+#cmd.dog{border-color:#c8a070}#cmd.dog h4{color:#c8a070}#cmd.dog button b{color:#c8a070}
+#cmd.dog button:hover,#cmd.dog button:active{background:#c8a070;color:#000}#cmd.dog button:hover b,#cmd.dog button:hover small{color:#000}
+#cmd button small{display:block;font-size:10px;color:#9aa58e;letter-spacing:0;margin-top:2px}
+#cmd button.cd{opacity:.55}#cmd button.on{border-color:#c8a070;background:#2a2214}
+#cmd .dogstat{width:100%;text-align:center;font-size:11px;color:#e0cfae;letter-spacing:1px;margin-bottom:3px}
+#cmd .dogstat i s{background:#c8a070}
 #touch{position:fixed;inset:0;z-index:5;pointer-events:none}
 .tbtn{position:absolute;pointer-events:auto;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(20,24,16,.55);color:#fff;font:inherit;font-size:11px;letter-spacing:1px;display:flex;align-items:center;justify-content:center}
 .tbtn:active{background:rgba(214,169,60,.6)}
@@ -919,9 +932,11 @@ addEventListener('keydown', e => {
   if (G.cmdOpen && !G.armoury && !G.talk) { if (e.code === 'Digit0' || k === '0') digit = 10; else if (e.code === 'Minus' || k === '-') digit = 11; else if (e.code === 'Equal' || k === '=') digit = 12; } // orders 10 and 11
   if (G.state === 'play' && G.pick && (k === 'escape' || k === 'r')) { G.pick = null; msg('Order cancelled', '#86907a'); return; }
   if (G.state === 'play' && G.mapOpen && (k === 'escape' || k === 'm' || k === 'tab')) { G.mapOpen = false; return; }
+  if (G.state === 'play' && G.cine && (k === ' ' || k === 'enter' || k === 'escape')) { e.preventDefault(); skipCine(); return; }
   if (G.state === 'play' && G.cmdOpen && G.dogMenu) {
-    if (digit && digit <= 4) { closeCmd(); k9Cmd(['sic', 'heel', 'bark', 'sniff'][digit - 1]); return; }
-    if (k === 'escape' || k === 'r') { closeCmd(); return; }
+    if (digit && digit <= K9_CMDS.length) { closeCmd(); k9Cmd(K9_CMDS[digit - 1][0]); return; }
+    if (k === 'escape' || k === 'g') { closeCmd(); return; }
+    if (k === 'r') { closeCmd(); openCmd(); return; }
   }
   if (G.state === 'play' && G.cmdOpen && G.talk) {
     if (digit) { runTalk(digit - 1); return; }
@@ -939,7 +954,8 @@ addEventListener('keydown', e => {
     if (digit) { if (digit <= 7) selectWeapon(WEAPON_ORDER[digit - 1]); return; }
     if (k === 'escape' || k === 'p') pause();
     else if (k === 'e') interact();
-    else if (k === 'q' || k === 'g') throwGadget();
+    else if (k === 'q') throwGadget();
+    else if (k === 'g') { if (G.dogMenu) closeCmd(); else if (K9) openDogMenu(); else msg('No K9 with this class — pick DOG HANDLER in the menu', '#86907a'); }
     else if (k === 'z') cycleGadget();
     else if (k === 'c') { P.crouchT = !P.crouchT; }
     else if (k === 'r') openCmd();
@@ -962,6 +978,7 @@ const fromTouch = () => performance.now() - lastTouch < 800;
 cv.addEventListener('mousemove', e => { if (fromTouch()) return; mouse.x = e.clientX; mouse.y = e.clientY; touch.on = false; });
 cv.addEventListener('mousedown', e => {
   if (fromTouch()) return; audioInit();
+  if (G.state === 'play' && skipCine()) return;
   if (G.mapOpen && G.state === 'play') { G.mapOpen = false; return; }
   if (G.pick && G.state === 'play') { if (e.button === 0) { const cam = camera(true); pickAt(cam.x + e.clientX / ZOOM, cam.y + e.clientY / ZOOM); } else { G.pick = null; msg('Order cancelled', '#86907a'); } return; }
   if (e.button === 0) mouse.down = true; if (e.button === 2) mouse.aim = true;
@@ -983,6 +1000,7 @@ cv.addEventListener('wheel', e => {
 function tpos(t) { return { x: t.clientX, y: t.clientY }; }
 cv.addEventListener('touchstart', e => {
   e.preventDefault(); audioInit(); touch.on = true; lastTouch = performance.now(); document.getElementById('touch').classList.remove('hidden');
+  if (G.state === 'play' && skipCine()) return;
   if (G.mapOpen && G.state === 'play') { G.mapOpen = false; return; }
   if (G.pick && G.state === 'play') { const p = tpos(e.changedTouches[0]), cam = camera(true); pickAt(cam.x + p.x / ZOOM, cam.y + p.y / ZOOM); return; }
   for (const t of e.changedTouches) {
@@ -1309,21 +1327,31 @@ function aimTarget(pt, guardsOnly) {
   }
   return best;
 }
+function rosterHTML() {
+  const chips = myOps().map(o => { const up = o.state === 'ok', dn = o.state === 'down', pct = o.state === 'dead' ? 0 : Math.round(clamp(o.hp / o.maxhp, 0, 1) * 100);
+    return `<span class="chip${up ? '' : dn ? ' down' : ' dead'}">${esc(o.name)} · ${up ? 'OK' : dn ? 'DOWN' : 'KIA'}<i><s style="width:${pct}%"></s></i></span>`; }).join('');
+  const dog = K9 ? `<button class="dogchip" data-c="dog"><b>${touch.on ? '◆' : 'G'}</b>REX · ${K9.state === 'ok' ? esc(K9_MODE[K9.mode]) : K9.state === 'down' ? 'DOWN' : 'KIA'} ▸ K9 ORDERS</button>` : '';
+  return `<div class="roster">${chips}${dog}</div>`;
+}
 function openCmd() {
   if (P.dead) return;
-  if (!myOps().length) return;
+  const mine = myOps();
+  if (!mine.length) { if (K9) openDogMenu(); else msg('Nobody left to command', '#86907a'); return; }
+  closeCmd();
   G.cmdOpen = true; G.cmdPt = aimPoint();
-  const box = document.getElementById('cmd');
-  box.innerHTML = `<h4>${G.mode === 'op' ? '▣ SQUAD ORDERS — VIPER, GHOST & SABER' : '▣ ORDERS — YOUR 3 SHIELD SERGEANTS'} · aim first, then pick</h4>` +
+  const box = document.getElementById('cmd'), up = mine.filter(o => o.state === 'ok').length;
+  const title = (G.mode === 'op' ? '▣ SQUAD ORDERS' : G.mode === 'dir' ? '▣ BODYGUARD ORDERS' : '▣ TROOP ORDERS') + ' · ' + up + '/' + mine.length + ' UP' + (K9 ? ' + REX' : '');
+  box.className = '';
+  box.innerHTML = `<h4>${title} · aim first, then pick</h4>` + rosterHTML() +
     cmdList().map(([id, label], i) => `<button data-c="${i}"><b>${i < 9 ? i + 1 : i === 9 ? 0 : i === 10 ? '-' : '='}</b>${label}</button>`).join('') + `<button data-c="x"><b>${touch.on ? '✕' : 'R'}</b>Close</button>`;
   box.classList.remove('hidden');
   box.querySelectorAll('button').forEach(b => {
-    const go = e => { e.preventDefault(); e.stopPropagation(); if (b.dataset.c === 'x') closeCmd(); else runCmd(+b.dataset.c); };
+    const go = e => { e.preventDefault(); e.stopPropagation(); if (b.dataset.c === 'x') closeCmd(); else if (b.dataset.c === 'dog') openDogMenu(); else runCmd(+b.dataset.c); };
     b.addEventListener('click', go); b.addEventListener('touchstart', go, { passive: false });
   });
   sfx('radio');
 }
-function closeCmd() { G.cmdOpen = false; G.armoury = null; G.talk = false; G.dogMenu = false; const box = document.getElementById('cmd'); box.classList.add('hidden'); box.innerHTML = ''; }
+function closeCmd() { G.cmdOpen = false; G.armoury = null; G.talk = false; G.dogMenu = false; const box = document.getElementById('cmd'); box.classList.add('hidden'); box.className = 'hidden'; box.innerHTML = ''; }
 function runCmd(i) {
   const c = cmdList()[i]; if (!c) return;
   const pt = G.cmdPt || aimPoint();
@@ -1619,13 +1647,24 @@ function planRover(e) {
   while (pick.length) { pick.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy)); const n = pick.shift(); route.push({ x: n.x, y: n.y }); cx = n.x; cy = n.y; }
   e.route = route; e.wp = 0; e.routeDone = false;
 }
+// a base handler lets his dog go: a quick cutscene when it matters to you
+function k9Released(dg, h) {
+  if (!P || Math.hypot(dg.x - P.x, dg.y - P.y) > 650) return;
+  const focus = () => (L.enemies.includes(dg) && dg.hp > 0) ? dg : null;
+  if (P.team === 'D') cine({ key: 'bk9', focus, title: 'K9 RELEASED', sub: 'A base handler sent his dog after ' + (h.op ? h.name : 'the intruder'), dur: 1.3, slow: .35, zoom: 1.5, gap: 35, tag: '◆ BASE K9 UNIT' });
+  else if (h === P || h === K9 || (h.op && h.team === P.team)) cine({ key: 'ek9', focus, title: 'ENEMY K9 RELEASED', sub: 'The handler let his dog go — it\'s coming for ' + (h === P ? 'YOU' : h.name || 'your team'), color: '#ff6b3d', dur: 1.3, slow: .3, zoom: 1.6, gap: 30, tag: '◆ ENEMY K9' });
+}
+function k9Intro() {
+  if (!K9 || G.k9Intro) return; G.k9Intro = true;
+  const lvl = L; setTimeout(() => { if (L === lvl && G.state === 'play' && K9) cine({ key: 'intro', focus: () => K9, title: 'K9 UNIT · REX', sub: (touch.on ? 'K9 button' : 'G') + ' = K9 orders: sic, heel, stay, bark, sniff, guard me, fetch, track', dur: 2.6, slow: 1, zoom: 1.55, force: true, tag: '◆ DOG HANDLER' }); }, 1700);
+}
 function enterCombat(e, h, startle) {
   if (!h) return;
   e.target = h; e.lastX = h.x; e.lastY = h.y; e.lostT = 0; e.sleep = false;
   if (e.state === 'combat') return;
   L.hot = { x: h.x, y: h.y, t: G.time }; // the patrol director sends roamers toward trouble
   e.state = 'combat'; e.sus = 1; e.alarmT = 0; e.bang = 1.2; e.cd = Math.max(e.cd, .45 * gd().alarm);
-  if (e.dog && e.dog.leash === e && L.enemies.includes(e.dog) && e.dog.hp > 0 && e.dog.state !== 'combat' && !(e.dog.stun > 0)) { enterCombat(e.dog, h); if (Math.hypot(e.x - P.x, e.y - P.y) < 700) msg('K9 HANDLER: "' + pick(['Get him!', 'Release — go!', 'Take him down, boy!']) + '"', '#c8a24a'); }
+  if (e.dog && e.dog.leash === e && L.enemies.includes(e.dog) && e.dog.hp > 0 && e.dog.state !== 'combat' && !(e.dog.stun > 0)) { const dg = e.dog; enterCombat(dg, h); if (Math.hypot(e.x - P.x, e.y - P.y) < 700) msg('K9 HANDLER: "' + pick(['Get him!', 'Release — go!', 'Take him down, boy!']) + '"', '#c8a24a'); k9Released(dg, h); }
   if (e.leash && L.enemies.includes(e.leash) && e.leash.hp > 0 && e.leash.state !== 'combat' && !e.leash.sleep && !(e.leash.stun > 0)) enterCombat(e.leash, h);
   if (e.type === 'dog') { sfx('bark'); } else sfx('spot');
   const why = (e.type === 'dog' ? 'A K9 UNIT' : 'A ' + ETYPES[e.type].name) + ' SPOTTED SOMEONE';
@@ -2781,7 +2820,7 @@ function updatePlayer(dt) {
   if (P.revive) {
     const o = P.revive.o;
     if (o.state !== 'down' || Math.hypot(o.x - P.x, o.y - P.y) > 56 || Math.hypot(P.x - P.revive.x, P.y - P.revive.y) > 40) { P.revive = null; }
-    else { P.revive.t += dt; if (P.revive.t >= 1.5) { o.state = 'ok'; o.hp = o.maxhp * .5; o.stun = 0; msg(o.name + ' is back up!', '#4fd8ff'); sfx('ok'); P.revive = null; } }
+    else { P.revive.t += dt; if (P.revive.t >= 1.5) { o.state = 'ok'; o.hp = o.maxhp * .5; o.stun = 0; msg(o.name + ' is back up!', '#4fd8ff'); sfx('ok'); P.revive = null; if (o === K9) cine({ key: 'k9up', focus: () => K9, title: 'REX IS BACK', sub: 'Good boy. Still in the fight.', dur: 1.4, slow: .5, zoom: 1.6, gap: 5 }); } }
   }
   const ptx = Math.floor(P.x / TS), pty = Math.floor(P.y / TS);
   for (let y = pty - 8; y <= pty + 8; y++) for (let x = ptx - 10; x <= ptx + 10; x++) if (x >= 0 && y >= 0 && x < L.w && y < L.h) L.explored[y * L.w + x] = 1;
@@ -3012,7 +3051,7 @@ function startOp(i, diff) {
     while (q.length) { const k = q.pop(); for (const n of [k - 1, k + 1, k - w, k + w]) { if (room.has(n)) continue; if (L.t[n] === 1) { room.add(n); q.push(n); } else if (L.t[n] === 2 && DOORKEY[L.doors.get(n).type]) L.exitKey = DOORKEY[L.doors.get(n).type]; } } }
   setTimeout(() => { if (L === lvl && G.state === 'play' && G.useBravo !== false) hawkSay(HAWK_BRIEF[i] + (i === 0 ? ' BRAVO is on your right — press T to radio me.' : '')); }, 4200);
   L.focus = P;
-  spawnK9();
+  spawnK9(); k9Intro();
   G.alert = def.base; G.stance = 'stealth';
   if (ALERTS[G.alert].lvl >= 2) applyLockdown(true);
   prerender(); computeFlow();
@@ -3136,7 +3175,7 @@ function startDef(i, diff, carry) {
   classPerks(); G.mapOpen = false;
   if (carry && carry.php) P.hp = Math.min(P.maxhp, carry.php);
   ROOKIE_NAMES.forEach((n, k) => { const s = slotFor(P, k, 3, P.heading); const o = makeOp(n, 'D', 'escort', 3, s.x, s.y, 'rifle'); o.maxhp = o.hp = Math.round(o.maxhp * 1.3); o.armorX = .15; o.shield = true; collide(o); OPS.push(o); }); // 5 sergeants: HARD-rank, heavy armour
-  spawnK9();
+  spawnK9(); k9Intro();
   G.htime = TIERS[diff].time;
   G.alert = def.base;
   prerender(); computeFlow(); for (const o of OPS) if (o.role === 'lead') planIntruder(o);
@@ -3182,7 +3221,9 @@ function defEnd(win, reason) {
 // The camera is always centred on you.
 function camera(noShake) {
   const vw = VW / ZOOM, vh = VH / ZOOM;
-  let x = P.x - vw / 2, y = P.y - vh / 2;
+  let cx = P.x, cy = P.y;
+  if (G.cine) { const f = cineFocus(), e = cineEase(); if (f) { cx += (f.x - cx) * e; cy += (f.y - cy) * e; } }
+  let x = cx - vw / 2, y = cy - vh / 2;
   if (!noShake && G.shake > 0) { x += rand(-G.shake, G.shake) / ZOOM * .5; y += rand(-G.shake, G.shake) / ZOOM * .5; }
   return { x, y, w: vw, h: vh };
 }
@@ -3233,6 +3274,7 @@ function render() {
     ctx.restore();
     if (!n.read && G.mode === 'op') { ctx.strokeStyle = `rgba(255,255,255,${.3 + .3 * Math.sin(now * 4)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(n.x, n.y, 16, 0, TAU); ctx.stroke(); }
   }
+  drawK9Trail(now, inView);
   for (const it of L.items) if (inView(it.x, it.y)) drawItem(it, now);
   for (const d of L.doorList) { const cx = (d.x + .5) * TS, cy = (d.y + .5) * TS; if (inView(cx, cy)) drawDoor(d, now); }
   for (const g of grenades) { ctx.fillStyle = g.kind === 'smoke' ? '#9aa0a6' : g.kind === 'flash' ? '#e8e8e8' : '#4a5a2a'; ctx.beginPath(); ctx.arc(g.x, g.y, 5, 0, TAU); ctx.fill(); ctx.fillStyle = Math.sin(g.fuse * 30) > 0 ? '#ff3b3b' : '#300'; ctx.fillRect(g.x - 1, g.y - 1, 2, 2); }
@@ -3244,7 +3286,7 @@ function render() {
     ctx.fillStyle = '#e6e6e6'; ctx.fillRect(cx + 30, cy - 2, 14, 14); ctx.fillStyle = '#d62f4a'; ctx.fillRect(cx + 35, cy, 4, 10); ctx.fillRect(cx + 32, cy + 3, 10, 4);
     ctx.fillStyle = 'rgba(255,140,160,.8)'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillText('CAMP · HEAL', cx, cy + 30); }
   for (const o of OPS) if (o.state !== 'dead' && inView(o.x, o.y)) drawOp(o, now);
-  if (K9 && inView(K9.x, K9.y)) drawK9(now);
+  if (K9 && inView(K9.x, K9.y)) { drawK9(now); drawK9Extras(now); }
   if (!P.dead && G.state !== 'dying' && G.state !== 'dead') drawPlayer(now);
   for (const b of bullets) {
     if (b.rocket) { ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, TAU); ctx.fill(); continue; }
@@ -3715,6 +3757,7 @@ function drawHUD(now) {
     ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.ox, s.oy, 60, 0, TAU); ctx.stroke();
     ctx.fillStyle = lbl === 'FIRE' ? 'rgba(255,59,59,.45)' : 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(s.x, s.y, 26, 0, TAU); ctx.fill();
   }
+  if (G.cine) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawCine(VW, VH); }
 }
 // where the big top-centre panel goes: centred on wide screens, between the HUD column and the minimap on a sideways phone
 function panelBox(W, small, bw) {
@@ -3909,6 +3952,7 @@ const ACTIONS = {
   retry: () => G.mode === 'def' ? startDef(0, G.diff) : startOp(G.level, G.diff),
   cls: a => { G.cls = a; try { localStorage.setItem('irongate_class', a); } catch (e) {} (G.menuFn || opMenu)(); },
   mute: () => { muted = !muted; pauseScreen(); },
+  cine: () => { G.cineOn = !G.cineOn; try { localStorage.setItem('irongate_cine', G.cineOn ? '1' : '0'); } catch (e) {} pauseScreen(); },
   next: () => startOp(G.level + 1, G.diff),
   menu: () => menu(),
   resume: () => resume(),
@@ -3946,7 +3990,7 @@ function menu() {
       <b>F · V</b><span>quick orders: hold / follow · stealth / weapons free</span>
       <b>T</b><span>radio SGT. KANE of BRAVO (Infiltrate): stick with me / go on without me, quiet / loud, fall back to camp, quiet takedown, hold position</span>
       <b>M</b><span>tactical map: every room by name, doors, keycards, your squad</span>
-      <b>X · H · B · K</b><span>DOG HANDLER: sic 'em (silent K9 takedown) · heel / stay · bark lure · sniff (see through walls / smell explosives)</span>
+      <b>G</b><span>DOG HANDLER: the K9 screen — sic 'em, heel, stay, bark, sniff, guard me, fetch, track (keys 1–8). Hotkeys: X sic · H heel/stay · B bark · K sniff</span>
       <b>TAB · ESC</b><span>datapad · pause (U mutes)</span>
       <b>TOUCH</b><span>left stick move · right stick aim+fire · double-tap NADE to switch grenade</span>
     </div>
@@ -3984,7 +4028,7 @@ function pause() {
 }
 function pauseScreen() {
   showScreen(`<div class="card"><h2>PAUSED</h2><p class="sub">${esc(L.def.name)} — ${esc(L.def.sub)} · ${esc(CLASSES[P.cls || 'assault'].name)}<br>${esc(objective())}</p>
-    <button class="btn" data-act="resume">Resume</button><br><button class="btn alt" data-act="retry">${G.mode === 'def' ? 'Restart Defense' : 'Restart Sector'}</button><button class="btn alt" data-act="mute">${muted ? '🔇 Sound: OFF' : '🔊 Sound: ON'}</button><button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.resume);
+    <button class="btn" data-act="resume">Resume</button><br><button class="btn alt" data-act="retry">${G.mode === 'def' ? 'Restart Defense' : 'Restart Sector'}</button><button class="btn alt" data-act="mute">${muted ? '🔇 Sound: OFF' : '🔊 Sound: ON'}</button><button class="btn alt" data-act="cine">${G.cineOn ? '🎬 Cutscenes: ON' : '🎬 Cutscenes: OFF'}</button><button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.resume);
 }
 function resume() { hideScreen(); G.state = 'play'; last = performance.now(); }
 
@@ -3993,7 +4037,7 @@ const CLASSES = {
   assault:  { name: 'ASSAULT',     color: '#ff8a3d', icon: '▲', desc: 'M4 rifle from the start, +50 armour and an extra frag. Takes 15% less damage from bullets.' },
   recon:    { name: 'RECON',       color: '#4fd8ff', icon: '◉', desc: 'Silenced sniper rifle + extra smoke. Quieter footsteps, harder to spot when crouched, spots guards on the map from much farther.' },
   breacher: { name: 'BREACHER',    color: '#ffd23f', icon: '■', desc: 'Shotgun, 3 flashbangs, 2 frags, 125 HP. Explosions do half damage to you.' },
-  handler:  { name: 'DOG HANDLER', color: '#c8a070', icon: '◆', desc: 'Your K9 partner REX fights beside you. X = SIC \'EM (silent takedown on anyone who hasn\'t seen him), H = HEEL / STAY, B = BARK lure, K = SNIFF (reveals everyone near him through walls).' },
+  handler:  { name: 'DOG HANDLER', color: '#c8a070', icon: '◆', desc: 'Your K9 partner REX fights beside you. G opens his own command screen with 8 orders: SIC \'EM (silent takedown on anyone who hasn\'t seen him), HEEL, STAY, BARK lure, SNIFF (see them through walls), GUARD ME, FETCH items, TRACK the nearest scent. He gets his own cutscenes.' },
 };
 G.cls = (() => { try { return localStorage.getItem('irongate_class') || 'assault'; } catch (e) { return 'assault'; } })();
 const cls = () => CLASSES[G.cls] ? G.cls : 'assault';
@@ -4013,24 +4057,37 @@ function classButtons() {
 
 /* ================= K9 PARTNER (Dog Handler class) ================= */
 let K9 = null;
-const K9_MODE = { heel: 'HEELING', stay: 'STAYING · GUARDING', sic: 'ATTACKING', bark: 'BARKING · LURE' };
+const K9_MODE = { heel: 'HEELING', stay: 'STAYING · GUARDING THE SPOT', sic: 'ATTACKING', bark: 'BARKING · LURE', guard: 'GUARD DUTY · PROTECTING YOU', fetch: 'FETCHING', track: 'TRACKING A SCENT' };
+// REX's orders: the K9 screen (G / K9 button) lists all of them; X H B K are hotkeys for the first few
+const K9_CMDS = [
+  ['sic', 'SIC \'EM', 'attack — silent takedown if they never saw him'],
+  ['come', 'HEEL', 'come back to my side'],
+  ['stay', 'STAY', 'hold this spot, growl at anyone close'],
+  ['bark', 'BARK', 'run there and bark — lure them over'],
+  ['sniff', 'SNIFF', 'scent sweep — see them through walls'],
+  ['guard', 'GUARD ME', 'bodyguard — bites anyone who rushes you'],
+  ['fetch', 'FETCH', 'bring me the item I\'m aiming at'],
+  ['track', 'TRACK', 'follow the nearest scent and point them out'],
+];
+// someone the base can't see right now (sneaking intruders only show up when spotted, sniffed or marked)
+const sneaky = h => G.mode !== 'op' && h.op && h.team !== P.team && G.time - (h.spottedT || -99) > 4 && !(h.sniffT > G.time) && !(h.markT > G.time);
 function spawnK9() {
   K9 = null;
   if (cls() !== 'handler' || !P) { syncTouch(); return; }
   const s = slotFor(P, 1, 2, P.heading || 0);
   K9 = { k9: true, name: 'REX', team: P.team, x: s.x, y: s.y, r: 10, hp: 150, maxhp: 150, angle: P.angle || 0, state: 'ok', downT: 0, mode: 'heel', target: null, goal: null,
-    cd: 0, anim: 0, walk: 0, vx: 0, vy: 0, pf: new Uint16Array(L.w * L.h), pfKey: -1, barkN: 0, barkT: 0, sniffCd: 0, barkCd: 0, sniffT: 0, sicT: 0,
-    crouch: false, still: true, hurt: 0, lunge: 0, smellT: 0, stuckT: 0, stayX: s.x, stayY: s.y, growlT: -9 };
+    cd: 0, anim: 0, walk: 0, vx: 0, vy: 0, pf: new Uint16Array(L.w * L.h), pfKey: -1, barkN: 0, barkT: 0, sniffCd: 0, barkCd: 0, trackCd: 0, sniffT: 0, sicT: 0,
+    crouch: false, still: true, hurt: 0, lunge: 0, smellT: 0, stuckT: 0, stayX: s.x, stayY: s.y, growlT: -9, carry: null, goalItem: null, fetchT: 0, trail: [], guardSaid: -99 };
   collide(K9); syncTouch();
 }
 function syncTouch() { const b = document.getElementById('tDog'); if (b) b.style.display = K9 ? '' : 'none'; }
-function k9Go(x, y, spd, dt) {
+function k9Go(x, y, spd, dt, lim = 160) {
   const k = K9, dx = x - k.x, dy = y - k.y, d = Math.hypot(dx, dy);
   if (d < 6) return true;
   let mx = dx / d, my = dy / d;
   if (d > 48 && !los(k.x, k.y, x, y)) {
     const key = tileIdx({ x, y });
-    if (k.pfKey !== key) { bfs(key, unitPass(k), k.pf, 160); k.pfKey = key; }
+    if (k.pfKey !== key) { bfs(key, unitPass(k), k.pf, lim); k.pfKey = key; }
     const f = flowDir(k, k.pf); if (f) { mx = f.x; my = f.y; }
   }
   const s = Math.min(spd, d / Math.max(dt, 1e-3));
@@ -4038,43 +4095,48 @@ function k9Go(x, y, spd, dt) {
   k.angle = turnTo(k.angle, Math.atan2(my, mx), 10 * dt); k.walk += dt * s / 14;
   return false;
 }
+function k9Heel(dt) {
+  const k = K9;
+  k.crouch = P.crouch;
+  const a = P.heading || P.angle, hx = P.x - Math.cos(a) * 26 - Math.sin(a) * 18, hy = P.y - Math.sin(a) * 26 + Math.cos(a) * 18;
+  const bad = solidAt(hx, hy), tx = bad ? P.x - Math.cos(a) * 22 : hx, ty = bad ? P.y - Math.sin(a) * 22 : hy;
+  const d = Math.hypot(tx - k.x, ty - k.y), pd = Math.hypot(P.x - k.x, P.y - k.y);
+  if (d > 8) k9Go(tx, ty, Math.min(310, 60 + d * 3.2) * (k.crouch && pd < 120 ? .6 : 1), dt, 220);
+  else k.angle = turnTo(k.angle, P.angle, 4 * dt);
+  if (pd > 420) { if ((k.stuckT += dt) > 6) { const s = slotFor(P, 1, 2, a); k.x = s.x; k.y = s.y; collide(k); k.stuckT = 0; k.pfKey = -1; } } else k.stuckT = 0;
+}
 function updateK9(dt) {
   const k = K9; if (!k) return;
-  k.hurt -= dt; k.lunge -= dt; k.cd -= dt; k.anim += dt; k.sniffCd -= dt; k.barkCd -= dt; k.sniffT -= dt;
+  k.hurt -= dt; k.lunge -= dt; k.cd -= dt; k.anim += dt; k.sniffCd -= dt; k.barkCd -= dt; k.trackCd -= dt; k.sniffT -= dt;
   if (k.state === 'down') { k.downT -= dt; if (k.downT <= 0) { k.state = 'dead'; msg('REX didn\'t make it…', '#ff3b3b'); } return; }
   if (k.state !== 'ok' || P.dead) return;
   if ((k.smellT -= dt) <= 0) { k.smellT = .5; k9Nose(k.mode === 'stay' ? 170 : 115, false); }
   k.still = Math.hypot(k.vx || 0, k.vy || 0) < 8;
-  if (k.mode === 'heel') {
-    k.crouch = P.crouch;
-    const a = P.heading || P.angle, hx = P.x - Math.cos(a) * 26 - Math.sin(a) * 18, hy = P.y - Math.sin(a) * 26 + Math.cos(a) * 18;
-    const bad = solidAt(hx, hy), tx = bad ? P.x - Math.cos(a) * 22 : hx, ty = bad ? P.y - Math.sin(a) * 22 : hy;
-    const d = Math.hypot(tx - k.x, ty - k.y), pd = Math.hypot(P.x - k.x, P.y - k.y);
-    if (d > 8) k9Go(tx, ty, Math.min(310, 60 + d * 3.2) * (k.crouch && pd < 120 ? .6 : 1), dt);
-    else k.angle = turnTo(k.angle, P.angle, 4 * dt);
-    if (pd > 420) { if ((k.stuckT += dt) > 6) { const s = slotFor(P, 1, 2, a); k.x = s.x; k.y = s.y; collide(k); k.stuckT = 0; k.pfKey = -1; } } else k.stuckT = 0;
-  } else if (k.mode === 'stay') {
+  if (k.mode === 'heel') k9Heel(dt);
+  else if (k.mode === 'stay') {
     k.crouch = true;
     if (Math.hypot(k.stayX - k.x, k.stayY - k.y) > 8) k9Go(k.stayX, k.stayY, 220, dt);
     else { k.lookT = (k.lookT || 0) - dt; if (k.lookT <= 0) { k.lookT = rand(1, 2.5); k.lookA = rand(0, TAU); } k.angle = turnTo(k.angle, k.lookA === undefined ? k.angle : k.lookA, 2 * dt); }
-  } else if (k.mode === 'sic') updateSic(dt);
+  } else if (k.mode === 'sic') updateSic(dt, 'heel');
   else if (k.mode === 'bark') {
     k.crouch = false;
     if (k.barkN > 0) { if ((k.barkT -= dt) <= 0) { k9Woof(k.barkN === 3); k.barkN--; k.barkT = .45; if (!k.barkN) k.mode = 'heel'; } }
     else { k.sicT += dt; if (k9Go(k.goal.x, k.goal.y, 290, dt) || k.sicT > 6) { k.barkN = 3; k.barkT = 0; } }
-  }
+  } else if (k.mode === 'guard') updateDogGuard(dt);
+  else if (k.mode === 'fetch') updateFetch(dt);
+  else if (k.mode === 'track') updateTrack(dt);
 }
 function k9Woof(first) {
   const k = K9; sfx('bark', shotVol(k.x, k.y)); floater(k.x, k.y - 20, 'WOOF!', '#c8a070'); k.lunge = .12;
   if (!first) return;
   if (G.mode === 'op') noiseEvent(k.x, k.y, 430, k.team, false);
 }
-function updateSic(dt) {
+function updateSic(dt, back) {
   const k = K9, t = k.target; k.crouch = false; k.sicT += dt;
   const ok = t && alive(t);
-  if (!ok || k.sicT > 16) { k.mode = 'heel'; k.target = null; if (ok) msg('REX lost the scent — back to heel', '#c8a070'); return; }
+  if (!ok || k.sicT > 16) { k.target = null; if (back === 'heel') { k.mode = 'heel'; if (ok) msg('REX lost the scent — back to heel', '#c8a070'); } return; }
   const d = Math.hypot(t.x - k.x, t.y - k.y);
-  if (d > k.r + t.r + 6) { k9Go(t.x, t.y, 330, dt); return; }
+  if (d > k.r + t.r + 6) { k9Go(t.x, t.y, 330, dt, 220); return; }
   k.angle = Math.atan2(t.y - k.y, t.x - k.x);
   if (k.cd > 0) return;
   k.lunge = .18; k.cd = .85;
@@ -4083,11 +4145,93 @@ function updateSic(dt) {
   const T = ETYPES[t.type];
   if (T.tk && t.type !== 'boss' && (t.state !== 'combat' || t.stun > 0 || t.sleep)) { // never saw him coming: silent takedown
     sfx('knife'); burst(t.x, t.y, '#9b1026', 10, 90, .4, 3); floater(t.x, t.y - 20, 'K9 TAKEDOWN', '#c8a070'); G.stats.takedowns++;
-    killEnemy(t, { team: k.team, who: k, silent: true }); k.mode = 'heel'; k.target = null; return;
+    const nm = T.name.toLowerCase();
+    killEnemy(t, { team: k.team, who: k, silent: true }); k.target = null; if (back === 'heel') k.mode = 'heel';
+    cine({ key: 'k9td', focus: () => K9, title: 'K9 TAKEDOWN', sub: 'REX dropped the ' + nm + ' without a sound', dur: 1.7, slow: .22, zoom: 1.9, gap: 12 });
+    return;
   }
   sfx('bark', shotVol(k.x, k.y)); damageEnemy(t, 32, src, true);
   if (t.type !== 'boss' && L.enemies.includes(t)) t.stun = Math.max(t.stun, .45); // pinned: can't shoot while he's on him
   if (G.mode === 'op') noiseEvent(k.x, k.y, 220, k.team, false);
+}
+// GUARD ME: sticks to you, and whoever rushes you gets intercepted
+function updateDogGuard(dt) {
+  const k = K9;
+  if (k.target && (!alive(k.target) || Math.hypot(k.target.x - P.x, k.target.y - P.y) > 330)) k.target = null;
+  if (!k.target && (k.guardScan = (k.guardScan || 0) - dt) <= 0) {
+    k.guardScan = .2;
+    let best = null, bd = 200;
+    for (const h of hostilesOf(P.team)) {
+      if (h === K9 || (isGuard(h) && (ETYPES[h.type].stat || ETYPES[h.type].fly)) || sneaky(h)) continue;
+      if (G.mode === 'op' && isGuard(h) && h.state !== 'combat' && h.state !== 'search' && Math.hypot(h.x - P.x, h.y - P.y) > 90) continue; // in stealth he only goes for real threats
+      const d = Math.hypot(h.x - P.x, h.y - P.y); if (d < bd && sightLine(k.x, k.y, h.x, h.y)) { bd = d; best = h; }
+    }
+    if (best) {
+      k.target = best; k.sicT = 0; floater(k.x, k.y - 20, 'GRRR!', '#c8a070');
+      if (G.time - k.guardSaid > 25) { k.guardSaid = G.time; cine({ key: 'guard', focus: () => K9, title: 'REX INTERCEPTS', sub: 'Nobody gets close to you while he\'s on guard', dur: 1.3, slow: .35, zoom: 1.6, gap: 25 }); }
+    }
+  }
+  if (k.target) { updateSic(dt, 'guard'); return; }
+  k9Heel(dt);
+}
+function fetchPick(pt) {
+  let best = null, bd = 220;
+  for (const it of L.items) { if (ITEMS[it.k].key && G.mode !== 'op') continue; const d = Math.hypot(it.x - pt.x, it.y - pt.y); if (d < bd) { bd = d; best = it; } }
+  return best;
+}
+function dropCarry() {
+  const k = K9; if (!k || !k.carry) return;
+  const it = k.carry; k.carry = null; it.x = k.x; it.y = k.y; it.bob = 0; L.items.push(it);
+}
+function updateFetch(dt) {
+  const k = K9; k.crouch = false; k.fetchT += dt;
+  if (!k.carry) {
+    const it = k.goalItem;
+    if (!it || !L.items.includes(it) || k.fetchT > 22) { k.mode = 'heel'; k.goalItem = null; msg(it && L.items.includes(it) ? 'REX couldn\'t reach it — back to heel' : 'Somebody beat REX to it', '#c8a070'); return; }
+    if (k9Go(it.x, it.y, 300, dt, 400) || Math.hypot(it.x - k.x, it.y - k.y) < 14) {
+      L.items.splice(L.items.indexOf(it), 1); k.carry = it; k.goalItem = null; k.fetchT = 0; sfx('pick', .5); floater(k.x, k.y - 20, 'GOT IT', '#c8a070'); k.pfKey = -1;
+    }
+    return;
+  }
+  const d = Math.hypot(P.x - k.x, P.y - k.y);
+  if (d < 36) {
+    const it = k.carry; k.carry = null; k.mode = 'heel'; it.x = P.x; it.y = P.y;
+    if (pickup(it)) {
+      floater(P.x, P.y - 26, 'GOOD BOY!', '#c8a070');
+      if (ITEMS[it.k].key || 'RSNGPWA'.includes(it.k)) cine({ key: 'fetch', focus: () => K9, title: 'GOOD BOY', sub: 'REX brought you the ' + ITEMS[it.k].name, dur: 1.4, slow: .5, zoom: 1.7, gap: 8 });
+    } else { it.bob = 0; L.items.push(it); msg('REX drops the ' + ITEMS[it.k].name + ' at your feet — you can\'t carry more', '#c8a070'); }
+    return;
+  }
+  if (k.fetchT > 25) { dropCarry(); k.mode = 'heel'; msg('REX dropped it — it\'s lying next to him', '#c8a070'); return; }
+  k9Go(P.x, P.y, 300, dt, 400);
+}
+// TRACK: nose down, follows the closest scent by path and leaves paw prints for you to follow
+function trackPick() {
+  const k = K9, reach = L.tmp; bfs(tileIdx(k), unitPass(k), reach, 420);
+  let best = null, bd = 65535;
+  for (const h of hostilesOf(P.team)) {
+    if (h === K9 || (isGuard(h) && (ETYPES[h.type].stat || ETYPES[h.type].fly))) continue;
+    const d = reach[tileIdx(h)]; if (d < bd) { bd = d; best = h; }
+  }
+  return best;
+}
+function markUnit(t, secs) {
+  if (t.op) t.sniffT = Math.max(t.sniffT || 0, G.time + secs);
+  else { t.k9Mark = Math.max(t.k9Mark || 0, G.time + secs); t.scoutT = Math.max(t.scoutT || 0, t.k9Mark); }
+}
+function updateTrack(dt) {
+  const k = K9, t = k.target; k.crouch = true; k.sicT += dt;
+  if (!t || !alive(t) || k.sicT > 24) { k.mode = 'heel'; k.target = null; msg(t && alive(t) ? 'REX lost the trail — back to heel' : 'The trail went cold', '#c8a070'); return; }
+  const last = k.trail[k.trail.length - 1];
+  if (!last || Math.hypot(last.x - k.x, last.y - k.y) > 22) { k.trail.push({ x: k.x, y: k.y, a: k.angle, t: G.time, s: k.trail.length % 2 }); if (k.trail.length > 90) k.trail.shift(); }
+  const d = Math.hypot(t.x - k.x, t.y - k.y);
+  if ((d < 170 && sightLine(k.x, k.y, t.x, t.y)) || d < 60) { // found them: he points and growls, and they're marked for everyone
+    markUnit(t, 14); k.mode = 'stay'; k.stayX = k.x; k.stayY = k.y; k.target = null; k.angle = Math.atan2(t.y - k.y, t.x - k.x); k.lookA = k.angle; k.lookT = 4;
+    floater(k.x, k.y - 20, 'GRRR…', '#ffd23f'); msg('REX found ' + (t.op ? t.name : 'a ' + ETYPES[t.type].name.toLowerCase()) + ' and is pointing — marked for 14s. He holds there (H = heel)', '#ffd23f'); sfx('radio');
+    cine({ key: 'track', focus: { x: (k.x + t.x) / 2, y: (k.y + t.y) / 2 }, title: 'REX FOUND THEM', sub: (t.op ? t.name : 'A ' + ETYPES[t.type].name) + ' — marked for 14 seconds', dur: 1.6, slow: .35, zoom: 1.5, gap: 10 });
+    return;
+  }
+  k9Go(t.x, t.y, 160, dt, 420);
 }
 function k9Nose(r, pulse) {
   const k = K9; let n = 0;
@@ -4100,48 +4244,95 @@ function k9Pick(pt) {
   const cands = hostilesOf(P.team).filter(h => h !== K9 && !(isGuard(h) && (ETYPES[h.type].stat || ETYPES[h.type].fly)));
   let best = null, bd = 170;
   for (const h of cands) {
-    if (G.mode === 'def' && h.op && G.time - (h.spottedT || -99) > 4 && !(h.sniffT > G.time)) continue;
+    if (sneaky(h)) continue;
     const d = Math.hypot(h.x - pt.x, h.y - pt.y); if (d < bd) { bd = d; best = h; }
   }
   return best;
 }
+function k9Reset(mode) { const k = K9; k.mode = mode; k.target = null; k.goalItem = null; k.sicT = 0; k.pfKey = -1; if (mode === 'stay') { k.stayX = k.x; k.stayY = k.y; } }
 function k9Cmd(kind) {
   if (!K9) { msg('No K9 with this class — pick DOG HANDLER in the menu', '#86907a'); return; }
   if (K9.state === 'down') { msg('REX is down — get to him and press E', '#ff8a3d'); return; }
   if (K9.state !== 'ok' || P.dead) { if (K9.state === 'dead') msg('REX is gone', '#86907a'); return; }
-  const k = K9, pt = aimPoint();
+  const k = K9, pt = aimPoint(), say = t => msg(t, '#c8a070');
+  if (k.carry && kind !== 'fetch') dropCarry();
   if (kind === 'sic') {
     const t = k9Pick(pt);
     if (!t) { msg('REX: no target near where you\'re aiming', '#86907a'); sfx('deny'); return; }
-    k.mode = 'sic'; k.target = t; k.sicT = 0; k.pfKey = -1; sfx('radio');
-    msg('"REX — SIC \'EM!"', '#c8a070');
-  } else if (kind === 'heel') {
-    if (k.mode === 'stay' || k.mode === 'sic' || k.mode === 'bark') { k.mode = 'heel'; k.target = null; msg('"REX — HEEL!"', '#c8a070'); }
-    else { k.mode = 'stay'; k.stayX = k.x; k.stayY = k.y; msg('"REX — STAY." He guards this spot and growls at anyone who comes close', '#c8a070'); }
-  } else if (kind === 'bark') {
+    k9Reset('sic'); k.target = t; sfx('radio'); say('"REX — SIC \'EM!"');
+  } else if (kind === 'heel') { // the H hotkey toggles heel / stay
+    if (k.mode !== 'heel') { k9Reset('heel'); say('"REX — HEEL!"'); }
+    else { k9Reset('stay'); say('"REX — STAY." He guards this spot and growls at anyone who comes close'); }
+  } else if (kind === 'come') { k9Reset('heel'); say('"REX — HEEL!"'); }
+  else if (kind === 'stay') { k9Reset('stay'); say('"REX — STAY." He guards this spot and growls at anyone who comes close'); }
+  else if (kind === 'bark') {
     if (k.barkCd > 0) { msg('BARK ready in ' + Math.ceil(k.barkCd) + 's', '#86907a'); return; }
-    k.barkCd = 9; k.mode = 'bark'; k.goal = { x: pt.x, y: pt.y }; k.sicT = 0; k.barkN = 0; k.pfKey = -1;
-    msg('"REX — SPEAK!" He runs there and barks — guards will come to look', '#c8a070');
+    k9Reset('bark'); k.barkCd = 9; k.goal = { x: pt.x, y: pt.y }; k.barkN = 0;
+    say(G.mode === 'op' ? '"REX — SPEAK!" He runs there and barks — guards will come to look' : '"REX — SPEAK!" He runs there and barks');
   } else if (kind === 'sniff') {
     if (k.sniffCd > 0) { msg('SNIFF ready in ' + Math.ceil(k.sniffCd) + 's', '#86907a'); return; }
     k.sniffCd = 18; k.sniffT = 1.4; sfx('radio');
     const n = k9Nose(700, true);
     msg(n ? 'REX picked up ' + n + ' scent' + (n > 1 ? 's' : '') + ' — shown through walls for 10s' : 'REX sniffs around… nothing nearby', n ? '#ffd23f' : '#86907a');
+    if (n) cine({ key: 'sniff', focus: () => K9, title: 'SCENT FOUND', sub: n + ' hostile' + (n > 1 ? 's' : '') + ' close by — marked through walls', dur: 1.5, slow: .4, zoom: 1.35, gap: 20 });
+  } else if (kind === 'guard') {
+    if (k.mode === 'guard') { k9Reset('heel'); say('"REX — EASY." Back to heel'); }
+    else { k9Reset('guard'); say('"REX — GUARD!" He sticks to you and intercepts anyone who rushes you'); }
+  } else if (kind === 'fetch') {
+    const it = fetchPick(pt);
+    if (!it) { msg('REX: nothing to fetch near where you\'re aiming', '#86907a'); sfx('deny'); return; }
+    if (k.carry) dropCarry();
+    k9Reset('fetch'); k.goalItem = it; k.fetchT = 0; say('"REX — FETCH!" He goes for the ' + ITEMS[it.k].name);
+  } else if (kind === 'track') {
+    if (k.trackCd > 0) { msg('TRACK ready in ' + Math.ceil(k.trackCd) + 's', '#86907a'); return; }
+    const t = trackPick();
+    if (!t) { say('REX sniffs the air… no trail to follow'); k.trackCd = 5; return; }
+    k9Reset('track'); k.target = t; k.trackCd = 25; k.trail = []; sfx('radio');
+    say('"REX — TRACK!" Nose down — follow his paw prints');
   }
 }
 function hurtK9(d, src) {
   const k = K9; if (!k || k.state !== 'ok') return;
   d *= .75; k.hp -= d; k.hurt = .25; floater(k.x + rand(-6, 6), k.y - 16, Math.round(d), '#ff8a8a'); burst(k.x, k.y, '#b3122e', 4, 100, .3, 3);
-  if (k.hp <= 0) { k.hp = 0; k.state = 'down'; k.downT = 40; k.mode = 'heel'; k.target = null; sfx('die', .7); msg('REX IS DOWN — get to him (E) within 40s', '#ff8a3d'); }
+  if (k.hp <= 0) {
+    k.hp = 0; dropCarry(); k.state = 'down'; k.downT = 40; k.mode = 'heel'; k.target = null; sfx('die', .7); msg('REX IS DOWN — get to him (E) within 40s', '#ff8a3d');
+    cine({ key: 'k9down', focus: { x: k.x, y: k.y }, title: 'REX IS DOWN', sub: 'Get to him and press ' + (touch.on ? 'USE' : 'E') + ' — 40 seconds', color: '#ff3b3b', dur: 2, slow: .2, zoom: 1.8, force: true });
+  }
 }
+// the K9 screen: everything REX can do, his health and what's on cooldown
 function openDogMenu() {
   if (!K9 || P.dead) return;
+  closeCmd();
   G.cmdOpen = true; G.dogMenu = true; G.cmdPt = aimPoint();
-  const box = document.getElementById('cmd'), k = K9, cd = s => s > 0 ? ' (' + Math.ceil(s) + 's)' : '';
-  const items = [['sic', 'SIC \'EM — at what you aim at'], ['heel', k.mode === 'stay' ? 'HEEL — come back' : 'STAY — guard this spot'], ['bark', 'BARK — lure them there' + cd(k.barkCd)], ['sniff', 'SNIFF — find them' + cd(k.sniffCd)]];
-  box.innerHTML = `<h4>◆ K9 · REX — aim first, then pick</h4>` + items.map(([id, label], i) => `<button data-d="${id}"><b>${i + 1}</b>${label}</button>`).join('') + `<button data-d="x"><b>${touch.on ? '✕' : 'ESC'}</b>Close</button>`;
+  const box = document.getElementById('cmd'), k = K9, cds = { bark: k.barkCd, sniff: k.sniffCd, track: k.trackCd };
+  const st = k.state === 'ok' ? K9_MODE[k.mode] + (k.carry ? ' · CARRYING ' + ITEMS[k.carry.k].name : '') : k.state === 'down' ? 'DOWN — ' + Math.ceil(k.downT) + 's — REVIVE HIM (E)' : 'KIA';
+  const cdTxt = s => s > 0 ? ' · ' + Math.ceil(s) + 's' : '';
+  box.className = 'dog';
+  box.innerHTML = `<h4>◆ K9 COMMAND · REX · aim first, then pick</h4>
+    <div class="dogstat"><b>REX</b> · ${Math.ceil(k.hp)}/${k.maxhp} HP · ${esc(st)}<i><s style="width:${Math.round(clamp(k.hp / k.maxhp, 0, 1) * 100)}%"></s></i></div>` +
+    K9_CMDS.map(([id, name, desc], i) => { const on = (id === 'stay' && k.mode === 'stay') || (id === 'come' && k.mode === 'heel') || (id === 'guard' && k.mode === 'guard'); return `<button data-d="${id}" class="${cds[id] > 0 ? 'cd' : ''}${on ? ' on' : ''}"><b>${i + 1}</b>${name}${cdTxt(cds[id])}<small>${esc(id === 'guard' && k.mode === 'guard' ? 'on guard now — pick again to stand him down' : desc)}</small></button>`; }).join('') +
+    (myOps().length ? `<button data-d="sq"><b>${touch.on ? '▣' : 'R'}</b>SQUAD ORDERS</button>` : '') + `<button data-d="x"><b>${touch.on ? '✕' : 'ESC'}</b>Close</button>`;
   box.classList.remove('hidden');
-  box.querySelectorAll('button').forEach(b => { const go = e => { e.preventDefault(); e.stopPropagation(); const d = b.dataset.d; closeCmd(); if (d !== 'x') k9Cmd(d); }; b.addEventListener('click', go); b.addEventListener('touchstart', go, { passive: false }); });
+  box.querySelectorAll('button').forEach(b => { const go = e => { e.preventDefault(); e.stopPropagation(); const d = b.dataset.d; closeCmd(); if (d === 'sq') openCmd(); else if (d !== 'x') k9Cmd(d); }; b.addEventListener('click', go); b.addEventListener('touchstart', go, { passive: false }); });
+  sfx('radio');
+}
+// paw prints REX leaves while tracking, and what he's carrying
+function drawK9Trail(now, inView) {
+  const k = K9; if (!k || !k.trail.length) return;
+  for (const p of k.trail) {
+    const age = G.time - p.t; if (age > 16 || !inView(p.x, p.y)) continue;
+    ctx.globalAlpha = clamp(1 - age / 16, 0, 1) * .8; ctx.fillStyle = '#d6a95c';
+    const ox = Math.cos(p.a + Math.PI / 2) * (p.s ? 4 : -4), oy = Math.sin(p.a + Math.PI / 2) * (p.s ? 4 : -4);
+    ctx.beginPath(); ctx.arc(p.x + ox, p.y + oy, 2.6, 0, TAU); ctx.fill();
+    for (let j = -1; j <= 1; j++) { const a = p.a + j * .5; ctx.beginPath(); ctx.arc(p.x + ox + Math.cos(a) * 4, p.y + oy + Math.sin(a) * 4, 1.1, 0, TAU); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawK9Extras(now) {
+  const k = K9; if (!k || k.state !== 'ok') return;
+  if (k.carry) { const I = ITEMS[k.carry.k], mx = k.x + Math.cos(k.angle) * 13, my = k.y + Math.sin(k.angle) * 13; ctx.fillStyle = I.color; ctx.fillRect(mx - 4, my - 3, 8, 6); ctx.strokeStyle = '#111'; ctx.lineWidth = 1; ctx.strokeRect(mx - 4, my - 3, 8, 6); }
+  if (k.mode === 'guard') { ctx.strokeStyle = `rgba(200,160,112,${.25 + .15 * Math.sin(now * 4)})`; ctx.lineWidth = 2; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.arc(P.x, P.y, 200, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+  if (k.mode === 'track' && k.target) { ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillText('TRACKING…', k.x, k.y - 18); }
 }
 function drawK9(now) {
   const k = K9; if (!k || k.state === 'dead') return;
@@ -4184,7 +4375,7 @@ function drawK9Panel(py) {
   ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(18, py + 16, 208, 5); ctx.fillStyle = k.state === 'ok' ? '#c8a070' : '#ff8a3d'; ctx.fillRect(18, py + 16, 208 * clamp(k.hp / k.maxhp, 0, 1), 5);
   const cd = s => s > 0 ? Math.ceil(s) + 's' : 'OK';
   ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = '#9aa58e';
-  ctx.fillText(fitText(touch.on ? 'K9 button: sic · heel/stay · bark ' + cd(k.barkCd) + ' · sniff ' + cd(k.sniffCd) : 'X SIC · H ' + (k.mode === 'stay' ? 'HEEL' : 'STAY') + ' · B BARK ' + cd(k.barkCd) + ' · K SNIFF ' + cd(k.sniffCd), 208), 18, py + 33);
+  ctx.fillText(fitText(touch.on ? 'K9 button = 8 orders · bark ' + cd(k.barkCd) + ' · sniff ' + cd(k.sniffCd) + ' · track ' + cd(k.trackCd) : 'G ORDERS · X SIC · H ' + (k.mode === 'heel' ? 'STAY' : 'HEEL') + ' · B ' + cd(k.barkCd) + ' · K ' + cd(k.sniffCd), 208), 18, py + 33);
   return py + 44;
 }
 
@@ -4272,12 +4463,55 @@ function drawTacMap(W, H, now) {
   for (const [c, t] of leg) { ctx.fillStyle = c; ctx.fillRect(lx, ly - 7, 8, 8); ctx.fillStyle = '#c8d0bc'; ctx.fillText(t, lx + 12, ly); lx += ctx.measureText(t).width + 26; }
 }
 
+/* ================= CUTSCENES ================= */
+// short cinematic moments (mostly REX): letterbox bars slide in, the camera swings over, the world slows down.
+// SPACE / ENTER / ESC, a click or a tap skips one. They can be switched off in the pause menu.
+function cineSaved() { try { return localStorage.getItem('irongate_cine') !== '0'; } catch (e) { return true; } }
+function cine(o) {
+  if (G.cineOn === false || G.state !== 'play' || !P || P.dead) return;
+  const now = performance.now() / 1000; G.cineLast = G.cineLast || {};
+  if (!o.force && (G.cine || now - (G.cineLast[o.key] || -99) < (o.gap || 14))) return;
+  if (G.cine && G.cine.force && !o.force) return;
+  G.cineLast[o.key] = now;
+  G.cine = { t: 0, dur: o.dur || 1.6, focus: o.focus, last: null, title: o.title, sub: o.sub || '', color: o.color || '#c8a070', slow: o.slow === undefined ? .3 : o.slow, zoom: o.zoom || 1.7, force: !!o.force, tag: o.tag || '◆ K9 · REX' };
+  cineFocus();
+}
+function cineFocus() {
+  const c = G.cine; if (!c) return null;
+  const f = typeof c.focus === 'function' ? c.focus() : c.focus;
+  if (f && f.x !== undefined && !(f.k9 && f.state === 'dead')) c.last = { x: f.x, y: f.y };
+  return c.last;
+}
+function cineEase() { const c = G.cine; if (!c) return 0; const s = v => v * v * (3 - 2 * v); return s(clamp(c.t / .3, 0, 1)) * s(clamp((c.dur - c.t) / .35, 0, 1)); }
+function skipCine() { if (!G.cine) return false; G.cine = null; return true; }
+function drawCine(W, H) {
+  const c = G.cine; if (!c) return;
+  const e = cineEase(), bar = Math.round(Math.max(34, H * .11) * e);
+  const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .7);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${.45 * e})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
+  const a = clamp((c.t - .12) / .25, 0, 1) * clamp((c.dur - c.t) / .3, 0, 1); if (a <= 0) return;
+  ctx.globalAlpha = a;
+  ctx.font = '10px "Share Tech Mono",monospace'; ctx.textAlign = 'left'; ctx.fillStyle = c.color; ctx.fillText(c.tag, 14, bar * .62);
+  ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillText(touch.on ? 'TAP TO SKIP ▸' : 'SPACE TO SKIP ▸', W - 14, bar * .62);
+  ctx.textAlign = 'center';
+  const fs = Math.round(clamp(W * .045, 22, 44)), slide = (1 - clamp((c.t - .1) / .3, 0, 1)) * 30;
+  ctx.font = fs + 'px "Black Ops One",Impact,sans-serif';
+  ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillText(c.title, W / 2 + 2 - slide, H - bar - 30 + 2);
+  ctx.fillStyle = c.color; ctx.fillText(c.title, W / 2 - slide, H - bar - 30);
+  ctx.font = '13px "Share Tech Mono",monospace'; ctx.fillStyle = '#ece6d4'; ctx.fillText(fitText(c.sub, W - 40), W / 2 + slide, H - bar - 10);
+  ctx.globalAlpha = 1;
+}
+G.cineOn = cineSaved();
+
 /* ---------------- LOOP ---------------- */
 let last = performance.now();
 function frame(t) {
   const dt = clamp((t - last) / 1000, 0, .05); last = t; // never negative: starting a sector can stamp `last` a hair after this frame's timestamp
   if (G.cmdOpen && (G.state !== 'play' || (G.armoury && (P.dead || Math.hypot(G.armoury.x - P.x, G.armoury.y - P.y) > 90)))) closeCmd(); // no menus left hanging over other screens
-  if (G.state === 'play') update(dt);
+  let gdt = dt;
+  if (G.cine) { if (G.state !== 'play') G.cine = null; else { G.cine.t += dt; if (G.cine.t >= G.cine.dur) G.cine = null; else gdt = dt * G.cine.slow; } }
+  if (G.state === 'play') { update(gdt); if (G.cine) ZOOM = BASEZOOM * (1 + (G.cine.zoom - 1) * cineEase()); }
   else if (G.state === 'dying') {
     G.dieT -= dt; G.shake = Math.max(0, G.shake - dt * 30);
     for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .92; p.vy *= .92; if (p.life <= 0) particles.splice(i, 1); }
