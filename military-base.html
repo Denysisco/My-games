@@ -1423,9 +1423,9 @@ function takedown(e, by) {
   if (by === P) G.stats.takedowns++;
   killEnemy(e, { team: by.team, who: by, silent: true });
 }
-function useConsole(c) {
-  if (c.dir) { dirConsole(c); return; }
-  if (G.mode === 'dir' && c.kind === 'cams') { openIpad('cams'); return; } // your own camera wall
+function useConsole(c, ai) {
+  if (c.dir) { if (!ai) dirConsole(c); return; }
+  if (G.mode === 'dir' && c.kind === 'cams') { if (!ai) openIpad('cams'); return; } // your own camera wall (an intruder there never opens YOUR iPad)
   if (c.kind === 'armoury') { openArmoury(c); return; }
   if (c.used) { msg('Cameras are already off', '#86907a'); return; }
   c.used = true; L.camsOff = true;
@@ -2520,7 +2520,7 @@ function updateOp(o, dt) {
       for (const [g, part] of n.gives) { SQ.know[g] = SQ.know[g] || {}; SQ.know[g][part] = true; }
       msg('Intruders found a note: "' + n.title + '"' + (n.gives.some(([g]) => knows(g)) ? ' — they have the code!' : ''), '#ff8a3d'); o.planT = 0;
     }
-    if (o.goal && o.goal.console && Math.hypot(o.goal.console.x - o.x, o.goal.console.y - o.y) < 36) { if (!o.goal.console.used) { useConsole(o.goal.console); msg('The intruders shut down every camera at the security console!', '#ff3b3b'); } o.planT = 0; }
+    if (o.goal && o.goal.console && Math.hypot(o.goal.console.x - o.x, o.goal.console.y - o.y) < 36) { if (!o.goal.console.used) { useConsole(o.goal.console, true); msg('The intruders shut down every camera at the security console!', '#ff3b3b'); } o.planT = 0; }
     if (o.goal && o.goal.op) { const op = o.goal.op; if (!L.enemies.includes(op) || op.hp <= 0) o.planT = 0; else { o.goal.x = op.x; o.goal.y = op.y; } }
     if (o.goal && o.goal.term && !o.goal.term.solved && Math.hypot(o.goal.term.x - o.x, o.goal.term.y - o.y) < 30) {
       o.typing = [3.5, 3.5, 3, 2.2, 1.4][o.tier]; msg('The intruders are typing a code at a keypad — STOP THEM!', '#ff3b3b'); sfx('beep'); return;
@@ -2593,7 +2593,7 @@ function updateOp(o, dt) {
     gx = g.x; gy = g.y;
     if (g.boss && L.boss) { gx = L.boss.x; gy = L.boss.y; if (gd2 < 260 && sightLine(o.x, o.y, L.boss.x, L.boss.y)) { gx = o.x; gy = o.y; mode = 'hold'; } }
     if (OPS.some(x => x.ally2 && !x.cmdr && x.state === 'ok' && Math.hypot(x.x - o.x, x.y - o.y) > 300)) { gx = o.x; gy = o.y; mode = 'hold'; o.crouch = true; } // let his men catch up
-    else if (g.console && gd2 < 40) { if (!g.console.used) { useConsole(g.console); hawkSay('Camera console — every camera on this floor is dead.'); } o.planT = 0; }
+    else if (g.console && gd2 < 40) { if (!g.console.used) { useConsole(g.console, true); hawkSay('Camera console — every camera on this floor is dead.'); } o.planT = 0; }
     else if (g.note && gd2 < 26 && !g.note.read) hawkReads(g.note);
     else if (g.term && !g.term.solved && gd2 < 30) { o.typing = 2.6; o.still = true; hawkSay('Typing the code — cover me.'); }
     else if (g.exit && gd2 < 40) { gx = o.x; gy = o.y; mode = 'hold'; if (G.time - (o.waitMsgT || -99) > 20) { o.waitMsgT = G.time; hawkSay('BRAVO is at the ' + L.exitName + '. Waiting on you.'); } }
@@ -4892,7 +4892,7 @@ function dirSpawnWave() {
   sfx('alarm'); dirLog('WAVE ' + W.wave + ': ' + wv.name + ' — ' + total + ' intruders, in at ' + used.join(' + '), '#ff8a3d');
   if (used.includes('MAIN GATE') && gateShut(0)) msg('They\'re setting charges on the MAIN GATE', '#ff3b3b');
   if (wv.loud) { const lv = L; setTimeout(() => { if (L === lv && G.state === 'play' && G.alert !== 'BLACK') { G.alert = G.alert === 'RED' ? 'RED' : 'YELLOW'; setAlert('RED', 'WAVE ' + W.wave + ' IS COMING IN LOUD'); } }, 3000); }
-  if (wv.blackout) { const lv = L; setTimeout(() => { if (L === lv && G.state === 'play' && G.dir.power) powerCut(); }, 9000); }
+  if (wv.blackout) W.cutAt = G.time + 9; // game time: a pause or a cutscene never skips or rushes the blackout
   if (W.wave === 1) cine({ key: 'w1', focus: base0(used[0]), title: 'CONTACT', sub: 'Wave 1 is cutting through the ' + used[0].toLowerCase(), color: '#ff8a3d', dur: 2, zoom: 1, slow: .6, gap: 0 });
 }
 const base0 = name => { const e = DIR_ENTRIES.find(x => x.name === name); return e ? tileC(...e.spawn) : { x: P.x, y: P.y }; };
@@ -4914,6 +4914,7 @@ function powerOn() {
 function dirUpdate(dt) {
   const W = G.dir; if (!W) return false;
   const army = OPS.filter(o => o.team === 'A' && o.state === 'ok');
+  if (W.cutAt && G.time >= W.cutAt) { W.cutAt = 0; if (W.power && army.length) powerCut(); }
   // waves
   if (W.phase === 'prep' || W.phase === 'break') {
     const before = Math.ceil(W.t); W.t -= dt;
@@ -5801,7 +5802,7 @@ function frame(t) {
   render();
   requestAnimationFrame(frame);
 }
-window.IRON = { G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; } };
+window.IRON = { G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause };
 menu();
 requestAnimationFrame(frame);
 </script>
