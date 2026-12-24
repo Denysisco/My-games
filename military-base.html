@@ -1399,6 +1399,7 @@ function flashbang(x, y, team, who) {
   for (const o of OPS) if (o.state === 'ok' && o.team !== team && Math.hypot(o.x - x, o.y - y) < 240 && los(x, y, o.x, o.y)) { o.stun = 2.6; floater(o.x, o.y - 18, 'BLINDED', '#fff'); }
   if (!P.dead && Math.hypot(P.x - x, P.y - y) < 240 && los(x, y, P.x, P.y) && (P.team !== team || who === P)) G.flashT = P.team !== team ? 2.2 : .8;
 }
+const nearConsole = () => { let best = null, bd = 48; for (const c of L.consoles) { const d = Math.hypot(c.x - P.x, c.y - P.y); if (d < bd) { bd = d; best = c; } } return best; };
 function interact() {
   if (!P || P.dead) return;
   if (K9 && K9.state === 'down' && Math.hypot(K9.x - P.x, K9.y - P.y) < 48) { P.revive = { o: K9, t: 0, x: P.x, y: P.y }; msg('Patching REX up… stay close', '#c8a070'); return; }
@@ -1406,7 +1407,7 @@ function interact() {
   if (tk) { takedown(tk, P); return; }
   const dn = OPS.find(o => o.team === P.team && o.state === 'down' && Math.hypot(o.x - P.x, o.y - P.y) < 48);
   if (dn) { P.revive = { o: dn, t: 0, x: P.x, y: P.y }; msg('Reviving ' + dn.name + '… stay close', '#4fd8ff'); return; }
-  for (const c of L.consoles) if (Math.hypot(c.x - P.x, c.y - P.y) < 48) { useConsole(c); return; }
+  { const c = nearConsole(); if (c) { useConsole(c); return; } }
   let best = null, bd = 48;
   for (const t of L.terminals) { const d = Math.hypot(t.x - P.x, t.y - P.y); if (d < bd) { bd = d; best = t; } }
   if (best) {
@@ -1423,7 +1424,7 @@ function nearInteractable() {
   if (takedownTarget(P)) return 'TAKEDOWN';
   const dn = OPS.find(o => o.team === P.team && o.state === 'down' && Math.hypot(o.x - P.x, o.y - P.y) < 48);
   if (dn) return P.revive ? 'REVIVING…' : 'REVIVE ' + dn.name;
-  for (const c of L.consoles) if (Math.hypot(c.x - P.x, c.y - P.y) < 48) return c.dir ? dirConLabel(c) : G.mode === 'dir' && c.kind === 'cams' ? 'CAMERA WALL — OPEN THE FEEDS' : c.used ? null : c.kind === 'armoury' ? 'ARMOURY — PICK ONE WEAPON' : 'CAMERAS OFF';
+  { const c = nearConsole(); if (c) return c.dir ? dirConLabel(c) : G.mode === 'dir' && c.kind === 'cams' ? 'CAMERA WALL — OPEN THE FEEDS' : c.used ? null : c.kind === 'armoury' ? 'ARMOURY — PICK ONE WEAPON' : 'CAMERAS OFF'; }
   if (G.mode === 'op') for (const t of L.terminals) if (Math.hypot(t.x - P.x, t.y - P.y) < 48) return t.solved ? null : 'USE KEYPAD';
   for (const n of L.notes) if ((n.read || armyMode()) && Math.hypot(n.x - P.x, n.y - P.y) < 48) return 'READ NOTE';
   return null;
@@ -3979,6 +3980,7 @@ function drawHUD(now) {
     ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.ox, s.oy, 60, 0, TAU); ctx.stroke();
     ctx.fillStyle = lbl === 'FIRE' ? 'rgba(255,59,59,.45)' : 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(s.x, s.y, 26, 0, TAU); ctx.fill();
   }
+  if (G.mode === 'dir' && G.dir && G.dir.fadeT > G.time) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = `rgba(0,0,0,${clamp((G.dir.fadeT - G.time) / .7, 0, 1) * .95})`; ctx.fillRect(0, 0, VW, VH); }
   if (G.cine) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); const ci = ipadInset(); drawCine(VW - ci.x, VH - ci.y); }
 }
 // where the big top-centre panel goes: centred on wide screens, between the HUD column and the minimap on a sideways phone
@@ -4173,11 +4175,13 @@ panel.addEventListener('click', e => { if (e.target === panel && panelCtx && pan
 /* ---------------- SCREENS ---------------- */
 const screen = document.getElementById('screen');
 let screenPrimary = null;
+let screenKey = null;
 function showScreen(html, primary) {
-  screen.innerHTML = html; screen.classList.remove('hidden'); screenPrimary = primary || null; document.body.classList.add('scr'); // menus: no touch buttons ghosting through
+  const key = (html.match(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/) || [])[1] || html.slice(0, 80), same = key === screenKey; screenKey = key; // a new screen starts at the top; the same screen redrawn (a difficulty or class tap) keeps its scroll
+  screen.innerHTML = html; screen.classList.remove('hidden'); if (!same) screen.scrollTop = 0; screenPrimary = primary || null; document.body.classList.add('scr'); // menus: no touch buttons ghosting through
   screen.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { audioInit(); ACTIONS[b.dataset.act](b.dataset.arg); }));
 }
-function hideScreen() { screen.classList.add('hidden'); screenPrimary = null; document.body.classList.remove('scr'); }
+function hideScreen() { screen.classList.add('hidden'); screenPrimary = null; screenKey = null; document.body.classList.remove('scr'); }
 
 const ACTIONS = {
   opmenu: () => opMenu(),
@@ -4342,14 +4346,13 @@ function awardMerit(lines) {
 const upBtn = from => `<button class="btn alt" data-act="ups" data-arg="${from}">◆ Upgrades${SAVE.merit ? ' · ' + SAVE.merit : ''}</button>`;
 function upgradesScreen(tab) {
   if (tab) G.upTab = tab; if (!G.upTab) G.upTab = 'you';
-  const sc = screen.scrollTop, list = UPGRADES.filter(u => u.tab === G.upTab);
+  const list = UPGRADES.filter(u => u.tab === G.upTab); // showScreen keeps the scroll while you shop
   const owned = UPGRADES.reduce((s, u) => s + u.cost.slice(0, upLv(u.k)).reduce((a, b) => a + b, 0), 0);
   showScreen(`<div class="card upcard"><h2 style="color:#d6a93c">◆ UPGRADES</h2>${rankLine()}
     <div class="uptabs"><button class="btn ${G.upTab === 'you' ? '' : 'alt'}" data-act="uptab" data-arg="you">YOU<small>every mode</small></button><button class="btn ${G.upTab === 'base' ? '' : 'alt'}" data-act="uptab" data-arg="base">FORT IRONGATE<small>the Director · Defend</small></button></div>
     <div class="upgrid">${list.map(upCardHTML).join('')}</div>
     <div class="uphint">${G.upTab === 'you' ? 'Your own gear and training — they work in Infiltrate, Defend and as the Director.' : 'The base itself. All of it works for THE DIRECTOR; HD cameras and the kennels help in DEFEND too.'} Merit comes from every mission: kills, takedowns, waves survived, wins — more on harder difficulties.</div>
     <button class="btn" data-act="upback">Back</button>${owned ? `<button class="btn alt" data-act="uprefund" style="font-size:12px;padding:8px 12px">↺ Refund all (◆ ${owned})</button>` : ''}</div>`, ACTIONS.upback);
-  screen.scrollTop = sc;
 }
 function upCardHTML(u) {
   const lv = upLv(u.k), maxed = lv >= u.max, cost = maxed ? 0 : u.cost[lv], can = !maxed && SAVE.merit >= cost;
@@ -5038,7 +5041,8 @@ function startDir(diff) {
   L.explored.fill(1);
   L.items = L.items.filter(it => !ITEMS[it.k].key); L.notes = []; // keycards and code notes don't matter on your own base
   // bunker stations (only the Director has use for them)
-  for (const [x, y, kind] of [[22, 9, 'phone'], [14, 8, 'jam'], [22, 12, 'blast'], [27, 6, 'locker'], [12, 15, 'med'], [28, 15, 'gen'], [8, 11, 'coffee']]) L.consoles.push({ x: (x + .5) * TS, y: (y + .5) * TS, kind, used: false, dir: true });
+  for (const [x, y, kind] of [[22, 9, 'phone'], [14, 8, 'jam'], [22, 12, 'blast'], [27, 6, 'locker'], [12, 15, 'med'], [28, 15, 'gen'], [8, 11, 'coffee'], [12, 7, 'rack'], [10, 6, 'mon'], [7, 7, 'panic'], [16, 11, 'kennel']]) L.consoles.push({ x: (x + .5) * TS, y: (y + .5) * TS, kind, used: false, dir: true });
+  { const tA = { x: 7.5 * TS, y: 9.5 * TS, kind: 'tunnel', end: 'bunker', used: false, dir: true }, tB = { x: 39.5 * TS, y: 44.5 * TS, kind: 'tunnel', end: 'office', used: false, dir: true }; tA.to = tB; tB.to = tA; L.consoles.push(tA, tB); } // the Director's secret tunnel: safe room <-> office
   SQ = { keys: { green: true, yellow: true, red: true }, read: new Set(), know: {}, seenT: -99, orders: [{ kind: 'follow' }, { kind: 'follow' }, { kind: 'follow' }, { kind: 'follow' }] }; INTEL = { A: null, D: null };
   OPS = []; G.spottedSq = [false, false, false, false]; K9 = null;
   const st = tileC(...(def.directorStart || def.player));
@@ -5687,6 +5691,7 @@ function ipadCodesHTML() {
     <div class="ipcard"><div class="iph">BUNKER SYSTEMS</div>
       <div class="iprow"><span class="grow">MAIN POWER · ${W.power ? '<b style="color:#3ddc84">ON</b>' : '<b style="color:#ff6b6b">CUT</b> — restart the generator (bunker, generator room)'}</span></div>
       <div class="iprow"><span class="grow">DRILL JAMMER · ${W.jamT > G.time ? '<b style="color:#4fd8ff">JAMMING ' + Math.ceil(W.jamT - G.time) + 's</b>' : W.jamCd > G.time ? 'recharging ' + Math.ceil(W.jamCd - G.time) + 's' : 'ready'}</span><button class="ipb sm" data-ip="jam" ${W.jamCd > G.time || !inBunker(P) ? 'disabled' : ''}>JAM</button></div>
+      <div class="iprow"><span class="grow">SAFE ROOM · tunnel ${W.tunnelCd > G.time ? 'cycling ' + Math.ceil(W.tunnelCd - G.time) + 's' : '<b style="color:#3ddc84">ready</b>'} · panic button ${W.panicUsed ? 'used' : '<b style="color:#ff6b6b">armed</b>'} · heavy weapons ${W.rackUsed ? 'taken' : '<b style="color:#ffd23f">in the rack</b>'}</span></div>
       <div class="iphint">${inBunker(P) ? 'You are in the bunker.' : 'The jammer, the red phone and CODE BLACK only work inside the bunker (north-west corner).'}</div></div>${upLv('drone') ? droneCardHTML() : ''}`;
 }
 // --- CALLS
@@ -5774,6 +5779,53 @@ function dirJam() {
   W.jamT = G.time + 12; W.jamCd = G.time + 45;
   msg('DRILL JAMMER: every drill on the base is dead for 12 seconds', '#4fd8ff'); sfx('ok'); dirLog('Drill jammer fired (12s).', '#4fd8ff');
 }
+// --------- the safe room: the escape tunnel, the panic button (and the kennel intercom out in the bunker hall)
+function dirTunnel(c) {
+  const W = G.dir, to = c.to; if (!to) return;
+  if (W.tunnelCd > G.time) { msg('The hatch is still cycling — ' + Math.ceil(W.tunnelCd - G.time) + 's', '#86907a'); sfx('deny'); return; }
+  W.tunnelCd = G.time + 20; W.tunnelN = (W.tunnelN || 0) + 1;
+  const dst = to.end === 'office' ? tileC(41, 43) : tileC(8, 8);
+  const crew = OPS.filter(o => o.team === 'D' && o.state === 'ok' && Math.hypot(o.x - P.x, o.y - P.y) < 260); // whoever is right next to you comes along
+  burst(P.x, P.y, '#8a7a5a', 14, 90, .6, 4);
+  P.x = dst.x; P.y = dst.y; P.revive = null; collide(P);
+  crew.forEach((o, k) => { const sl = slotFor(P, k, crew.length >= 3 ? 3 : 2, Math.PI / 2), q = nearFloor(sl.x, sl.y, 2); o.x = q.x; o.y = q.y; o.cov = null; o.claim = null; collide(o); });
+  burst(P.x, P.y, '#8a7a5a', 14, 90, .6, 4); sfx('gate'); W.fadeT = G.time + .7;
+  if (W.phase === 'wave') { W.decoyT = Math.max(W.decoyT || 0, G.time + 20); W.pingT = Math.max(W.pingT, 20); W.lostT = 0; } // they don't know you moved
+  msg(to.end === 'office' ? 'Up through the hatch — you\'re in your OFFICE in the HQ. They\'ll keep looking where you were.' : 'Down the tunnel — you\'re in the bunker SAFE ROOM.', '#c8a070');
+  dirLog('The Director took the escape tunnel (' + (to.end === 'office' ? 'bunker → office' : 'office → bunker') + ').', '#c8a070');
+  cine({ key: 'tunnel', focus: { x: P.x, y: P.y }, title: 'ESCAPE TUNNEL', sub: to.end === 'office' ? 'Under the whole base — up into the Director\'s office' : 'Back under the base — into the bunker safe room', color: '#c8a070', dur: 1.6, zoom: 1.3, slow: .5, gap: 60, tag: '◆ SECRET PASSAGE' });
+  ipadDirty();
+}
+function dirPanic() {
+  const W = G.dir;
+  if (W.panicUsed) { msg('The panic button works once a shift', '#86907a'); sfx('deny'); return; }
+  const yard = tileC(19, 21);
+  const units = L.enemies.filter(e => dirUnit(e) && e.type !== 'secop' && !inBunker(e)).sort((a, b) => Math.hypot(a.x - yard.x, a.y - yard.y) - Math.hypot(b.x - yard.x, b.y - yard.y)).slice(0, 30);
+  if (!units.length) { msg('There\'s nobody left to come', '#86907a'); return; }
+  W.panicUsed = true;
+  units.forEach((e, k) => dirOrder([e], { kind: 'move', x: (8 + (k * 5) % 23 + .5) * TS, y: (20 + k % 3 + .5) * TS })); // they spread out across the bunker yard
+  if (G.alert === 'GREEN' || G.alert === 'YELLOW') { G.alert = 'YELLOW'; setAlert('RED', 'THE DIRECTOR HIT THE PANIC BUTTON', P.x, P.y); }
+  banner('PANIC BUTTON', units.length + ' GUARDS ARE RUNNING TO THE BUNKER', '#ff3b3b', 3); sfx('alarm'); shake(6);
+  dirLog('PANIC BUTTON — ' + units.length + ' guards ordered to the bunker yard.', '#ff3b3b'); ipadDirty();
+}
+function dirKennel() {
+  const W = G.dir;
+  if (W.kennelCd > G.time) { msg('The dogs are already out — the intercom is ready again in ' + Math.ceil(W.kennelCd - G.time) + 's', '#86907a'); sfx('deny'); return; }
+  const army = OPS.filter(o => o.team === 'A' && o.state === 'ok');
+  if (!army.length) { msg('No intruders on the base to send the dogs after', '#86907a'); return; }
+  let n = 0, first = null;
+  for (const dg of L.enemies) {
+    if (dg.type !== 'dog' || dg.hp <= 0 || dg.state === 'combat') continue;
+    let t = null, bd = 1e9; for (const o of army) { const d = Math.hypot(o.x - dg.x, o.y - dg.y); if (d < bd) { bd = d; t = o; } }
+    if (dg.leash) { if (dg.leash.dog === dg) dg.leash.dog = null; dg.leash = null; }
+    dg.sleep = false; enterCombat(dg, t); dg.lastX = t.x; dg.lastY = t.y; guardPathTo(dg, t.x, t.y); n++; if (!first) first = [dg, t];
+  }
+  if (!n) { msg('Every dog on the base is already in the fight', '#86907a'); return; }
+  W.kennelCd = G.time + 90;
+  k9Released(first[0], first[1]);
+  banner('RELEASE THE DOGS', n + ' K9' + (n > 1 ? 's ARE' : ' IS') + ' HUNTING THE INTRUDERS', '#c8a070', 2.6); sfx('bark');
+  dirLog('Kennel intercom: ' + n + ' dogs released.', '#c8a070'); ipadDirty();
+}
 // bunker stations (E)
 function dirConsole(c) {
   const W = G.dir;
@@ -5792,6 +5844,14 @@ function dirConsole(c) {
       if (!P.weapons.shotgun) { P.weapons.shotgun = true; P.ammo.shells = 24; msg('ARMORY LOCKER: shotgun added (key 4)', '#ff8a3d'); }
       else P.ammo.shells = Math.max(P.ammo.shells, 24);
       sfx('pick'); msg('ARMORY LOCKER: ammo, armour and grenades topped up', '#ffd23f'); return;
+    case 'tunnel': dirTunnel(c); return;
+    case 'mon': openIpad('cams'); return;
+    case 'panic': dirPanic(); return;
+    case 'kennel': dirKennel(); return;
+    case 'rack':
+      if (W.rackUsed) { msg('The heavy weapons rack is empty', '#86907a'); return; }
+      W.rackUsed = true; P.weapons.lmg = true; P.weapons.rpg = true; P.ammo.rifle = (P.ammo.rifle || 0) + 200; P.ammo.rockets = (P.ammo.rockets || 0) + 3; P.gadgets.frag = (P.gadgets.frag || 0) + 2; P.weapon = 'lmg';
+      sfx('pick'); msg('HEAVY WEAPONS RACK: LMG (key 6) + 200 rounds · RPG (key 7) + 3 rockets · 2 frags', '#ff8a3d'); dirLog('The Director broke out the heavy weapons.', '#ff8a3d'); return;
     case 'coffee':
       if (W.coffeeT > G.time) { msg('Easy — one cup at a time', '#86907a'); return; }
       W.coffeeT = G.time + 45; P.stamina = 1; sfx('pick'); msg('☕ The Director\'s coffee: faster on your feet for 45s', '#c8a070'); return;
@@ -5800,15 +5860,24 @@ function dirConsole(c) {
 
 // --------- drawing
 const DIR_CON = { phone: ['RED PHONE — CALL FOR HELP', '#ff3b3b'], blast: ['BLAST DOOR CONTROLS', '#ffd23f'], jam: ['DRILL JAMMER', '#4fd8ff'], gen: ['BACKUP GENERATOR', '#ffd23f'],
-  med: ['MED STATION', '#ff4d6d'], locker: ['ARMORY LOCKER', '#f0b030'], coffee: ['COFFEE ☕', '#c8a070'] };
+  med: ['MED STATION', '#ff4d6d'], locker: ['ARMORY LOCKER', '#f0b030'], coffee: ['COFFEE ☕', '#c8a070'],
+  tunnel: ['ESCAPE TUNNEL', '#c8a070'], rack: ['HEAVY WEAPONS RACK — LMG + RPG', '#ff8a3d'], mon: ['SAFE ROOM MONITORS — CAMERAS', '#4fd8ff'], panic: ['PANIC BUTTON — ALL GUARDS TO THE BUNKER', '#ff3b3b'], kennel: ['KENNEL INTERCOM — RELEASE THE DOGS', '#c8a070'] };
 function dirConLabel(c) {
   const W = G.dir; if (!W) return null;
   if (c.kind === 'gen') return W.power ? 'GENERATOR (power is on)' : 'RESTART THE GENERATOR';
   if (c.kind === 'med' && G.time - W.medT < 60) return 'MED STATION (' + Math.ceil(60 - (G.time - W.medT)) + 's)';
   if (c.kind === 'locker' && W.lockerWave === W.wave) return 'LOCKER (restocks next wave)';
+  if (c.kind === 'tunnel') return (W.tunnelCd > G.time ? '(' + Math.ceil(W.tunnelCd - G.time) + 's) ' : '') + (c.end === 'bunker' ? 'ESCAPE TUNNEL → YOUR OFFICE (HQ)' : 'SECRET TUNNEL → BUNKER SAFE ROOM');
+  if (c.kind === 'rack' && W.rackUsed) return 'WEAPONS RACK (empty)';
+  if (c.kind === 'panic' && W.panicUsed) return 'PANIC BUTTON (used)';
+  if (c.kind === 'kennel' && W.kennelCd > G.time) return 'KENNEL INTERCOM (' + Math.ceil(W.kennelCd - G.time) + 's)';
   return (DIR_CON[c.kind] || ['?'])[0];
 }
 function drawDirConsole(c, now) {
+  drawDirConsole0(c, now);
+  const W = G.dir; if (W && ((c.kind === 'rack' && W.rackUsed) || (c.kind === 'panic' && W.panicUsed) || (c.kind === 'tunnel' && W.tunnelCd > G.time) || (c.kind === 'kennel' && W.kennelCd > G.time))) { ctx.fillStyle = 'rgba(10,12,14,.62)'; ctx.fillRect(c.x - 13, c.y - 13, 26, 26); }
+}
+function drawDirConsole0(c, now) {
   const [, col] = DIR_CON[c.kind] || ['', '#fff'];
   ctx.fillStyle = '#14181c'; ctx.fillRect(c.x - 13, c.y - 13, 26, 26);
   ctx.strokeStyle = col; ctx.globalAlpha = .55 + .35 * Math.sin(now * 3 + c.x); ctx.lineWidth = 2; ctx.strokeRect(c.x - 12, c.y - 12, 24, 24); ctx.globalAlpha = 1;
@@ -5821,6 +5890,11 @@ function drawDirConsole(c, now) {
     case 'gen': ctx.beginPath(); ctx.moveTo(x + 2, y - 9); ctx.lineTo(x - 5, y + 1); ctx.lineTo(x, y + 1); ctx.lineTo(x - 2, y + 9); ctx.lineTo(x + 5, y - 1); ctx.lineTo(x, y - 1); ctx.closePath(); ctx.fill(); break;
     case 'med': ctx.fillRect(x - 2, y - 8, 4, 16); ctx.fillRect(x - 8, y - 2, 16, 4); break;
     case 'locker': for (let k = 0; k < 3; k++) { ctx.fillRect(x - 7 + k * 5, y - 5, 3, 11); ctx.fillStyle = '#ffe9a0'; ctx.fillRect(x - 7 + k * 5, y - 7, 3, 3); ctx.fillStyle = col; } break;
+    case 'tunnel': ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.stroke(); ctx.beginPath(); for (const k of [-4, 0, 4]) { const w = k ? 6 : 7.5; ctx.moveTo(x - w, y + k); ctx.lineTo(x + w, y + k); } ctx.stroke(); break;
+    case 'rack': ctx.fillRect(x - 8, y - 8, 16, 2); ctx.fillRect(x - 8, y + 6, 16, 2); ctx.fillRect(x - 6, y - 6, 2, 12); ctx.fillRect(x - 1.5, y - 6, 2, 12); ctx.fillStyle = '#ff3b3b'; ctx.fillRect(x + 3, y - 6, 3, 12); ctx.beginPath(); ctx.moveTo(x + 3, y - 6); ctx.lineTo(x + 4.5, y - 9); ctx.lineTo(x + 6, y - 6); ctx.fill(); break;
+    case 'mon': for (let k = -1; k <= 1; k++) ctx.strokeRect(x + k * 7 - 3, y - 6, 6, 6); ctx.fillRect(x - 1, y + 1, 2, 5); ctx.fillRect(x - 6, y + 6, 12, 2); break;
+    case 'panic': ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.stroke(); ctx.globalAlpha = .55 + .45 * Math.sin(now * 6); ctx.beginPath(); ctx.arc(x, y, 5.5, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; break;
+    case 'kennel': ctx.beginPath(); ctx.ellipse(x, y + 3, 5, 4, 0, 0, TAU); ctx.fill(); for (const [px, py] of [[-6, -3], [-2.2, -7], [2.2, -7], [6, -3]]) { ctx.beginPath(); ctx.arc(x + px, y + py, 2.1, 0, TAU); ctx.fill(); } break;
     case 'coffee': ctx.fillRect(x - 6, y - 4, 10, 11); ctx.beginPath(); ctx.arc(x + 5, y + 1, 3, -1.4, 1.4); ctx.stroke(); ctx.globalAlpha = .6; ctx.fillRect(x - 3 + Math.sin(now * 3) * 1.5, y - 10, 1.5, 4); ctx.fillRect(x + 1 + Math.sin(now * 3 + 1) * 1.5, y - 11, 1.5, 4); ctx.globalAlpha = 1; break;
   }
 }
@@ -5860,7 +5934,7 @@ function drawDirWorld(now, inView) {
   // where the intruders think you are
   if (W.phase === 'wave' && Math.hypot(W.intel.x - P.x, W.intel.y - P.y) > 90 && inView(W.intel.x, W.intel.y)) {
     const x = W.intel.x, y = W.intel.y; ctx.strokeStyle = W.decoyT > G.time ? 'rgba(255,210,63,.8)' : 'rgba(255,138,61,.7)'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-    ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = ctx.strokeStyle; ctx.fillText(W.decoyT > G.time ? 'DECOY — THEY THINK YOU\'RE HERE' : 'THEY THINK YOU\'RE HERE', x, y - 28);
+    ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = ctx.strokeStyle; ctx.fillText(W.decoyT > G.time ? (W.intel.decoy ? 'DECOY — THEY THINK YOU\'RE HERE' : 'YOU SLIPPED AWAY — THEY\'RE STILL SEARCHING HERE') : 'THEY THINK YOU\'RE HERE', x, y - 28);
   }
   for (const h of W.helis) { const k = h.t < 2.5 ? 1 - h.t / 2.5 : h.t > 6.5 ? (h.t - 6.5) / 2.5 : 0; const x = h.x - k * 500, y = h.y - k * 260; ctx.save(); ctx.translate(x, y); ctx.scale(1 + k * .5, 1 + k * .5); drawHeli(0, 0, now); ctx.restore();
     ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = h.c; ctx.fillText(h.tag, x, y + 50); }
@@ -5973,7 +6047,7 @@ function dirMenu() {
   showScreen(`<div class="card"><h2 style="color:#d6a93c">★ THE DIRECTOR</h2>
     <p class="sub">Tonight you run Fort Irongate — and somebody is coming to kill you. <b>${DIR_WAVE_COUNT[d]} waves</b> of intruders cut through the fence from every side.
     You have <b>${bgWord()}</b>, every guard, dog handler and camera on the base, and an <b style="color:#4fd8ff">iPad</b> (TAB / PAD): watch any camera, tap guards to select them and send them anywhere, <b>mark</b> intruders, release the dogs, make <b>PA announcements</b>, change the alert code and shut the blast doors.<br>
-    When it goes bad, run for the <b>BUNKER</b> (north-west corner): shut the blast doors, go <b style="color:#c070ff">CODE BLACK</b> (twice per shift, only once they're close) and pick up the red phone — the <b style="color:#7fb2ff">Secret Service</b>, the <b style="color:#ffd23f">FBI</b>, the <b style="color:#d8d8d8">CIA</b>, <b style="color:#9bd36a">the Governor</b> and <b style="color:#e0b070">the General</b> each send different help. It takes a while to get there. And the intruders bring drills.</p>
+    When it goes bad, run for the <b>BUNKER</b> (north-west corner): shut the blast doors, go <b style="color:#c070ff">CODE BLACK</b> (twice per shift, only once they're close) and pick up the red phone — the <b style="color:#7fb2ff">Secret Service</b>, the <b style="color:#ffd23f">FBI</b>, the <b style="color:#d8d8d8">CIA</b>, <b style="color:#9bd36a">the Governor</b> and <b style="color:#e0b070">the General</b> each send different help. It takes a while to get there. And the intruders bring drills. The bunker's <b>safe room</b> has a heavy weapons rack, a panic button and a secret <b>escape tunnel</b> to your office.</p>
     <div class="lbl">DIFFICULTY</div><div>${diffButtons(d, 'xdiff')}</div>
     <div style="margin:8px 0;font-size:12px;color:#9aa58e">${DIR_WAVE_COUNT[d]} waves · intruder leaders <span style="color:${TIERS[d].color}">${TIERS[d].name}</span> · their troops one level lower</div>
     ${dirUpLine()}<button class="btn" data-act="dirstart">★ Start the shift</button>${upBtn('dir')}<button class="btn alt" data-act="menu">Back</button></div>`, ACTIONS.dirstart);
