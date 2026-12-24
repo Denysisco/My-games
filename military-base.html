@@ -9,7 +9,7 @@
 :root{--bg:#050605;--panel:#0c100b;--line:#2f3628;--text:#dfe5d6;--dim:#86907a;--acc:#d6a93c;--green:#3ddc84;--yellow:#ffd23f;--red:#ff3b3b;--black:#c070ff;--cyan:#4fd8ff}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;color:var(--text);font-family:'Share Tech Mono',ui-monospace,monospace;user-select:none;-webkit-user-select:none;touch-action:none}
-canvas{display:block;position:fixed;left:0;top:0;width:100%;height:100%;cursor:none}
+#c{display:block;position:fixed;left:0;top:0;width:100%;height:100%;cursor:none}
 .hidden{display:none!important}
 #screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(18,22,8,.84),rgba(0,0,0,.95));z-index:20;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto}
 #screen::after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
@@ -86,7 +86,53 @@ h2{font-family:'Black Ops One',Impact,sans-serif;font-size:clamp(28px,8vw,54px);
   #tPad{right:calc(58px + env(safe-area-inset-right,0px))!important}
   #tMap{right:calc(104px + env(safe-area-inset-right,0px))!important}
 }
-}
+#ipad{position:fixed;z-index:13;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));width:min(392px,46vw);background:linear-gradient(#10151a,#090d11);border:9px solid #1b1e23;border-radius:24px;box-shadow:0 0 0 1px #3d434b,0 18px 50px rgba(0,0,0,.8);display:flex;flex-direction:column;overflow:hidden;color:#dde6ee;font-size:12px;touch-action:pan-y;cursor:default}
+@media (orientation:portrait){#ipad{left:max(6px,env(safe-area-inset-left,0px));right:max(6px,env(safe-area-inset-right,0px));top:auto;width:auto;height:min(56vh,560px);bottom:max(6px,env(safe-area-inset-bottom,0px));border-width:7px;border-radius:20px}}
+#ipad .ipbar{display:flex;justify-content:space-between;padding:3px 12px 2px;font-size:10px;color:#9fb0bf;background:#04060a}
+#ipad .iphead{display:flex;align-items:center;gap:9px;padding:6px 8px 6px 12px;background:#0d1319;border-bottom:1px solid #24303b;font-size:11px;letter-spacing:1px;white-space:nowrap;overflow:hidden}
+#ipad .iphead b{color:#d6a93c;font-family:'Black Ops One',Impact,sans-serif;letter-spacing:2px;font-weight:normal;font-size:14px}
+#ipad .ipx{margin-left:auto;flex:none;font:inherit;background:#2a1414;color:#ff9a9a;border:1px solid #5a2a2a;border-radius:9px;width:34px;height:30px;cursor:pointer;font-size:14px}
+#ipad .iptabs{display:flex;background:#080b0e;border-bottom:1px solid #24303b}
+#ipad .iptabs button{flex:1;font:inherit;font-size:10px;color:#9fb0bf;background:none;border:none;border-bottom:2px solid transparent;padding:9px 1px;cursor:pointer;white-space:nowrap;position:relative}
+#ipad .iptabs button.on{color:#fff;border-bottom-color:#4fd8ff;background:#101820}
+#ipad .iptabs i{position:absolute;top:1px;right:3px;font-style:normal;font-size:8px;color:#4d5a65}
+#ipad .ipbody{flex:1;overflow-y:auto;padding:8px;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+#ipad .ipcard{background:#0f151b;border:1px solid #22303c;border-radius:11px;padding:8px;margin-bottom:8px}
+#ipad .iph{font-size:10px;letter-spacing:2px;color:#7f93a4;margin-bottom:6px}
+#ipad .iprow{display:flex;align-items:center;gap:6px;margin:5px 0;line-height:1.35}
+#ipad .grow{flex:1;min-width:0}
+#ipad .btns{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#ipad .ipb{font:inherit;font-size:11px;color:#e6eef5;background:#16202a;border:1px solid #2f4252;border-radius:9px;padding:8px 9px;cursor:pointer;letter-spacing:.5px}
+#ipad .ipb:hover,#ipad .ipb:active{background:#24384a}
+#ipad .ipb:disabled{opacity:.33;pointer-events:none}
+#ipad .ipb.sm{padding:6px 8px;font-size:10px;flex:none}
+#ipad .ipb.red{border-color:#6a2a2a;background:#2a1414;color:#ffb0b0}
+#ipad .ipb.blue{border-color:#2a5a7a;background:#10283a;color:#bfe8ff}
+#ipad .ipb.gold{border-color:#6a5a2a;background:#241e0e;color:#ffe39a}
+#ipad .ipb.wide{display:block;width:100%;text-align:left;margin:5px 0}
+#ipad .ipb.wide b{display:block;font-weight:normal;font-size:12px}
+#ipad .ipb small{display:block;font-size:10px;color:#8ea0b0;margin-top:2px;letter-spacing:0}
+#ipad .ipb.code{flex:1;text-align:center;font-weight:bold;letter-spacing:1px}
+#ipad .ipb.code.g{border-color:#1f6b3a;color:#7ff0b0}#ipad .ipb.code.g.on{background:#1f6b3a;color:#fff}
+#ipad .ipb.code.y{border-color:#7a6a1a;color:#ffe37a}#ipad .ipb.code.y.on{background:#7a6a1a;color:#fff}
+#ipad .ipb.code.r{border-color:#7a2a2a;color:#ff9a9a}#ipad .ipb.code.r.on{background:#8a2020;color:#fff}
+#ipad .ipb.code.on small{color:#eee}
+#ipad .ipb.black{border-color:#5a2a8a;background:#170d22;color:#e0c0ff;margin-top:8px}#ipad .ipb.black.on{background:#4a1f78;color:#fff;animation:ipblink 1s infinite}
+#ipad .camgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:6px}
+#ipad .camtile{font:inherit;background:#05070a;border:2px solid #22303c;border-radius:7px;padding:0;cursor:pointer;overflow:hidden;color:#9fb0bf;text-align:left}
+#ipad .camtile canvas{display:block;position:static;width:100%;height:auto;aspect-ratio:112/70;cursor:pointer}
+#ipad .camtile span{display:block;font-size:9px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ipad .camtile.motion{border-color:#ff3b3b}#ipad .camtile.on{border-color:#4fd8ff;box-shadow:0 0 0 1px #4fd8ff}#ipad .camtile.off{opacity:.55}
+#ipad .chips{display:flex;flex-wrap:wrap;gap:4px}
+#ipad .chip{font-size:10px;border:1px solid #2f4252;border-radius:7px;padding:3px 6px;background:#0b1117}
+#ipad .dim{color:#6f8090}#ipad .small{font-size:10px}
+#ipad .iphint{font-size:10px;color:#7f93a4;margin-top:6px;line-height:1.45}
+#ipad .parow{display:flex;gap:6px;margin-top:8px}
+#ipad input{flex:1;min-width:0;font:inherit;font-size:16px;background:#05080b;color:#fff;border:1px solid #2f4252;border-radius:9px;padding:8px;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#ipad .callhdr{font-size:11px;letter-spacing:1px}#ipad .callhdr.ok{border-color:#1f6b3a;color:#7ff0b0}#ipad .callhdr.bad{border-color:#6a2a2a;color:#ffb0b0}
+#ipad .call{border-left:4px solid}
+#ipad .calling{border:1px solid;animation:ipblink 1.2s infinite}#ipad .calling div{margin-top:4px;color:#dde6ee;font-style:italic}
+@keyframes ipblink{50%{opacity:.72}}
 </style>
 </head>
 <body>
@@ -104,6 +150,7 @@ h2{font-family:'Black Ops One',Impact,sans-serif;font-size:clamp(28px,8vw,54px);
 </div>
 <div id="panel" class="hidden"></div>
 <div id="cmd" class="hidden"></div>
+<div id="ipad" class="hidden"></div>
 <div id="screen"><div class="card"><h1>IRONGATE<span>MILITARY BASE</span></h1><p class="sub">Loading…<br><br>If this screen stays like this, the app you opened it in can't run games (for example the iPhone Files preview).<br>Open it in Safari or Chrome instead.</p></div></div>
 
 <script>
@@ -897,19 +944,19 @@ function enemyPassable(i) {
   const d = L.doors.get(i); return d.open >= 0.7 || !d.locked || guardKeys(d);
 }
 // base personnel carry keycards for their own doors in Defend
-const guardKeys = d => !!(DOORKEY[d.type] && !d.sealed && G.mode === 'def');
+const guardKeys = d => !!(DOORKEY[d.type] && !d.sealed && armyMode());
 // may this unit walk through this door tile?
 function doorOK(d, u) {
   if (!d.locked) return true;
   if (d.sealed) return false;
-  if (u.team === 'D' && G.mode === 'def') return d.type !== 'h'; // defenders have clearance for their own base
+  if (u.team === 'D' && armyMode()) return d.type !== 'h' && !d.blast; // defenders have clearance for their own base (a shut blast door only opens from the Director's iPad)
   if (u.team === 'A') {
-    const keys = G.mode === 'def' ? SQ.keys : P.keys;
+    const keys = armyMode() ? SQ.keys : P.keys;
     return !!(DOORKEY[d.type] && keys[DOORKEY[d.type]] && (d.codeGate === undefined || L.terminals[d.codeGate].solved));
   }
   return false;
 }
-function unitPass(u) { return i => { const v = L.t[i]; if (v === 1) return true; if (v !== 2) return false; return doorOK(L.doors.get(i), u); }; }
+function unitPass(u) { const brk = G.mode === 'dir' && u.team === 'A'; return i => { const v = L.t[i]; if (v === 1) return true; if (v !== 2) return false; const d = L.doors.get(i); return doorOK(d, u) || (brk && (d.blast || d.sealed)); }; } // Director mode: intruders plan straight through shut blast doors and sealed doors (they blow or drill them)
 // flow field toward whatever the base personnel are hunting (you, or the intruder squad)
 function computeFlow() {
   const f = L.focus; if (!f) { L.dist.fill(65535); return; }
@@ -1015,6 +1062,7 @@ const keys = {};
 const mouse = { x: 0, y: 0, down: false, aim: false, wx: 0, wy: 0 };
 const touch = { on: false, move: null, aim: null };
 addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return; // typing a PA announcement
   const k = e.key.toLowerCase();
   if (G.state === 'panel') { if (!e.repeat) panelKey(e); else e.preventDefault(); return; }
   keys[k] = true;
@@ -1042,19 +1090,26 @@ addEventListener('keydown', e => {
     if (digit) { runCmd(digit - 1); return; }
     if (k === 'r' || k === 'escape') { closeCmd(); return; }
   }
+  if (G.state === 'play' && IP.open && !G.cine) { // the Director's iPad
+    if (k === 'escape') { if (G.camView) dirFeed(null); else closeIpad(); return; }
+    if (k === 'tab') { closeIpad(); return; }
+    if (digit && digit <= 5) { ipAct('tab', ['cams', 'units', 'pa', 'codes', 'calls'][digit - 1]); return; }
+    if (k === '[' || k === 'pageup') { dirCycleFeed(-1); return; }
+    if (k === ']' || k === 'pagedown') { dirCycleFeed(1); return; }
+  }
   if (G.state === 'play') {
     if (digit) { if (digit <= 7) selectWeapon(WEAPON_ORDER[digit - 1]); return; }
     if (k === 'escape' || k === 'p') pause();
     else if (k === 'e') interact();
     else if (k === 'q') throwGadget();
-    else if (k === 'g') { if (G.dogMenu) closeCmd(); else if (K9) openDogMenu(); else msg('No K9 with this class — pick DOG HANDLER in the menu', '#86907a'); }
+    else if (k === 'g') { if (G.dogMenu) closeCmd(); else if (K9) openDogMenu(); else if (G.mode === 'dir') openIpad('units'); else msg('No K9 with this class — pick DOG HANDLER in the menu', '#86907a'); }
     else if (k === 'z') cycleGadget();
     else if (k === 'c') { P.crouchT = !P.crouchT; }
     else if (k === 'r') openCmd();
     else if (k === 't') openTalk();
     else if (k === 'f') squadHold();
     else if (k === 'v') squadStance();
-    else if (k === 'tab') openDatapad();
+    else if (k === 'tab') { if (G.mode === 'dir') toggleIpad(); else openDatapad(); }
     else if (k === 'm') toggleMap();
     else if (k === 'u') { muted = !muted; msg(muted ? 'SOUND OFF' : 'SOUND ON', '#aaa'); }
     else if (k === 'x') k9Cmd('sic');
@@ -1073,6 +1128,7 @@ cv.addEventListener('mousedown', e => {
   if (G.state === 'play' && skipCine()) return;
   if (G.mapOpen && G.state === 'play') { G.mapOpen = false; return; }
   if (G.pick && G.state === 'play') { if (e.button === 0) { const cam = camera(true); pickAt(cam.x + e.clientX / ZOOM, cam.y + e.clientY / ZOOM); } else { G.pick = null; msg('Order cancelled', '#86907a'); } return; }
+  if (IP.open && G.state === 'play' && G.mode === 'dir') { if (e.button === 0) { const cam = camera(true); dirClick(cam.x + e.clientX / ZOOM, cam.y + e.clientY / ZOOM); } else if (G.dir.sel.length) { G.dir.sel = []; ipadDirty(true); msg('Selection cleared', '#86907a'); } return; } // the iPad is open: clicks are orders
   if (e.button === 0) mouse.down = true; if (e.button === 2) mouse.aim = true;
 });
 function releaseInputs() { for (const k in keys) keys[k] = false; mouse.down = false; mouse.aim = false; touch.move = touch.aim = null; }
@@ -1090,11 +1146,14 @@ cv.addEventListener('wheel', e => {
 }, { passive: true });
 
 function tpos(t) { return { x: t.clientX, y: t.clientY }; }
+// a phone: the first tap anywhere (even on a menu button) switches the game to touch controls and touch hints
+document.addEventListener('touchstart', () => { if (!touch.on) { touch.on = true; document.getElementById('touch').classList.remove('hidden'); } lastTouch = performance.now(); }, { passive: true, capture: true });
 cv.addEventListener('touchstart', e => {
   e.preventDefault(); audioInit(); touch.on = true; lastTouch = performance.now(); document.getElementById('touch').classList.remove('hidden');
   if (G.state === 'play' && skipCine()) return;
   if (G.mapOpen && G.state === 'play') { G.mapOpen = false; return; }
   if (G.pick && G.state === 'play') { const p = tpos(e.changedTouches[0]), cam = camera(true); pickAt(cam.x + p.x / ZOOM, cam.y + p.y / ZOOM); return; }
+  if (IP.open && G.state === 'play') { ipadTouchStart(e); return; }
   for (const t of e.changedTouches) {
     const p = tpos(t);
     if (p.x < VW / 2 && !touch.move) touch.move = { id: t.identifier, ox: p.x, oy: p.y, x: p.x, y: p.y };
@@ -1105,6 +1164,7 @@ cv.addEventListener('touchmove', e => {
   e.preventDefault();
   for (const t of e.changedTouches) {
     const p = tpos(t);
+    if (IP.open && ipadTouchMove(t, p)) continue;
     for (const s of [touch.move, touch.aim]) if (s && s.id === t.identifier) {
       s.x = p.x; s.y = p.y;
       const dx = s.x - s.ox, dy = s.y - s.oy, d = Math.hypot(dx, dy);
@@ -1115,6 +1175,7 @@ cv.addEventListener('touchmove', e => {
 function tend(e) {
   lastTouch = performance.now();
   for (const t of e.changedTouches) {
+    ipadTouchEnd(t);
     if (touch.move && touch.move.id === t.identifier) touch.move = null;
     if (touch.aim && touch.aim.id === t.identifier) touch.aim = null;
   }
@@ -1132,12 +1193,14 @@ bindBtn('tWep', () => G.state === 'play' && cycleWeapon(1));
 bindBtn('tCrouch', () => { if (G.state === 'play') P.crouchT = !P.crouchT; });
 bindBtn('tSquad', () => { if (G.state !== 'play') return; G.cmdOpen ? closeCmd() : openCmd(); });
 bindBtn('tPause', () => G.state === 'play' ? pause() : G.state === 'paused' && resume());
-bindBtn('tPad', () => G.state === 'play' && openDatapad());
+bindBtn('tPad', () => { if (G.state !== 'play') return; if (G.mode === 'dir') toggleIpad(); else openDatapad(); });
 bindBtn('tMap', () => G.state === 'play' && toggleMap());
 bindBtn('tDog', () => { if (G.state !== 'play') return; G.cmdOpen ? closeCmd() : openDogMenu(); });
+addEventListener('resize', () => { IP.ins = null; });
 
 /* ---------------- MESSAGES / FX ---------------- */
 function msg(text, color = '#dfe5d6') { G.msgs.push({ text, color, life: 4.5 }); if (G.msgs.length > 5) G.msgs.shift(); }
+const padKey = () => touch.on ? 'PAD' : 'TAB'; // what opens the Director's iPad on this device
 function banner(title, sub, color, dur = 3.2) { G.banner = { title, sub, color, life: dur, max: dur }; }
 function shake(m) { G.shake = Math.max(G.shake, m); }
 function floater(x, y, text, color) { floaters.push({ x, y, text, color, life: 1.1 }); }
@@ -1152,7 +1215,7 @@ function setAlert(a, reason, x, y) {
   G.alert = a; G.calm = 0; G.lastContact = G.time;
   const A = ALERTS[a];
   if (a === 'YELLOW') { banner('CODE YELLOW', reason || 'SOMETHING IS WRONG — GUARDS ARE SEARCHING', A.c, 2.4); sfx('deny'); }
-  if (a === 'RED' || a === 'BLACK') applyLockdown(false);
+  if ((a === 'RED' || a === 'BLACK') && G.mode !== 'dir') applyLockdown(false); // the Director decides what gets sealed
   if (a === 'RED') {
     banner('CODE RED', reason || 'ALARM RAISED — BASE LOCKDOWN', A.c, 3.5); sfx('alarm'); shake(8); G.spawnT = 6; G.stats.alarms++;
     const ax = x === undefined ? (L.focus ? L.focus.x : P.x) : x, ay = y === undefined ? (L.focus ? L.focus.y : P.y) : y;
@@ -1324,7 +1387,7 @@ function interact() {
   for (const t of L.terminals) { const d = Math.hypot(t.x - P.x, t.y - P.y); if (d < bd) { bd = d; best = t; } }
   if (best) {
     if (best.solved) { msg('Keypad: already open', '#3ddc84'); sfx('beep'); }
-    else if (G.mode === 'def') { msg('Base personnel can walk through their own gates', '#86907a'); }
+    else if (armyMode()) { msg('Base personnel can walk through their own gates', '#86907a'); }
     else openCodepad(best);
     return;
   }
@@ -1336,9 +1399,9 @@ function nearInteractable() {
   if (takedownTarget(P)) return 'TAKEDOWN';
   const dn = OPS.find(o => o.team === P.team && o.state === 'down' && Math.hypot(o.x - P.x, o.y - P.y) < 48);
   if (dn) return P.revive ? 'REVIVING…' : 'REVIVE ' + dn.name;
-  for (const c of L.consoles) if (Math.hypot(c.x - P.x, c.y - P.y) < 48) return c.used ? null : c.kind === 'armoury' ? 'ARMOURY — PICK ONE WEAPON' : 'CAMERAS OFF';
+  for (const c of L.consoles) if (Math.hypot(c.x - P.x, c.y - P.y) < 48) return c.dir ? dirConLabel(c) : G.mode === 'dir' && c.kind === 'cams' ? 'CAMERA WALL — OPEN THE FEEDS' : c.used ? null : c.kind === 'armoury' ? 'ARMOURY — PICK ONE WEAPON' : 'CAMERAS OFF';
   if (G.mode === 'op') for (const t of L.terminals) if (Math.hypot(t.x - P.x, t.y - P.y) < 48) return t.solved ? null : 'USE KEYPAD';
-  for (const n of L.notes) if ((n.read || G.mode === 'def') && Math.hypot(n.x - P.x, n.y - P.y) < 48) return 'READ NOTE';
+  for (const n of L.notes) if ((n.read || armyMode()) && Math.hypot(n.x - P.x, n.y - P.y) < 48) return 'READ NOTE';
   return null;
 }
 // a guard that isn't fighting (or is blinded) can be knifed silently from up close
@@ -1361,6 +1424,8 @@ function takedown(e, by) {
   killEnemy(e, { team: by.team, who: by, silent: true });
 }
 function useConsole(c) {
+  if (c.dir) { dirConsole(c); return; }
+  if (G.mode === 'dir' && c.kind === 'cams') { openIpad('cams'); return; } // your own camera wall
   if (c.kind === 'armoury') { openArmoury(c); return; }
   if (c.used) { msg('Cameras are already off', '#86907a'); return; }
   c.used = true; L.camsOff = true;
@@ -1400,6 +1465,7 @@ function squadHold() {
 /* ---------------- ORDERS: command your squad (Infiltrate) or your rookies (Defend) ---------------- */
 const CMD_NAME = { follow: 'FOLLOW ME', hold: 'HOLD POSITION', move: 'GO THERE', attack: 'ATTACK TARGET', kill: 'TAKE HIM DOWN', guard: 'GUARD THE EXIT', hunt: 'HUNT INTRUDERS', retreat: 'RETREAT', cover: 'COVER ME', heal: 'HEAL UP', assault: 'ATTACK ALL' };
 function cmdList() {
+  if (G.mode === 'dir') return [['follow', 'Follow me'], ['cover', 'Cover me'], ['hold', 'Hold position'], ['move', 'Go there'], ['attack', 'Attack target'], ['assault', 'Hunt them down'], ['retreat', 'Fall back to the bunker'], ['heal', 'Heal up'], ['grenade', 'Throw a grenade there']];
   return G.mode === 'op'
     ? [['follow', 'Follow me'], ['hold', 'Hold position'], ['move', 'Go there'], ['attack', 'Attack target'], ['assault', 'ATTACK ALL'], ['kill', 'Take him down (knife)'], ['stance', G.stance === 'stealth' ? 'Weapons free' : 'Back to stealth'], ['retreat', 'Retreat!'], ['cover', 'Cover me'], ['heal', 'Heal up'], ['grenade', 'Throw a grenade there'], ['bodies', 'Move bodies to me (click them)']]
     : [['follow', 'Follow me'], ['hold', 'Hold position'], ['move', 'Go there'], ['attack', 'Attack target'], ['assault', 'ATTACK ALL'], ['guard', 'Guard the exit'], ['hunt', 'Hunt intruders'], ['retreat', 'Retreat!'], ['reinforce', G.reinfT > 0 ? 'Respawn troops (' + Math.ceil(G.reinfT) + 's)' : 'Respawn troops'], ['alarm', G.alarmUsed ? 'Alarm used' : 'Sound the alarm'], ['heal', 'Heal up'], ['grenade', 'Throw a grenade there']];
@@ -1415,7 +1481,7 @@ function aimTarget(pt, guardsOnly) {
   let best = null, bd = 130;
   for (const h of hostilesOf(P.team)) {
     if (guardsOnly && !isGuard(h)) continue;
-    if (G.mode === 'def' && h.op && G.time - (h.spottedT || -99) > 4) continue; // can't point at someone nobody can see
+    if (armyMode() && h.op && G.time - (h.spottedT || -99) > 4 && !(h.markT > G.time)) continue; // can't point at someone nobody can see
     const d = Math.hypot(h.x - pt.x, h.y - pt.y); if (d < bd) { bd = d; best = h; }
   }
   return best;
@@ -1428,6 +1494,7 @@ function rosterHTML() {
 }
 function openCmd() {
   if (P.dead) return;
+  if (IP.open) closeIpad(); // one panel at a time
   const mine = myOps();
   if (!mine.length) { if (K9) openDogMenu(); else msg('Nobody left to command', '#86907a'); return; }
   closeCmd();
@@ -1465,7 +1532,7 @@ function runCmd(i) {
       { const p = SQ.seenT > 0 ? { x: SQ.lastX, y: SQ.lastY } : { x: (L.def.player[0] + .5) * TS, y: (L.def.player[1] + .5) * TS }; G.alert = 'GREEN'; setAlert('RED', 'BASE SECURITY SOUNDED THE ALARM — ALL GUARDS SEARCHING', p.x, p.y); }
       return;
     case 'retreat': {
-      const cp = L.camp || { x: P.x, y: P.y };
+      const cp = L.camp || (G.mode === 'dir' ? tileC(19, 12) : { x: P.x, y: P.y });
       giveOrder({ kind: 'retreat', x: cp.x, y: cp.y });
       for (const o of myOps()) if (o.state === 'ok' && o.target && !o.smokeUsed) { popSmoke(o, o.x + (o.target.x - o.x) * .3, o.y + (o.target.y - o.y) * .3); break; }
       return;
@@ -1502,7 +1569,7 @@ function pickHover(x, y) {
   const kill = G.pick && (G.pick.kind === 'kill' || G.pick.kind === 'bkill');
   let best = null, bd = 46;
   for (const h of hostilesOf(P.team)) {
-    if (G.mode === 'def' && h.op && G.time - (h.spottedT || -99) > 4) continue;
+    if (armyMode() && h.op && G.time - (h.spottedT || -99) > 4 && !(h.markT > G.time)) continue;
     const d = Math.hypot(h.x - x, h.y - y) - h.r * .5; if (d < bd) { bd = d; best = h; }
   }
   return best && { t: best, ok: !kill || (isGuard(best) && ETYPES[best.type].tk) };
@@ -1545,12 +1612,12 @@ function giveOrder(c) {
     let best = null, bd = 1e9; for (const o of mine) { const d = Math.hypot(o.x - c.t.x, o.y - c.t.y); if (d < bd) { bd = d; best = o; } }
     if (best) { for (const o of OPS) if (o.claim === c.t) o.claim = null; best.claim = c.t; best.cmdClaim = true; c.by = best; }
   }
-  const who = G.mode === 'op' ? 'SQUAD' : 'TROOPS';
+  const who = G.mode === 'op' ? 'SQUAD' : G.mode === 'dir' ? 'BODYGUARDS' : 'TROOPS';
   const say = { follow: 'on me — follow', hold: 'hold this position', move: 'move to that spot', attack: 'focus fire on that target', kill: (c.by ? c.by.name : 'squad') + ', take him down quietly', guard: 'guard the exit door', hunt: SQ && SQ.seenT > 0 ? 'hunt — heading to where they were last seen' : 'hunt — sweeping toward the fence', retreat: 'fall back to camp — hide and patch up', cover: 'covering you — weapons free', heal: 'patch yourselves up', assault: 'attack all — weapons free, push them!' }[c.kind];
   msg(who + ': ' + say.toUpperCase(), G.mode === 'op' ? '#4fd8ff' : '#d6d0a0'); sfx('radio');
 }
 function squadStance() {
-  if (G.mode === 'def') { msg('Rookies always open fire on intruders', '#86907a'); return; }
+  if (armyMode()) { msg(G.mode === 'dir' ? 'Your bodyguards always open fire on intruders' : 'Rookies always open fire on intruders', '#86907a'); return; }
   G.stance = G.stance === 'stealth' ? 'assault' : 'stealth';
   msg(G.stance === 'stealth' ? 'SQUAD: STEALTH — hold fire unless we are spotted' : 'SQUAD: WEAPONS FREE — engage every hostile', '#4fd8ff'); sfx('radio');
 }
@@ -1569,11 +1636,12 @@ function hurtPlayer(d, src, self) {
     P.hp = 0;
     burst(P.x, P.y, '#b3122e', 40, 220, 1, 5); splat(P.x, P.y, '#6a0a14', 14); sfx('die');
     if (G.mode === 'def') { P.dead = true; P.respawn = 6; G.deaths++; msg('You are down — back on your feet in 6s', '#ff8a3d'); }
-    else { G.state = 'dying'; G.dieT = 1.6; G.dieReason = 'KILLED IN ACTION'; }
+    else { G.state = 'dying'; G.dieT = 1.6; G.dieReason = G.mode === 'dir' ? 'THE DIRECTOR IS DOWN' : 'KILLED IN ACTION'; closeIpad(); }
   }
 }
 function hurtOp(o, d, src) {
   if (o.state !== 'ok') return;
+  if (G.mode === 'dir' && o.team === 'A' && src && src.who && !src.who.op && src.who !== P) d *= 1.6 * (G.dir && G.dir.moraleT > G.time ? 1.15 : 1); // the base fights hard for its Director (more after a rousing PA)
   d *= 1 - Math.min(.6, TIERS[o.tier].armor + (o.armorX || 0));
   if (o.shield && src && Math.abs(angDiff(o.angle, Math.atan2(src.y - o.y, src.x - o.x))) < 1.15) { d *= .55; burst(o.x + Math.cos(o.angle) * 14, o.y + Math.sin(o.angle) * 14, '#cfd8dc', 3, 90, .2, 2); } // ballistic shield takes the edge off hits from the front (45%)
   o.hp -= d; o.hurt = .2; o.lastHit = 0;
@@ -1584,7 +1652,7 @@ function hurtOp(o, d, src) {
   if (o.hp <= 0) {
     o.hp = 0; splat(o.x, o.y, '#6a0a14', 8); sfx('die');
     if (o.team === P.team) { o.state = 'down'; o.downT = 30; msg(o.name + ' IS DOWN — get to them (E) within 30s', '#ff8a3d'); }
-    else { o.state = 'dead'; burst(o.x, o.y, '#b3122e', 30, 200, .9, 5); if (src && src.who === P) G.stats.kills++; msg(o.name + ' eliminated', '#3ddc84'); }
+    else { o.state = 'dead'; burst(o.x, o.y, '#b3122e', 30, 200, .9, 5); if (src && src.who === P) G.stats.kills++; msg(o.name + ' eliminated', '#3ddc84'); if (G.mode === 'dir' && G.dir) { G.dir.kills++; ipadDirty(); } }
   }
 }
 function damageEnemy(e, dmg, src, silent) {
@@ -1620,10 +1688,10 @@ function killEnemy(e, src) {
   const byP = src && src.who === P;
   if (byP) G.stats.kills++;
   if (G.cmd && G.cmd.t === e) { G.cmd = { kind: 'follow' }; if (src && src.who && src.who.op && src.who.team === P.team) msg(src.who.name + ': "Target down."', G.mode === 'op' ? '#7fe0d0' : '#d6d0a0'); }
-  if (e.type === 'secop') msg(G.mode === 'def' ? 'The intruders killed the security operator — the cameras are unmanned!' : 'Security operator down — nobody is watching the cameras', G.mode === 'def' ? '#ff3b3b' : '#3ddc84');
+  if (e.type === 'secop') msg(G.mode === 'dir' ? 'The intruders killed a security operator — you\'re watching the cameras alone now (' + padKey() + ')' : G.mode === 'def' ? 'The intruders killed the security operator — the cameras are unmanned!' : 'Security operator down — nobody is watching the cameras', armyMode() ? '#ff3b3b' : '#3ddc84');
   if (T.cam) secIncident(e.x, e.y, 'Camera went dark');
   if (T.cam && (L.secOps || []).some(x => x !== e && L.enemies.includes(x) && x.hp > 0)) { // the operator sees a feed go dark and sends someone to look
-    msg('SECURITY: "Camera ' + (L.enemies.filter(c => ETYPES[c.type].cam).indexOf(e) + 1) + ' just went dark — somebody check it!"', '#ff8a3d');
+    msg('SECURITY: "Camera ' + (G.mode === 'dir' ? camNo(e) : L.enemies.filter(c => ETYPES[c.type].cam).indexOf(e) + 1) + ' just went dark — somebody check it!"', '#ff8a3d');
     let n = 0; for (const o of L.enemies.filter(o => !ETYPES[o.type].stat && !ETYPES[o.type].post && !o.station && o.state !== 'combat' && !o.sleep).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))) { if (n++ >= 2) break; o.state = 'search'; o.searchT = 0; o.sus = 1; o.invX = e.x; o.invY = e.y; guardPathTo(o, e.x, e.y); }
   }
   if (NOBODY.has(e.type)) { burst(e.x, e.y, '#ffb347', 20, 220, .5, 4); burst(e.x, e.y, '#888', 12, 140, .8, 4); if (!(src && src.silent)) sfx('boom', .6); scorch(e.x, e.y, 22); }
@@ -1632,7 +1700,7 @@ function killEnemy(e, src) {
     if (!(src && src.silent)) sfx('die', .8);
     { const b = { x: e.x, y: e.y, a: e.angle, type: e.type, found: false }; L.bodies.push(b); if (src && src.who && src.who.team === 'A') hideBody(b, src.who); }
   }
-  if (G.mode === 'def') G.lost = (G.lost || 0) + 1;
+  if (armyMode()) G.lost = (G.lost || 0) + 1;
   if (e.dog && L.enemies.includes(e.dog) && e.dog.hp > 0) { // the handler's dog goes for whoever dropped him
     const dg = e.dog, k = src && src.who; dg.leash = null;
     if (k && alive(k) && Math.hypot(k.x - dg.x, k.y - dg.y) < 380) { enterCombat(dg, k); if (Math.hypot(dg.x - P.x, dg.y - P.y) < 700) msg('The handler\'s K9 goes for ' + (k === P ? 'YOU' : k.name || 'your squad') + '!', '#ff8a3d'); }
@@ -1666,7 +1734,7 @@ function watched(x, y, skip) {
   return false;
 }
 function hideBody(b, killer) {
-  const armyDef = G.mode === 'def' && killer && killer.team === 'A';
+  const armyDef = armyMode() && killer && killer.team === 'A';
   if (armyDef ? (G.spottedSq && G.spottedSq[killer.sq]) : (G.spottedA || ALERTS[G.alert].lvl >= 2)) return;
   // nobody would walk past it anyway? leave it (the army in Defend always hides them: you're out there hunting)
   if (!armyDef && !watched(b.x, b.y) && !L.enemies.some(w => !w.sleep && w.hp > 0 && !ETYPES[w.type].stat && (w.route ? w.route.some(p => Math.hypot(p.x - b.x, p.y - b.y) < 200) : Math.hypot(w.x - b.x, w.y - b.y) < 260))) return;
@@ -1681,7 +1749,7 @@ function hideBody(b, killer) {
     if (w.route) w.route.forEach((p, i) => { const q = w.route[(i + 1) % w.route.length]; for (let k = 0; k < 1; k += .25) eyes.push({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, r }); });
     else eyes.push({ x: w.hx, y: w.hy, r }, { x: w.x, y: w.y, r });
   }
-  if (G.mode === 'def') for (const sn of L.aSeen || []) if (G.time - sn.t < 30) eyes.push({ x: sn.x, y: sn.y, r: sn.r }); // ...and out of your sight
+  if (armyMode()) for (const sn of L.aSeen || []) if (G.time - sn.t < 30) eyes.push({ x: sn.x, y: sn.y, r: sn.r }); // ...and out of your sight
   const tx = Math.floor(b.x / TS), ty = Math.floor(b.y / TS); let best = null, bs = 1e9;
   for (let y = ty - 6; y <= ty + 6; y++) for (let x = tx - 6; x <= tx + 6; x++) {
     if (x < 1 || y < 1 || x >= L.w - 1 || y >= L.h - 1 || L.t[y * L.w + x] !== 1) continue;
@@ -1827,6 +1895,7 @@ function updateCamera(e, dt) {
         if (g) { g.state = 'search'; g.searchT = 0; g.sus = .8; g.invX = h.x + rand(-30, 30); g.invY = h.y + rand(-30, 30); guardPathTo(g, g.invX, g.invY); msg('SECURITY: "Something moved on camera ' + (L.enemies.filter(c => ETYPES[c.type].cam).indexOf(e) + 1) + ' — sending a man to check."', '#ff8a3d'); }
       }
       if (e.sus >= 1) {
+        if (G.mode === 'dir') { dirCamSpot(e, h); return; }
         e.sus = 1; e.bang = 1.2; sfx('spot');
         const sec = L.secOps || [];
         if (sec.length && !sec.some(o => L.enemies.includes(o) && o.hp > 0 && !(o.stun > 0))) { // the monitors are unmanned: the camera sees you but nobody is watching
@@ -2065,6 +2134,7 @@ function updateGuard(e, dt) {
       if (e.state === 'search') e.searchT = Math.min(e.searchT, 10);
     }
   }
+  if (e.dirOrder) { const r = dirSteer(e, dt, goTo); if (r && r !== 'moved') { mvx = r.x; mvy = r.y; } } // an order from the Director's iPad
   if (e.station && !e.bodyguard && !T.post) { // guarding the exit or the security room: they stay put even at CODE RED
     const hd = Math.hypot(e.hx - e.x, e.hy - e.y), sees = e.state === 'combat' && e.target && h === e.target;
     if (e.state === 'search' || e.state === 'suspicious') {
@@ -2145,7 +2215,7 @@ function makeOp(name, team, role, tier, x, y, weapon) {
     target: null, seenT: 0, nadeCd: 4, nadesUsed: 0, lastHit: 9, stun: 0, typing: 0, goal: null, stuckT: 0, sx: x, sy: y, hurt: 0, muzzle: 0, knife: 0,
     freezeT: 0, claim: null, holdX: x, holdY: y, walk: 0, vx: 0, vy: 0, reviveT: 0, heading: 0, seed: Math.random() * 10 };
 }
-const myOps = () => OPS.filter(o => o.team === P.team && !o.ally2); // your squad (BRAVO runs itself)
+const myOps = () => OPS.filter(o => o.team === P.team && !o.ally2 && !o.freeHunt); // your squad (BRAVO and backup teams run themselves)
 const knows = g => { const k = SQ && SQ.know[g]; return !!(k && (k.full || (k.a && k.b))); };
 
 // is any of the base personnel fighting someone from `team`?
@@ -2172,7 +2242,7 @@ function coneMap() {
       if (sightLine(e.x, e.y, px, py)) m[y * L.w + x] = T.cam ? 2 : Math.max(m[y * L.w + x], 1);
     }
   }
-  if (G.mode === 'def') { // value 4: places the army knows guards stand or walk (memory), and the space right round any guard
+  if (armyMode()) { // value 4: places the army knows guards stand or walk (memory), and the space right round any guard
     const mark = (i) => { if (m[i] === 0) m[i] = 4; };
     const disc = (x0, y0, rt) => { const cx = Math.floor(x0 / TS), cy = Math.floor(y0 / TS); for (let y = cy - rt; y <= cy + rt; y++) for (let x = cx - rt; x <= cx + rt; x++) if (x >= 0 && y >= 0 && x < L.w && y < L.h && L.t[y * L.w + x] !== 0 && Math.hypot(x - cx, y - cy) <= rt) mark(y * L.w + x); };
     for (const e of L.enemies) if (!ETYPES[e.type].stat && !ETYPES[e.type].boss && !e.sleep && e.hp > 0 && !(e.stun > 0)) disc(e.x, e.y, 2);
@@ -2182,7 +2252,7 @@ function coneMap() {
       if (mm.route) mm.route.forEach((p, k) => { const q = mm.route[(k + 1) % mm.route.length], n = Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / TS); for (let j = 0; j <= n; j++) disc(p.x + (q.x - p.x) * j / Math.max(1, n), p.y + (q.y - p.y) * j / Math.max(1, n), 1); });
     }
   }
-  if (G.mode === 'def') for (const sn of L.aSeen || []) { // the army remembers where it last saw you and your troops, and keeps out of their sight
+  if (armyMode()) for (const sn of L.aSeen || []) { // the army remembers where it last saw you and your troops, and keeps out of their sight
     if (G.time - sn.t > 15) continue;
     const r = Math.ceil(sn.r / TS), cx = Math.floor(sn.x / TS), cy = Math.floor(sn.y / TS);
     for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
@@ -2210,7 +2280,7 @@ function stealthPath(o, x, y) {
     const xx = i % w;
     for (const nb of [xx > 0 ? i - 1 : -1, xx < w - 1 ? i + 1 : -1, i - w, i + w]) {
       if (nb < 0 || nb >= n || !pass(nb)) continue;
-      const nd = d + 1 + (cm[nb] === 2 ? (G.mode === 'def' ? 80 : 40) : cm[nb] === 3 ? 34 : cm[nb] === 4 ? 5 : cm[nb] ? (G.mode === 'def' ? 18 : 14) : 0); // walking through a camera's view costs the most (the army treats cameras like a minefield)
+      const nd = d + 1 + (cm[nb] === 2 ? (armyMode() ? 80 : 40) : cm[nb] === 3 ? 34 : cm[nb] === 4 ? 5 : cm[nb] ? (armyMode() ? 18 : 14) : 0); // walking through a camera's view costs the most (the army treats cameras like a minefield)
       if (nd < dist[nb] && nd < 65000) { dist[nb] = nd; push(nb, nd); }
     }
   }
@@ -2244,15 +2314,19 @@ function opFire(o, t, ax, ay, spreadMul = 1) {
   const d = Math.hypot((ax ?? t.x) - o.x, (ay ?? t.y) - o.y) || 1;
   if (ax === undefined) { ax = t.x; ay = t.y; if (T.lead) { const tt = d / 880; ax += (t.vx || 0) * tt; ay += (t.vy || 0) * tt; } }
   if (lineBlocked(o, ax, ay)) { o.cd = .15; o.blockedT = .6; return; } // check your fire: friendly in the way, sidestep instead
-  o.cd = T.rate * rand(.85, 1.15) * (o.weapon === 'rifle' ? 1.1 : 1) * (spreadMul > 1 ? 1.8 : 1);
+  o.cd = T.rate * rand(.85, 1.15) * (o.weapon === 'rifle' ? 1.1 : 1) * (spreadMul > 1 ? 1.8 : 1) * (o.rateX || 1);
   o.angle = Math.atan2(ay - o.y, ax - o.x);
   // aim settles the longer they stay on one target; crouched or standing still is steadier
   const settle = 1.35 - .7 * clamp(o.seenT / 1.2, 0, 1), steady = (o.crouch || o.still) ? .75 : 1;
-  const a = o.angle + rand(-T.spread, T.spread) * settle * steady * spreadMul;
-  bullets.push({ x: o.x, y: o.y, vx: Math.cos(a) * 880, vy: Math.sin(a) * 880, dmg: T.dmg * (o.dmgX || 1), team: o.team, who: o, r: 4, life: .9,
-    color: o.team === P.team ? '#bff3ff' : '#ffcf8a', silenced: !!W.silenced, kind: o.weapon });
+  const n = o.pellets || 1, a0 = o.angle + rand(-T.spread, T.spread) * settle * steady * spreadMul;
+  for (let k = 0; k < n; k++) {
+    const a = a0 + (n > 1 ? rand(-.17, .17) : 0);
+    if (W.rocket) bullets.push({ x: o.x, y: o.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, dmg: 0, team: o.team, who: o, r: 6, life: 1.6, rocket: true, rdmg: o.rdmg || 120, kind: 'rpg' });
+    else bullets.push({ x: o.x, y: o.y, vx: Math.cos(a) * 880, vy: Math.sin(a) * 880, dmg: T.dmg * (o.dmgX || 1) / (n > 1 ? 1.8 : 1), team: o.team, who: o, r: 4, life: .9,
+      color: o.team === P.team ? '#bff3ff' : '#ffcf8a', silenced: !!W.silenced, kind: o.weapon === 'sniper' && o.backup ? 'csniper' : o.weapon });
+  }
   o.muzzle = .05;
-  if (!W.silenced) flashLight(o.x + Math.cos(a) * 22, o.y + Math.sin(a) * 22, 150, .8);
+  if (!W.silenced) flashLight(o.x + Math.cos(a0) * 22, o.y + Math.sin(a0) * 22, 150, .8);
   sfx(o.weapon, shotVol(o.x, o.y) * .8);
   noiseEvent(o.x, o.y, W.noise, o.team, !W.silenced);
 }
@@ -2275,14 +2349,14 @@ function opScan(o, stealth) {
     if (ETYPES[h.type] && ETYPES[h.type].cam && stealth) { // shooting out cameras quietly: only with a clear line (no guard in the way), and only when it's worth it
       const dc = Math.hypot(h.x - o.x, h.y - o.y), watching = (h.seen && h.seen.team === o.team) || h.sus > .02, opAlive = (L.secOps || []).some(x => L.enemies.includes(x) && x.hp > 0);
       const clear = !L.enemies.some(g => g !== h && !ETYPES[g.type].stat && g.hp > 0 && segPtDist(g.x, g.y, o.x, o.y, h.x, h.y) < 34);
-      const want = o.team === 'A' && !h.off && clear && dc < 440 && (watching || (!opAlive && (G.mode === 'def' || (o.ally2 && dc < 420)))); // nobody watching the feeds: take them all out; otherwise only one that's picking us up
+      const want = o.team === 'A' && !h.off && clear && dc < 440 && (watching || (!opAlive && (armyMode() || (o.ally2 && dc < 420)))); // nobody watching the feeds: take them all out; otherwise only one that's picking us up
       if (!want) continue;
     }
     const d = Math.hypot(h.x - o.x, h.y - o.y); if (d > T.sight) continue;
     let w = d;
     if (isGuard(h)) {
       const threat = (h.state === 'combat' && h.target && h.target.team === o.team) || (h.susOn && h.susOn.team === o.team && h.sus > .45);
-      const opTarget = G.mode === 'def' && o.team === 'A' && h.type === 'secop' && d < 440;
+      const opTarget = armyMode() && o.team === 'A' && h.type === 'secop' && d < 440;
       const camShot = ETYPES[h.type] && ETYPES[h.type].cam; // a camera that made it past the check above is one we mean to shoot out
       if (stealth && !threat && !opTarget && !camShot) continue;           // in stealth we only shoot someone who is about to blow our cover (the army always takes a shot at the camera operator)
       if (opTarget) w *= .15;
@@ -2422,11 +2496,11 @@ function updateOp(o, dt) {
     }
     return;
   }
-  const T = TIERS[o.tier], friendly = o.team === P.team, mine = friendly && !o.ally2;
-  const spotted = o.team === 'A' ? (G.mode === 'def' && G.spottedSq ? G.spottedSq[o.sq] : G.spottedA) : true;
-  const stealthy = !spotted && !(mine && G.cmd.kind === 'cover') && (G.mode === 'def' ? o.team === 'A' : o.ally2 ? G.bravoStealth : G.stance === 'stealth');
+  const T = TIERS[o.tier], friendly = o.team === P.team, mine = friendly && !o.ally2 && !o.freeHunt;
+  const spotted = o.team === 'A' ? (armyMode() && G.spottedSq ? G.spottedSq[o.sq] : G.spottedA) : true;
+  const stealthy = !spotted && !(mine && G.cmd.kind === 'cover') && (armyMode() ? o.team === 'A' : o.ally2 ? G.bravoStealth : G.stance === 'stealth');
   // intruders switch from silenced SMGs to rifles once the shooting starts
-  if (G.mode === 'def' && o.team === 'A') o.weapon = spotted ? 'rifle' : 'smgsd';
+  if (armyMode() && o.team === 'A' && !o.fixedGun) o.weapon = spotted ? 'rifle' : 'smgsd';
   // ---- leader of the intruder squad: objectives
   if (o.role === 'lead') {
     if (o.typing > 0) {
@@ -2474,9 +2548,16 @@ function updateOp(o, dt) {
   if (o.drag && (spotted || t || o.claim || !L.bodies.includes(o.drag.b) || o.drag.b.found)) o.drag = null;
   const downed = friendly ? OPS.find(x => x !== o && x.team === o.team && x.state === 'down' && Math.hypot(x.x - o.x, x.y - o.y) < 360) : null;
   // ELITE intruders that are badly hurt pull back to the nearest medkit before carrying on
-  if (G.mode === 'def' && o.team === 'A' && o.tier >= 4 && o.hp < o.maxhp * .4 && !o.healIt) { let bd = 600; for (const it of L.items) if (it.k === 'H') { const d = Math.hypot(it.x - o.x, it.y - o.y); if (d < bd) { bd = d; o.healIt = it; } } if (o.healIt && G.time - (o.spottedT || -99) < 4) msg(o.name + ' is falling back to patch up', '#ff8a3d'); }
+  if (armyMode() && o.team === 'A' && o.tier >= 4 && o.hp < o.maxhp * .4 && !o.healIt) { let bd = 600; for (const it of L.items) if (it.k === 'H') { const d = Math.hypot(it.x - o.x, it.y - o.y); if (d < bd) { bd = d; o.healIt = it; } } if (o.healIt && G.time - (o.spottedT || -99) < 4) msg(o.name + ' is falling back to patch up', '#ff8a3d'); }
   if (o.healIt && (!L.items.includes(o.healIt) || o.hp >= o.maxhp * .7)) o.healIt = null;
-  if (o.healIt) { gx = o.healIt.x; gy = o.healIt.y; o.cov = null; }
+  const drillG = o.driller && G.mode === 'dir' ? dirDrillGoal() : null;
+  if (drillG) { // a breach-team driller gets on the blast door and stays on it, whatever is shooting at him
+    const k = OPS.filter(x => x.driller && x.state === 'ok').indexOf(o);
+    gx = drillG.x + (k % 2 ? 16 : -16); gy = drillG.y + 30; o.cov = null; o.claim = null; o.drag = null; o.healIt = null;
+    if (solidAt(gx, gy)) { gx = drillG.x; gy = drillG.y + 30; }
+    if (o.atGate) mode = 'hold';
+  }
+  else if (o.healIt) { gx = o.healIt.x; gy = o.healIt.y; o.cov = null; }
   else if (o.drag) { // walk over, grab the body, drag it out of sight
     const dg = o.drag; dg.t += dt;
     if (!dg.carry) { gx = dg.b.x; gy = dg.b.y; if (Math.hypot(gx - o.x, gy - o.y) < 22) { dg.carry = true; dg.t = 0; } else if (dg.t > (dg.ordered ? 25 : 6)) o.drag = null; }
@@ -2499,6 +2580,7 @@ function updateOp(o, dt) {
     gx = o.goal ? o.goal.x : L.exit.x; gy = o.goal ? o.goal.y : L.exit.y;
     if (o.assist && G.time < o.assist.until && alive(o.assist.t) && !spotted) { gx = o.assist.x; gy = o.assist.y; if (Math.hypot(gx - o.x, gy - o.y) < 40) o.assist.until = 0; } // coming round to hit them from the side
   }
+  else if (o.freeHunt) { const g = backupGoal(o, t); gx = g.x; gy = g.y; if (g.hold) mode = 'hold'; } // backup teams hunt on their own
   else if (o.cmdr && G.bravoMode === 'hold') { gx = G.bravoHold.x; gy = G.bravoHold.y; if (Math.hypot(gx - o.x, gy - o.y) < 20) mode = 'hold'; }
   else if (o.cmdr && G.bravoMode === 'retreat') { gx = L.camp.x - 40; gy = L.camp.y; if (solidAt(gx, gy)) { gx = L.camp.x; gy = L.camp.y; } }
   else if (o.cmdr && G.bravoMode === 'assault') {
@@ -2612,7 +2694,7 @@ function updateOp(o, dt) {
     else if (stealthy && !o.drag && ((!friendly && (o.role === 'lead' || toGoal > 70)) || (o.cmdr && !G.allyJoin) || (o.ally2 && !o.cmdr))) { // BRAVO's soldiers pick their own way around the flashlights too
       f = stealthPath(o, gx, gy) || opPath(o, gx, gy) || { x: (gx - o.x) / toGoal, y: (gy - o.y) / toGoal };
       const cm = coneMap(), here = cm[tileIdx(o)], ahead = cm[tileIdx({ x: o.x + f.x * 26, y: o.y + f.y * 26 })];
-      if (!(here && here < 3) && ahead && ahead < 3 && (o.lwaitT || 0) < (G.mode === 'def' ? 5 : 3.5)) { o.lwaitT = (o.lwaitT || 0) + dt; f = { x: 0, y: 0 }; o.crouch = true; } // let him look away first
+      if (!(here && here < 3) && ahead && ahead < 3 && (o.lwaitT || 0) < (armyMode() ? 5 : 3.5)) { o.lwaitT = (o.lwaitT || 0) + dt; f = { x: 0, y: 0 }; o.crouch = true; } // let him look away first
       else if (!ahead) o.lwaitT = Math.max(0, (o.lwaitT || 0) - dt * .5);
     }
     else f = opPath(o, gx, gy) || { x: (gx - o.x) / toGoal, y: (gy - o.y) / toGoal };
@@ -2630,7 +2712,7 @@ function updateOp(o, dt) {
       if (d > 8) { mvx = (tx - o.x) / d; mvy = (ty - o.y) / d; } else { mvx = mvy = 0; }
       if (o.cov.t <= 0) { if (o.cov.phase === 'hide') { o.cov.phase = 'peek'; o.cov.t = 1.2 + Math.random() * .7; if (o.hp > o.maxhp * .3 || !friendly) o.cov.px = o.cov.px; } else { o.cov = null; o.covCd = 2.2; } }
     }
-  } else if (t && !stealthy && o.seenT > .25 && (o.lastHit < .4 || o.hp < o.maxhp * .5) && o.covCd <= 0 && !o.claim && !(friendly && G.cmd.kind === 'hold')) {
+  } else if (t && !stealthy && !drillG && o.seenT > .25 && (o.lastHit < .4 || o.hp < o.maxhp * .5) && o.covCd <= 0 && !o.claim && !(friendly && G.cmd.kind === 'hold')) {
     const c = findCover(o, t);
     if (c && !(guarding && Math.hypot(c.x - P.x, c.y - P.y) > 110)) { o.cov = { x: c.x, y: c.y, px: o.x, py: o.y, t: .8 + Math.random() * .7 + (o.hp < o.maxhp * .3 ? 1.5 : 0), phase: 'hide', from: t }; }
     else o.covCd = 1;
@@ -2642,14 +2724,14 @@ function updateOp(o, dt) {
   if (o.rush) spd = T.speed * 1.1;
   if (o.drag && o.drag.carry) spd *= .55;
   if (mine && G.cmd.kind === 'retreat') spd *= 1.25;
-  if (G.mode === 'def' && o.team === 'A' && G.spottedSq && !G.spottedSq[o.sq] && G.spottedSq[1 - o.sq]) spd *= 1.15; // the other squad has your attention: this one pushes the objective
+  if (armyMode() && o.team === 'A' && G.spottedSq && !G.spottedSq[o.sq] && otherSqSpotted(o.sq)) spd *= 1.15; // the other squad has your attention: this one pushes the objective
   if (L.camp && friendly && Math.hypot(L.camp.x - o.x, L.camp.y - o.y) < 120 && (G.cmd.kind === 'retreat' || o.ally2 && G.bravoMode === 'retreat')) { o.crouch = true; } // hiding in camp
   // ---- fight
   const intel = INTEL[o.team], fresh = intel && G.time - intel.time < 4;
   const preAimed = t && fresh && Math.hypot(t.x - intel.x, t.y - intel.y) < 160; // a teammate called it out: already aiming there
   o.blockedT = (o.blockedT || 0) - dt;
   if (t && sightLine(o.x, o.y, t.x, t.y)) { o.lastVisT = G.time; o.lastTX = t.x; o.lastTY = t.y; o.lastTgt = t; INTEL[o.team] = { x: t.x, y: t.y, time: G.time }; }
-  const react = G.mode === 'def' && o.team === 'A' && t === P ? Math.max(.55, T.react) : T.react * (stealthy ? .6 : 1) * (preAimed ? .4 : 1);
+  const react = armyMode() && o.team === 'A' && t === P ? Math.max(.55, T.react) : T.react * (stealthy ? .6 : 1) * (preAimed ? .4 : 1);
   if (t && o.seenT >= react) {
     const dist = Math.hypot(t.x - o.x, t.y - o.y) || 1;
     o.angle = Math.atan2(t.y - o.y, t.x - o.x);
@@ -2720,7 +2802,7 @@ function updateOp(o, dt) {
       if (trig) setTimeout(() => { if (L === lvl && G.state === 'play') setAlert(trig, 'KEYCARD REMOVED — ALARM TRIPPED', o.x, o.y); }, 700);
       continue;
     }
-    if (I.key && G.mode === 'def' && o.team === 'A') { SQ.keys[I.key] = true; L.items.splice(i, 1); sfx('key'); banner(I.name, 'TAKEN BY THE INTRUDERS', I.color, 2); for (const x of OPS) x.planT = 0; }
+    if (I.key && armyMode() && o.team === 'A') { SQ.keys[I.key] = true; L.items.splice(i, 1); sfx('key'); banner(I.name, 'TAKEN BY THE INTRUDERS', I.color, 2); for (const x of OPS) x.planT = 0; }
     else if (it.k === 'H' && (o.hp < o.maxhp * .7 || (mine && G.cmd.kind === 'heal' && o.hp < o.maxhp * .95)) && !(friendly && P.hp < 50 && G.cmd.kind !== 'heal')) { o.hp = Math.min(o.maxhp, o.hp + 40); L.items.splice(i, 1); floater(o.x, o.y - 20, '+40', '#ff4d6d'); if (!friendly) msg('An intruder grabbed a MEDKIT (+40 HP)', '#ff4d6d'); }
   }
 }
@@ -2734,7 +2816,7 @@ function intruderOrders(lead) {
     if (G.time - (SQ.sayT || -9) > 5) { SQ.sayT = G.time; msg(lead.name + ': "Operator in sight — drop him, blind their cameras!"', '#ff8a3d'); }
     return;
   }
-  if (G.mode === 'def' && G.spottedSq && !G.spottedSq[lead.sq] && G.spottedSq[1 - lead.sq] && !(lead.assist && G.time < lead.assist.until)) { // the other squad is in a firefight nearby: swing round and hit the defenders from behind
+  if (armyMode() && G.spottedSq && !G.spottedSq[lead.sq] && otherSqSpotted(lead.sq) && !(lead.assist && G.time < lead.assist.until)) { // the other squad is in a firefight nearby: swing round and hit the defenders from behind
     const other = OPS.find(x => x.team === 'A' && x.sq !== lead.sq && x.role === 'lead' && x.state === 'ok'), th = other && other.target && alive(other.target) ? other.target : null;
     if (th && Math.hypot(th.x - lead.x, th.y - lead.y) < 700) {
       const a = Math.atan2(th.y - other.y, th.x - other.x);
@@ -2742,14 +2824,14 @@ function intruderOrders(lead) {
     }
   }
   const say = txt => { if (G.time - (SQ.sayT || -9) > 5) { SQ.sayT = G.time; msg(lead.name + ': "' + txt + '"', '#ff8a3d'); } };
-  const nameOf = t => t === P ? 'the officer' : t.op ? t.name : 'that ' + ETYPES[t.type].name.toLowerCase();
+  const nameOf = t => t === P ? (G.mode === 'dir' ? 'the Director' : 'the officer') : t.op ? t.name : 'that ' + ETYPES[t.type].name.toLowerCase();
   const seen = [lead, ...mates].map(o => o.target).filter(t => t && alive(t));
   if (cur && cur.kind === 'kill' && cur.by && cur.by.claim === cur.t && alive(cur.t)) return; // let the knife work finish
   if (lead.typing > 0) { setOrder({ kind: 'cover', t: seen[0] || null }); say(pick(["Cover me, I'm on the keypad!", 'Keep them off me while I type!'])); return; }
   const loud = G.spottedSq ? G.spottedSq[lead.sq] : G.spottedA;
   if (loud && seen.length) {
     const t = seen.sort((a, b) => a.hp / a.maxhp - b.hp / b.maxhp)[0];
-    if (mates.length >= 2 && Math.random() < (G.mode === 'def' ? .6 : .35)) {
+    if (mates.length >= 2 && Math.random() < (armyMode() ? .6 : .35)) {
       const by = mates[1], side = Math.random() < .5 ? 1 : -1;
       for (const r of [170, 120]) {
         const a = Math.atan2(t.y - lead.y, t.x - lead.x) + Math.PI + side * 1.4, x = t.x + Math.cos(a) * r, y = t.y + Math.sin(a) * r;
@@ -2808,6 +2890,7 @@ function dangerDist(o) {
   return dist;
 }
 function planIntruder(o) {
+  if (G.mode === 'dir') { o.goal = dirGoal(o); return; } // Director mode: hunt the Director (drill teams go for the bunker doors)
   const reach = G.mode === 'def' ? dangerDist(o) : (bfs(tileIdx(o), unitPass(o), L.tmp), L.tmp);
   const other = OPS.find(x => x !== o && x.team === 'A' && x.role === 'lead' && x.state === 'ok'), taken = other && other.goal && !other.goal.exit ? other.goal : null;
   const pickGoal = avoid => {
@@ -2840,14 +2923,15 @@ function updateDoors(dt) {
       const k = DOORKEY[d.type];
       for (const u of openers) {
         if (u.team !== 'A' || Math.hypot(u.x - cx, u.y - cy) > 64) continue;
-        if (doorOK(d, u)) { d.locked = false; msg(G.mode === 'def' ? 'The intruders used the ' + k.toUpperCase() + ' keycard' : k.toUpperCase() + ' ACCESS GRANTED', KEYCOL[k]); sfx('ok'); break; }
+        if (doorOK(d, u)) { d.locked = false; if (G.mode !== 'dir' || Math.hypot(cx - P.x, cy - P.y) < 700) { msg(armyMode() ? 'The intruders used the ' + k.toUpperCase() + ' keycard' : k.toUpperCase() + ' ACCESS GRANTED', KEYCOL[k]); sfx('ok'); } break; }
       }
     }
     const pd = P.dead ? 1e9 : Math.hypot(P.x - cx, P.y - cy);
     d.warnT -= dt;
     if (d.locked && pd < 56 && d.warnT <= 0 && !doorOK(d, P)) {
       d.warnT = 2.5; sfx('deny');
-      if (d.sealed) msg('SEALED BY LOCKDOWN — find another way', '#ff3b3b');
+      if (d.sealed) msg(G.mode === 'dir' ? 'SEALED (HQ LOCKDOWN) — unseal it on your iPad: ' + padKey() + ' → CODES' : 'SEALED BY LOCKDOWN — find another way', '#ff3b3b');
+      else if (d.blast && G.mode === 'dir') msg('BLAST DOOR SHUT — open it on your iPad: ' + padKey() + ' → CODES', '#ff8a3d');
       else if (DOORKEY[d.type]) msg(DOORKEY[d.type].toUpperCase() + ' KEYCARD REQUIRED' + (d.codeGate !== undefined ? ' + DOOR CODE' : ''), KEYCOL[DOORKEY[d.type]]);
       else if (d.type === 'B') msg(d.red ? 'OFFICE DOOR LOCKED — enter the password on the keypad beside it' : 'BLAST GATE LOCKED — use the keypad next to it', '#ff8a3d');
       else if (d.type === 'h') msg('EMERGENCY HATCH — only opens during an alarm (CODE RED)', '#ff8a3d');
@@ -2883,8 +2967,9 @@ function updatePlayer(dt) {
   P.aiming = mouse.aim && !touch.on;
   const sprint = !P.aiming && (keys['shift'] || (touch.move && ml > .95 && !P.crouchT)) && P.stamina > .05 && ml > 0;
   P.crouch = (P.crouchT || keys['control']) && !sprint;
-  P.stamina = clamp(P.stamina + (sprint ? -dt * .45 : dt * .25), 0, 1);
-  const spd = 175 * (sprint ? 1.55 : 1) * (P.crouch ? .55 : 1) * (P.aiming ? (W.scope ? .45 : .6) : 1) * (W.heavy ? .85 : 1);
+  const caf = G.mode === 'dir' && G.dir && G.dir.coffeeT > G.time; // the Director's coffee
+  P.stamina = clamp(P.stamina + (sprint ? -dt * (caf ? .15 : .45) : dt * .25), 0, 1);
+  const spd = 175 * (caf ? 1.15 : 1) * (sprint ? 1.55 : 1) * (P.crouch ? .55 : 1) * (P.aiming ? (W.scope ? .45 : .6) : 1) * (W.heavy ? .85 : 1);
   moveCircle(P, mx * spd * dt, my * spd * dt);
   P.still = ml === 0; P.sprinting = sprint;
   if (ml > 0) { P.walk += dt * (sprint ? 16 : P.crouch ? 7 : 11); P.heading = Math.atan2(my, mx); }
@@ -2966,8 +3051,8 @@ function update(dt) {
   L.focus = G.mode === 'op' ? (P.dead ? null : P) : (OPS.find(o => o.team === 'A' && o.role === 'lead' && o.state === 'ok') || OPS.find(o => o.team === 'A' && o.state === 'ok') || null);
   L.flowT -= dt; if (L.flowT <= 0) { L.flowT = .3; computeFlow(); }
   G.spottedA = teamSpotted('A');
-  if (G.mode === 'def') { // each intruder squad only goes loud when IT has been spotted
-    G.spottedSq = [ALERTS[G.alert].lvl >= 2, ALERTS[G.alert].lvl >= 2];
+  if (armyMode()) { // each intruder squad only goes loud when IT has been spotted
+    { const lv = ALERTS[G.alert].lvl >= 2; G.spottedSq = G.mode === 'dir' ? [lv, lv, lv, lv] : [lv, lv]; }
     for (const e of L.enemies) if (e.state === 'combat' && e.target && e.target.op && e.target.team === 'A' && alive(e.target)) G.spottedSq[e.target.sq] = true;
     for (const o of OPS) if (o.team === 'A' && o.state === 'ok' && G.time - (o.spottedT || -99) < 2.5) G.spottedSq[o.sq] = true;
   }
@@ -3018,7 +3103,7 @@ function update(dt) {
   for (let i = smokes.length - 1; i >= 0; i--) { const s = smokes[i]; s.life -= dt; s.r = Math.min(s.maxr, s.r + dt * 160); if (s.life <= 0) smokes.splice(i, 1); }
   if (G.state !== 'play') return;
   // what the army knows: where it last saw you and your troops, and every guard and camera it has laid eyes on
-  if (G.mode === 'def' && (L.aSeenT = (L.aSeenT || 0) - dt) <= 0) {
+  if (armyMode() && (L.aSeenT = (L.aSeenT || 0) - dt) <= 0) {
     L.aSeenT = .25; L.aSeen = L.aSeen || []; L.aMem = L.aMem || new Map();
     const army = OPS.filter(o => o.team === 'A' && o.state === 'ok');
     for (const e of L.enemies) {
@@ -3037,7 +3122,7 @@ function update(dt) {
     }
   }
   // who has eyes on the intruders (Defend HUD)
-  if (G.mode === 'def') for (const o of OPS) if (o.team === 'A' && o.state === 'ok') {
+  if (armyMode()) for (const o of OPS) if (o.team === 'A' && o.state === 'ok') {
     if ((!P.dead && Math.hypot(o.x - P.x, o.y - P.y) < 520 && sightLine(P.x, P.y, o.x, o.y)) || L.enemies.some(e => e.seen === o && (e.state === 'combat' || (e.sus || 0) > .6)) || OPS.some(r => r.team === 'D' && r.target === o)) { // a guard or camera only gives them away once it has properly clocked them, not on a glance o.spottedT = G.time; SQ.seenT = G.time; SQ.lastX = o.x; SQ.lastY = o.y;
       if (G.time - (o.radioT || -9) > 2) { o.radioT = G.time; for (const e of L.enemies) if (!ETYPES[e.type].stat && e.state !== 'combat' && !e.sleep && Math.hypot(e.x - o.x, e.y - o.y) < 650) { e.state = 'search'; e.searchT = 0; e.sus = 1; e.invX = o.x; e.invY = o.y; guardPathTo(e, o.x, o.y); } } }
   }
@@ -3068,15 +3153,16 @@ function update(dt) {
   }
   if (G.mode === 'op') {
     if (Math.hypot(L.exit.x - P.x, L.exit.y - P.y) < 26 && (!L.def.exitNeedsBlack || G.alert === 'BLACK') && !(L.def.bossEnd && L.boss)) { levelComplete(); return; }
-  } else if (defChecks()) return;
+  } else if (G.mode === 'dir') { if (dirUpdate(dt)) return; }
+  else if (defChecks()) return;
   fxTick(dt);
 }
 function fxTick(dt) {
   for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .92; p.vy *= .92; if (p.life <= 0) particles.splice(i, 1); }
   for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i]; f.life -= dt; f.y -= 30 * dt; if (f.life <= 0) floaters.splice(i, 1); }
   for (let i = lights.length - 1; i >= 0; i--) { lights[i].life -= dt; if (lights[i].life <= 0) lights.splice(i, 1); }
-  for (let i = G.msgs.length - 1; i >= 0; i--) { G.msgs[i].life -= dt; if (G.msgs[i].life <= 0) G.msgs.splice(i, 1); }
-  if (G.banner) { G.banner.life -= dt; if (G.banner.life <= 0) G.banner = null; }
+  if (!G.cine) for (let i = G.msgs.length - 1; i >= 0; i--) { G.msgs[i].life -= dt; if (G.msgs[i].life <= 0) G.msgs.splice(i, 1); }
+  if (G.banner && !G.cine) { G.banner.life -= dt; if (G.banner.life <= 0) G.banner = null; }
   G.shake = Math.max(0, G.shake - dt * 30);
 }
 function updateBullets(dt) {
@@ -3112,8 +3198,9 @@ function updateBullets(dt) {
         if (b.silenced && b.kind !== 'sniper' && hitU.state !== 'combat' && !ETYPES[hitU.type].stat) { dmg *= 2.3; floater(hitU.x, hitU.y - 26, 'SILENT', '#9fe8ff'); }
         burst(b.x, b.y, NOBODY.has(hitU.type) || hitU.type === 'boss' ? '#ffd76a' : '#b3122e', 4, 110, .25, 2);
         if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = [])).push(hitU); } else dead = true;
+        if (G.mode === 'dir' && b.team === 'A') dmg *= .55; // Director mode: your people can take a hit
         damageEnemy(hitU, dmg, src, b.silenced);
-      } else { dead = true; if (hitU === P && G.mode === 'def' && b.team === 'A') dmg *= .28; hurtAny(hitU, dmg, src); }
+      } else { dead = true; if (hitU === P && b.team === 'A') dmg *= G.mode === 'def' ? .28 : G.mode === 'dir' ? .45 : 1; hurtAny(hitU, dmg, src); }
     }
     if (boom) explode(b.x - b.vx * .01, b.y - b.vy * .01, 110, b.rdmg || 170, b.team, b.who);
     if (dead) bullets.splice(i, 1);
@@ -3122,6 +3209,7 @@ function updateBullets(dt) {
 
 /* ---------------- MODE: INFILTRATE (you + 2 allies sneak in) ---------------- */
 function startOp(i, diff) {
+  closeIpad(); G.camView = null;
   hideScreen(); closePanel();
   G.mode = 'op'; G.level = i; G.diff = diff; G.stats = newStats(); G.msgs = []; G.meltdown = 0; G.calm = 0; G.shake = 0; G.spawnT = 5; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.lastContact = 0; G.flashT = 0; G.time = 0;
   bullets = []; particles = []; grenades = []; floaters = []; lights = []; smokes = [];
@@ -3196,7 +3284,7 @@ function defSpot(minD) {
   return best || { x: L.exit.x, y: L.exit.y };
 }
 function startDef(i, diff, carry) {
-  hideScreen(); closePanel();
+  hideScreen(); closePanel(); closeIpad(); G.camView = null;
   G.mode = 'def'; G.level = i; G.diff = diff; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.reinfT = 0; G.lastContact = 0; G.flashT = 0; G.time = 0;
   if (!carry) { G.stats = newStats(); G.dealt = 0; G.lost = 0; G.deaths = 0; G.defStart = performance.now(); G.defDeep = null; G.defMin = 65535; G.deepT = 0; }
   G.msgs = []; G.meltdown = 0; G.calm = 0; G.shake = 0; G.spawnT = 5;
@@ -3314,6 +3402,7 @@ function camera(noShake) {
   let cx = P.x, cy = P.y;
   if (G.camView) { cx = G.camView.x; cy = G.camView.y; } // the Director looking through a camera
   if (G.cine) { const f = cineFocus(), e = cineEase(); if (f) { cx += (f.x - cx) * e; cy += (f.y - cy) * e; } }
+  if (IP.open) { const ins = ipadInset(); cx += ins.x / 2 / ZOOM; cy += ins.y / 2 / ZOOM; } // keep the subject in the part of the screen the iPad leaves free
   let x = cx - vw / 2, y = cy - vh / 2;
   if (L) { const mw = L.w * TS, mh = L.h * TS; x = mw > vw ? clamp(x, 0, mw - vw) : (mw - vw) / 2; y = mh > vh ? clamp(y, 0, mh - vh) : (mh - vh) / 2; } // never show the void past the map edge
   if (!noShake && G.shake > 0) { x += rand(-G.shake, G.shake) / ZOOM * .5; y += rand(-G.shake, G.shake) / ZOOM * .5; }
@@ -3355,6 +3444,7 @@ function render() {
   }
   for (const c of L.consoles) {
     if (!inView(c.x, c.y)) continue;
+    if (c.dir) { drawDirConsole(c, now); continue; }
     ctx.fillStyle = '#1a2026'; ctx.fillRect(c.x - 14, c.y - 10, 28, 20);
     ctx.fillStyle = c.used ? '#3ddc84' : `rgba(79,216,255,${.6 + .3 * Math.sin(now * 4)})`; ctx.fillRect(c.x - 11, c.y - 7, 22, 9);
     ctx.fillStyle = '#9aa7b3'; ctx.fillRect(c.x - 10, c.y + 4, 20, 3);
@@ -3407,11 +3497,14 @@ function render() {
   if (ip) { ctx.font = 'bold 11px monospace'; const w = ctx.measureText(ip).width + 40; ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fillRect(P.x - w / 2, P.y - 44, w, 16); ctx.fillStyle = ip === 'TAKEDOWN' ? '#ff6b6b' : '#3ddc84'; ctx.fillText((touch.on ? '[USE] ' : '[E] ') + ip, P.x, P.y - 32); }
   if (P.revive) { ctx.strokeStyle = P.revive.o === K9 ? '#c8a070' : '#4fd8ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(P.revive.o.x, P.revive.o.y, 20, -Math.PI / 2, -Math.PI / 2 + TAU * P.revive.t / 1.5); ctx.stroke(); }
   drawLaser(now);
+  if (G.mode === 'dir') { ctx.setTransform(s, 0, 0, s, -cam.x * s, -cam.y * s); drawDirWorld(now, inView); }
   drawThreatArrows(cam);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (G.mode === 'dir' && G.camView) drawCCTV(now);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (!touch.on && G.state === 'play') {
     const sc = P.aiming && WEAPONS[P.weapon].scope;
-    ctx.strokeStyle = P.aiming ? '#ff6b6b' : '#fff'; ctx.lineWidth = 1.5; const m = mouse, g = (P.aiming ? 2 : 5) + P.kick * (P.aiming ? .6 : 1.5);
+    ctx.strokeStyle = IP.open ? '#ffd23f' : P.aiming ? '#ff6b6b' : '#fff'; ctx.lineWidth = 1.5; const m = mouse, g = (P.aiming ? 2 : 5) + P.kick * (P.aiming ? .6 : 1.5);
     ctx.beginPath(); ctx.moveTo(m.x - g - 7, m.y); ctx.lineTo(m.x - g, m.y); ctx.moveTo(m.x + g, m.y); ctx.lineTo(m.x + g + 7, m.y);
     ctx.moveTo(m.x, m.y - g - 7); ctx.lineTo(m.x, m.y - g); ctx.moveTo(m.x, m.y + g); ctx.lineTo(m.x, m.y + g + 7); ctx.stroke();
     if (sc) { ctx.beginPath(); ctx.arc(m.x, m.y, 22, 0, TAU); ctx.stroke(); }
@@ -3569,6 +3662,8 @@ function drawGuard(e, now) {
   }
 }
 function opLook(o) {
+  if (o.bodyguard) return { body: '#1a1c20', head: '#2a2622', vest: '#101114', edge: '#e8e2c8', visor: '#111' }; // black suits
+  if (o.backup && BACKUP[o.backup]) return BACKUP[o.backup].look;
   if (o.team === 'D') return { body: '#8f8a5c', head: '#6d6a45', vest: '#77724a', ring: null, edge: '#d6d0a0' };
   if (G.mode === 'op') return o.cmdr ? { body: '#3d5a2a', head: '#16200f', vest: '#2e4520', edge: '#b8e07a', visor: '#d8ff9a' } : { body: '#2c5a56', head: '#151a1a', vest: '#1f403d', edge: '#7fe0d0', visor: '#4fd8ff' };
   return { body: '#23262a', head: '#121314', vest: '#2e2a26', edge: o.role === 'lead' ? '#ff8a3d' : '#5a4a3a', visor: '#ff8a3d' };
@@ -3598,6 +3693,7 @@ function drawPlayer(now) {
   look.vest = { assault: G.mode === 'op' ? '#3a3430' : '#4a4232', recon: '#2e3d2a', breacher: '#4a4420', handler: '#3d3226' }[P.cls] || look.vest;
   if (P.cls === 'recon') look.head = '#2a3624';
   if (P.cls === 'breacher') look.big = true;
+  if (P.cls === 'director') Object.assign(look, { body: '#1d2433', head: '#2a2622', vest: '#141a26', edge: '#ffd23f' }); // the Director's suit
   drawTrooper(P.x, P.y, P.angle, Object.assign(look, { ring: G.mode === 'op' ? `rgba(79,216,255,${.45 + .2 * Math.sin(now * 4)})` : `rgba(214,169,60,${.5 + .2 * Math.sin(now * 4)})`, dash: P.crouch, crouch: P.crouch, kick: P.kick, muzzle: P.muzzle > 0 && !W.silenced, gunLen: W.len, heavyGun: W.heavy || W.rocket, knife: P.knife > 0, flash: P.hurt > 0 && Math.sin(now * 60) > 0, walk: P.walk }), now);
   if (P.armor > 0) { ctx.fillStyle = P.armor > 100 ? 'rgba(47,125,255,.8)' : 'rgba(79,216,255,.7)'; ctx.beginPath(); ctx.arc(P.x, P.y, 21, -.4, .4); ctx.lineTo(P.x, P.y); ctx.fill(); }
 }
@@ -3659,8 +3755,8 @@ function drawMarks(now, inView) {
   ctx.font = 'bold 9px monospace';
   for (const o of OPS) {
     if (o.state === 'dead' || !inView(o.x, o.y)) continue;
-    if (o.team === P.team) { ctx.fillStyle = o.state === 'down' ? '#ff8a3d' : G.mode === 'op' ? '#7fe0d0' : '#d6d0a0'; ctx.fillText(o.name + (o.state === 'down' ? ' ' + Math.ceil(o.downT) + 's' : ''), o.x, o.y - 28); }
-    else if (G.time - (o.spottedT || -99) < 3) { ctx.fillStyle = o.role === 'lead' ? '#ffb070' : '#ff8a3d'; ctx.fillText((o.role === 'lead' ? '★ ' : '') + o.name, o.x, o.y - 28); }
+    if (o.team === P.team) { const bk = o.backup && BACKUP[o.backup]; ctx.fillStyle = o.state === 'down' ? '#ff8a3d' : bk ? bk.color : o.bodyguard ? '#e8e2c8' : G.mode === 'op' ? '#7fe0d0' : '#d6d0a0'; ctx.fillText((bk ? bk.tag + ' · ' : '') + o.name + (o.state === 'down' ? ' ' + Math.ceil(o.downT) + 's' : ''), o.x, o.y - 28); }
+    else if (G.time - (o.spottedT || -99) < 3 || o.markT > G.time) { ctx.fillStyle = o.markT > G.time ? '#ff6b6b' : o.role === 'lead' ? '#ffb070' : '#ff8a3d'; ctx.fillText((o.role === 'lead' ? '★ ' : '') + o.name, o.x, o.y - 28); }
   }
 }
 function drawLaser(now) {
@@ -3702,14 +3798,15 @@ function drawDarkness(cam, now) {
     dctx.fillStyle = g; dctx.beginPath(); dctx.moveTo(x, y); dctx.arc(x, y, r, ang - w, ang + w); dctx.closePath(); dctx.fill();
   };
   const flick = G.alert === 'RED' ? .55 + .25 * Math.sin(now * 4.4) : G.alert === 'BLACK' ? .5 + .3 * Math.random() : .55;
-  for (const l of L.lightsList) hole(l.x, l.y, l.r, flick);
+  if (G.mode !== 'dir' || !G.dir || G.dir.power) for (const l of L.lightsList) hole(l.x, l.y, l.r, flick); // a blackout kills the lights
   if (!P.dead && G.state !== 'dying') { hole(P.x, P.y, 170, 1); cone(P.x, P.y, P.angle, 440, .5, .95); }
+  if (G.mode === 'dir' && G.camView) { const ce = G.camView.e, live = ce && L.enemies.includes(ce) && !ce.off; hole(G.camView.x, G.camView.y, live ? 230 : 90, live ? .9 : .4); if (live) cone(ce.x, ce.y, ce.angle, ALERTS[G.alert].sight * ETYPES.camera.sight * 1.35 + 60, ETYPES.camera.cone * 1.5, .95); } // night vision on the feed
   for (const o of OPS) if (o.state !== 'dead' && o.team === P.team) hole(o.x, o.y, 80, .7);
   if (K9 && K9.state !== 'dead') hole(K9.x, K9.y, 60, .6);
   for (const e of L.enemies) { hole(e.x, e.y, 34, .45); if (!e.sleep && !ETYPES[e.type].stat && !e.off) cone(e.x, e.y, e.angle, 170, .45, .45); }
   for (const t of L.terminals) hole(t.x, t.y, 70, .6);
   for (const c of L.consoles) hole(c.x, c.y, 70, .6);
-  hole(L.exit.x, L.exit.y, 120, .7);
+  if (G.mode !== 'dir') hole(L.exit.x, L.exit.y, 120, .7);
   for (const it of L.items) if (ITEMS[it.k].key) hole(it.x, it.y, 60, .6);
   for (const l of lights) hole(l.x, l.y, l.r, l.i * clamp(l.life / l.max, 0, 1));
   for (const b of bullets) if (b.team === 'D' || b.rocket) hole(b.x, b.y, 26, .5);
@@ -3718,7 +3815,7 @@ function drawDarkness(cam, now) {
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(dark, 0, 0, cv.width, cv.height);
   if (G.alert === 'RED') { ctx.fillStyle = `rgba(255,20,20,${.05 + .05 * Math.max(0, Math.sin(now * 4.4))})`; ctx.fillRect(0, 0, cv.width, cv.height); }
-  if (G.alert === 'BLACK') { ctx.fillStyle = `rgba(255,90,20,${.07 + .07 * Math.max(0, Math.sin(now * 10))})`; ctx.fillRect(0, 0, cv.width, cv.height); }
+  if (G.alert === 'BLACK') { ctx.fillStyle = G.mode === 'dir' ? `rgba(150,60,255,${.06 + .05 * Math.max(0, Math.sin(now * 5))})` : `rgba(255,90,20,${.07 + .07 * Math.max(0, Math.sin(now * 10))})`; ctx.fillRect(0, 0, cv.width, cv.height); }
   if (P.hurt > 0) { ctx.fillStyle = `rgba(255,0,0,${P.hurt * .5})`; ctx.fillRect(0, 0, cv.width, cv.height); }
   if (P.hp < 30 && !P.dead && G.state === 'play') {
     const g = ctx.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * .3, cv.width / 2, cv.height / 2, cv.height * .8);
@@ -3736,7 +3833,7 @@ function hbar(x, y, w, v, max, c, label) {
 function drawHUD(now) {
   const A = ALERTS[G.alert], short = VH < 500 && VW > VH, small = VW < 640, u = small ? .8 : short ? .66 : 1; G.hudShort = short && !small; // phones held sideways: a smaller HUD, panels squeezed between the left column and the minimap
   ctx.setTransform(DPR * u, 0, 0, DPR * u, SAFE.l * DPR, SAFE.t * DPR);
-  const W = (VW - SAFE.l - SAFE.r) / u, H = (VH - SAFE.t - SAFE.b) / u;
+  const ins = ipadInset(), W = (VW - SAFE.l - SAFE.r - ins.x) / u, H = (VH - SAFE.t - SAFE.b - ins.y) / u; // the iPad takes part of the screen
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   // --- alert badge
   const blink = A.lvl >= 2 ? (Math.sin(now * 8) > 0 ? 1 : .55) : 1;
@@ -3744,10 +3841,13 @@ function drawHUD(now) {
   ctx.globalAlpha = blink; ctx.fillStyle = A.c; ctx.fillRect(12, 12, 8, 44); ctx.globalAlpha = 1;
   ctx.strokeStyle = A.c; ctx.lineWidth = 1; ctx.strokeRect(12.5, 12.5, 219, 43);
   ctx.fillStyle = A.c; ctx.font = 'bold 20px "Share Tech Mono",monospace'; ctx.fillText(A.label, 28, 34);
-  ctx.fillStyle = '#9aa58e'; ctx.font = '11px "Share Tech Mono",monospace'; ctx.fillText(G.mode === 'def' ? 'BASE DEFENDER · ' + CLASSES[P.cls || 'assault'].name : A.desc, 28, 49);
+  ctx.fillStyle = '#9aa58e'; ctx.font = '11px "Share Tech Mono",monospace'; ctx.fillText(G.mode === 'def' ? 'BASE DEFENDER · ' + CLASSES[P.cls || 'assault'].name : G.mode === 'dir' ? 'THE DIRECTOR · ' + (G.alert === 'BLACK' ? 'BUNKER LOCKDOWN' : A.desc) : A.desc, 28, 49);
   // --- you
   hbar(12, 62, 220, P.hp, P.maxhp, P.hp < 30 ? '#ff3b3b' : '#d2334c', 'HEALTH ' + Math.ceil(Math.max(0, P.hp)));
   hbar(12, 84, 220, P.armor, 200, P.armor > 100 ? '#2f7dff' : '#3aa6d0', 'ARMOR ' + Math.ceil(P.armor));
+  const compact = G.mode === 'dir' && IP.open && (small || short); // the iPad is open on a phone: keep the live view clear
+  let py = 110;
+  if (!compact) {
   ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(14, 104, 216, 3); ctx.fillStyle = '#9aa58e'; ctx.fillRect(14, 104, 216 * P.stamina, 3);
   // stance + detection
   let det = 0; if (G.mode === 'op') for (const e of L.enemies) if (e.susOn === P || (e.state === 'combat' && e.target === P)) det = Math.max(det, e.state === 'combat' ? 1 : e.sus);
@@ -3765,7 +3865,7 @@ function drawHUD(now) {
   ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, 178, 220, 18);
   ctx.font = 'bold 11px "Share Tech Mono",monospace'; let gx = 18;
   for (const k of GADGETS) { ctx.fillStyle = k === P.gadget ? '#9fff5f' : '#7d8a76'; const t = (k === P.gadget ? '▸' : '') + GADGET_NAME[k].slice(0, 5) + '×' + (P.gadgets[k] || 0); ctx.fillText(t, gx, 191); gx += ctx.measureText(t).width + 10; }
-  let py = 202;
+  py = 202;
   if (G.mode === 'op') {
     let kx = 12; for (const k of ['green', 'yellow', 'red']) { ctx.fillStyle = P.keys[k] ? KEYCOL[k] : 'rgba(255,255,255,.08)'; ctx.fillRect(kx, py, 30, 16); ctx.fillStyle = P.keys[k] ? '#111' : 'rgba(255,255,255,.2)'; ctx.fillRect(kx + 3, py + 5, 12, 3); kx += 36; }
     ctx.fillStyle = '#7d8a76'; ctx.font = '11px "Share Tech Mono",monospace'; ctx.fillText('KEYCARDS', kx + 4, py + 12); py += 22;
@@ -3775,7 +3875,7 @@ function drawHUD(now) {
   if (mine.length) {
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, py, 220, 16 + mine.length * 16);
     ctx.fillStyle = '#7fe0d0'; ctx.font = 'bold 10px "Share Tech Mono",monospace';
-    ctx.fillText(fitText((G.mode === 'op' ? 'SQUAD · ' + (P.crouch && !['attack', 'cover', 'assault'].includes(G.cmd.kind) ? 'HOLDING FIRE' : G.stance === 'stealth' ? 'STEALTH' : 'WEAPONS FREE') + '' : 'TROOPS') + ' · ' + CMD_NAME[G.cmd.kind] + (touch.on ? '' : ' [R]'), 208), 18, py + 12);
+    ctx.fillText(fitText((G.mode === 'op' ? 'SQUAD · ' + (P.crouch && !['attack', 'cover', 'assault'].includes(G.cmd.kind) ? 'HOLDING FIRE' : G.stance === 'stealth' ? 'STEALTH' : 'WEAPONS FREE') + '' : G.mode === 'dir' ? 'BODYGUARDS' : 'TROOPS') + ' · ' + CMD_NAME[G.cmd.kind] + (touch.on ? '' : ' [R]'), 208), 18, py + 12);
     mine.forEach((o, k) => {
       const y = py + 18 + k * 16;
       ctx.fillStyle = o.state === 'dead' ? '#555' : o.state === 'down' ? '#ff8a3d' : '#dfe5d6'; ctx.font = '10px "Share Tech Mono",monospace';
@@ -3787,11 +3887,13 @@ function drawHUD(now) {
     py += 22 + mine.length * 16;
   }
   py = drawK9Panel(py);
+  }
   // --- top centre
   ctx.textAlign = 'center';
   let boss = null;
   G.hudPy = py;
   if (G.mode === 'def') drawIntruderPanel(now, W, H, small);
+  else if (G.mode === 'dir') { if (!compact) drawDirPanel(now, W, H, small); drawCCTVLabel(now, W, H, small); }
   else {
     const obj = objective();
     ctx.fillStyle = '#7d8a76'; ctx.font = '11px "Share Tech Mono",monospace';
@@ -3819,28 +3921,30 @@ function drawHUD(now) {
   // messages
   ctx.textAlign = 'center'; ctx.font = 'bold 13px "Share Tech Mono",monospace';
   const my0 = small || short ? H - 64 : H - 30;
+  const cineHide = G.cine ? 1 - cineEase() : 1;
   G.msgs.slice().reverse().forEach((m, i) => {
-    ctx.globalAlpha = clamp(m.life, 0, 1);
+    ctx.globalAlpha = clamp(m.life, 0, 1) * cineHide;
     const t = fitText(m.text, W - 30), tw = ctx.measureText(t).width + 16, yy = my0 - i * 22 - (boss && !small ? 50 : 0);
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(W / 2 - tw / 2, yy - 15, tw, 20);
     ctx.fillStyle = m.color; ctx.fillText(t, W / 2, yy);
   });
   ctx.globalAlpha = 1;
-  if (G.banner) {
+  if (G.banner && !G.cine) {
     const b = G.banner, p = b.life / b.max, al = clamp(Math.min(p * 4, (1 - p) * 8), 0, 1);
     ctx.globalAlpha = al;
-    ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, H * .36 - 44, W, 84);
-    ctx.fillStyle = b.color; ctx.fillRect(0, H * .36 - 44, W, 2); ctx.fillRect(0, H * .36 + 38, W, 2);
-    ctx.font = `bold ${Math.min(46, Math.floor(W * 1.5 / Math.max(6, b.title.length)))}px "Black Ops One",Impact,sans-serif`; ctx.fillStyle = b.color; ctx.fillText(b.title, W / 2, H * .36 + 4);
-    ctx.font = 'bold 13px "Share Tech Mono",monospace'; ctx.fillStyle = '#e9eee0'; ctx.fillText(fitText(b.sub, W - 20), W / 2, H * .36 + 28);
+    const bY = small && !compact ? H * .52 : H * .36;
+    ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, bY - 44, W, 84);
+    ctx.fillStyle = b.color; ctx.fillRect(0, bY - 44, W, 2); ctx.fillRect(0, bY + 38, W, 2);
+    ctx.font = `bold ${Math.min(46, Math.floor(W * 1.5 / Math.max(6, b.title.length)))}px "Black Ops One",Impact,sans-serif`; ctx.fillStyle = b.color; ctx.fillText(b.title, W / 2, bY + 4);
+    ctx.font = 'bold 13px "Share Tech Mono",monospace'; ctx.fillStyle = '#e9eee0'; ctx.fillText(fitText(b.sub, W - 20), W / 2, bY + 28);
     ctx.globalAlpha = 1;
   }
   { const mb = drawMinimap(W, small || short), rn = roomNameAt(P.x, P.y); ctx.textAlign = 'right'; ctx.font = 'bold 11px "Share Tech Mono",monospace';
     if (rn) { const tw = ctx.measureText('◈ ' + rn).width + 12; ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(W - 12 - tw, mb + 6, tw + 4, 17); ctx.fillStyle = '#dfe8cf'; ctx.fillText('◈ ' + rn, W - 12, mb + 18); }
-    if (!touch.on) { ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = 'rgba(200,210,190,.6)'; ctx.fillText('M · TACTICAL MAP', W - 12, mb + 34); } }
+    if (!touch.on) { ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = 'rgba(200,210,190,.6)'; ctx.fillText(G.mode === 'dir' ? 'M · MAP   TAB · iPAD' : 'M · TACTICAL MAP', W - 12, mb + 34); } }
   if (G.mapOpen) drawTacMap(W, H, now);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (touch.on && G.state === 'play') {
+  if (touch.on && G.state === 'play' && !IP.open) {
     ctx.font = '11px "Share Tech Mono",monospace'; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.textAlign = 'center';
     const hy = VH - (G.hudShort ? 30 : 120) - SAFE.b;
     if (!touch.move) ctx.fillText('◀ DRAG TO MOVE ▶', VW * .25, hy);
@@ -3850,11 +3954,11 @@ function drawHUD(now) {
     ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.ox, s.oy, 60, 0, TAU); ctx.stroke();
     ctx.fillStyle = lbl === 'FIRE' ? 'rgba(255,59,59,.45)' : 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(s.x, s.y, 26, 0, TAU); ctx.fill();
   }
-  if (G.cine) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawCine(VW, VH); }
+  if (G.cine) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); const ci = ipadInset(); drawCine(VW - ci.x, VH - ci.y); }
 }
 // where the big top-centre panel goes: centred on wide screens, between the HUD column and the minimap on a sideways phone
 function panelBox(W, small, bw) {
-  if (G.hudShort) { const l = 244, r = W - L.w * 2 - 24; bw = Math.min(bw, r - l - 12); return { bw, bx: (l + r) / 2 - bw / 2, by: 12, cx: (l + r) / 2 }; }
+  if (G.hudShort) { const l = 244, r = W - Math.min(L.w, 64) * 2 - 30; bw = Math.min(bw, r - l - 12); return { bw, bx: (l + r) / 2 - bw / 2, by: 12, cx: (l + r) / 2 }; }
   bw = Math.min(W - 40, bw); return { bw, bx: W / 2 - bw / 2, by: small ? Math.max(330, (G.hudPy || 0) + 10) : 26, cx: W / 2 };
 }
 function drawIntruderPanel(now, W, H, small) {
@@ -3901,7 +4005,8 @@ function drawMinimap(W, small) {
   if (G.mode === 'op') {
     for (const e of L.enemies) if (e.scoutT > G.time || (Math.hypot(e.x - P.x, e.y - P.y) < (P.cls === 'recon' ? 820 : 560) && (e.state === 'combat' || sightLine(P.x, P.y, e.x, e.y)))) dot(e.x, e.y, e.state === 'combat' ? '#ff3b3b' : '#ffb0a0', e.type === 'boss' ? 3 : 1.5);
   } else {
-    for (const e of L.enemies) dot(e.x, e.y, e.dirSel ? '#ffffff' : '#5d8a3a', e.dirSel ? 2 : 1);
+    const sel = G.mode === 'dir' && G.dir ? G.dir.sel : null;
+    for (const e of L.enemies) { const on = sel && sel.includes(e); dot(e.x, e.y, on ? '#ffffff' : '#5d8a3a', on ? 2 : 1); }
     for (const o of OPS) if (o.team === 'A' && o.state === 'ok' && (G.time - (o.spottedT || -99) < 4 || o.sniffT > G.time || o.markT > G.time)) { const tx = o.x / TS - wx, ty = o.y / TS - wy; if (tx < 0 || ty < 0 || tx > vw || ty > vh) continue; ctx.fillStyle = o.markT > G.time ? '#ff3b3b' : '#ff8a3d'; ctx.beginPath(); ctx.arc(x0 + tx * sc, y0 + ty * sc, 3.5 + Math.sin(performance.now() / 120), 0, TAU); ctx.fill(); }
   }
   for (const o of OPS) if (o.team === P.team && o.state !== 'dead') dot(o.x, o.y, o.state === 'down' ? '#ff8a3d' : o.backup ? (BACKUP[o.backup] || {}).color || '#9fd0ff' : G.mode === 'op' ? '#7fe0d0' : '#d6d0a0', 2);
@@ -3936,16 +4041,16 @@ function navGoal() {
 // edge arrows: who is hunting you (or which intruders were just spotted) off-screen
 function drawThreatArrows(cam) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const m = 26, cx = VW / 2, cy = VH / 2;
-  const list = G.mode === 'def' ? OPS.filter(o => o.team === 'A' && o.state === 'ok' && G.time - (o.spottedT || -99) < 4)
+  const ins = ipadInset(), EW = VW - ins.x, EH = VH - ins.y, m = 26, cx = EW / 2, cy = EH / 2;
+  const list = armyMode() ? OPS.filter(o => o.team === 'A' && o.state === 'ok' && (G.time - (o.spottedT || -99) < 4 || o.markT > G.time))
                                 : L.enemies.filter(e => e.state === 'combat' && e.target && e.target.team === 'A' && Math.hypot(e.x - P.x, e.y - P.y) < 1100);
   for (const e of list) {
     const sx = (e.x - cam.x) * ZOOM, sy = (e.y - cam.y) * ZOOM;
-    if (sx > 0 && sx < VW && sy > 0 && sy < VH) continue;
+    if (sx > 0 && sx < EW && sy > 0 && sy < EH) continue;
     const a = Math.atan2(sy - cy, sx - cx), k = Math.min((cx - m) / Math.abs(Math.cos(a) || 1e-6), (cy - m) / Math.abs(Math.sin(a) || 1e-6));
     ctx.save(); ctx.translate(cx + Math.cos(a) * k, cy + Math.sin(a) * k); ctx.rotate(a);
-    ctx.fillStyle = G.mode === 'def' ? '#ff8a3d' : e.type === 'boss' ? '#ff9f1a' : 'rgba(255,59,59,.85)';
-    const sz = G.mode === 'def' || e.type === 'boss' ? 13 : 9;
+    ctx.fillStyle = armyMode() ? (e.markT > G.time ? '#ff3b3b' : '#ff8a3d') : e.type === 'boss' ? '#ff9f1a' : 'rgba(255,59,59,.85)';
+    const sz = armyMode() || e.type === 'boss' ? 13 : 9;
     ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * .7, -sz * .8); ctx.lineTo(-sz * .7, sz * .8); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
@@ -4063,21 +4168,24 @@ const ACTIONS = {
   cine: () => { G.cineOn = !G.cineOn; try { localStorage.setItem('irongate_cine', G.cineOn ? '1' : '0'); } catch (e) {} pauseScreen(); },
   menu: () => menu(),
   resume: () => resume(),
+  dirmenu: () => dirMenu(),
+  xdiff: a => { G.xdiff = +a; dirMenu(); },
+  dirstart: () => startDir(G.xdiff || 2),
 };
 const diffButtons = (cur, act) => [1, 2, 3, 4].map(i => { const D = TIERS[i]; return `<button class="btn ${i === cur ? '' : 'alt'}" data-act="${act}" data-arg="${i}" style="font-size:13px;padding:10px 14px;${i === cur ? 'border-color:' + D.color : ''}">${i} · ${D.name}<br><span style="color:${D.color}">${'★'.repeat(D.stars)}</span></button>`; }).join('');
 function menu() {
   G.menuFn = menu;
-  G.state = 'menu'; L = null; P = null; OPS = []; K9 = null; G.mapOpen = false; stopSiren(); closeCmd();
+  G.state = 'menu'; L = null; P = null; OPS = []; K9 = null; G.mapOpen = false; stopSiren(); closeCmd(); closeIpad(); G.camView = null; G.dir = null;
   showScreen(`<div class="card">
     <h1>IRONGATE<span>MILITARY BASE</span></h1>
     <div class="codes">
       <div class="code" style="color:#3ddc84;border-color:#3ddc84">GREEN · ALL QUIET</div>
       <div class="code" style="color:#ffd23f;border-color:#ffd23f">YELLOW · SEARCHING</div>
       <div class="code" style="color:#ff3b3b;border-color:#ff3b3b">RED · ALARM</div>
-      <div class="code" style="color:#c070ff;border-color:#c070ff">BLACK · SELF-DESTRUCT</div>
+      <div class="code" style="color:#c070ff;border-color:#c070ff">BLACK · SELF-DESTRUCT / BUNKER LOCKDOWN</div>
     </div>
     <p class="sub">Fort Irongate: one huge base, fence to fence — bunker, airfield, HQ, barracks, motor pool, kennels.<br>Sneak in with your squad, hold the base against an army, or run the whole place as the Director.</p>
-    <button class="btn" data-act="opmenu">▶ Infiltrate</button><button class="btn" data-act="defmenu" style="border-color:#3ddc84">⛨ Defend the Base</button>
+    <button class="btn" data-act="opmenu">▶ Infiltrate</button><button class="btn" data-act="defmenu" style="border-color:#3ddc84">⛨ Defend the Base</button><button class="btn" data-act="dirmenu" style="border-color:#c070ff">★ The Director</button>
     <div class="lbl">CLASS</div>${classButtons()}
     <div class="keys">
       <b>WASD</b><span>move · SHIFT sprint (loud) · C crouch (quiet)</span>
@@ -4090,7 +4198,7 @@ function menu() {
       <b>T</b><span>radio SGT. KANE of BRAVO (Infiltrate): stick with me / go on without me, quiet / loud, fall back to camp, quiet takedown, hold position</span>
       <b>M</b><span>tactical map: every room by name, doors, keycards, your squad</span>
       <b>G</b><span>DOG HANDLER: the K9 screen — sic 'em, heel, stay, bark, sniff, guard me, fetch, track (keys 1–8). Hotkeys: X sic · H heel/stay · B bark · K sniff</span>
-      <b>TAB · ESC</b><span>datapad · pause (U mutes)</span>
+      <b>TAB · ESC</b><span>datapad (THE DIRECTOR: your iPad — cameras, guard orders, PA, alert codes, blast doors, the red phone; keys 1–5 switch tabs, [ ] flip cameras) · pause (U mutes)</span>
       <b>TOUCH</b><span>left stick move · right stick aim+fire · double-tap NADE to switch grenade</span>
     </div>
   </div>`, ACTIONS.opmenu);
@@ -4510,7 +4618,7 @@ function roomNameAt(x, y) {
   for (const l of mapLabels(L.def)) { const [rx, ry, rw, rh] = l.rect; if (tx >= rx && tx < rx + rw && ty >= ry && ty < ry + rh && rw * rh < ba) { ba = rw * rh; best = l.text; } }
   return best;
 }
-function toggleMap() { G.mapOpen = !G.mapOpen; if (G.mapOpen) closeCmd(); sfx('beep'); }
+function toggleMap() { G.mapOpen = !G.mapOpen; if (G.mapOpen) { closeCmd(); if (IP.open) closeIpad(); } sfx('beep'); }
 function drawTacMap(W, H, now) {
   ctx.fillStyle = 'rgba(2,5,3,.9)'; ctx.fillRect(0, 0, W, H);
   const top = 50, bot = 54, sc = Math.min((W - 30) / L.w, (H - top - bot) / L.h), mw = L.w * sc, mh = L.h * sc, x0 = (W - mw) / 2, y0 = top + (H - top - bot - mh) / 2;
@@ -4610,6 +4718,1073 @@ G.cineOn = cineSaved();
 
 /* ---------------- LOOP ---------------- */
 let last = performance.now();
+/* ================= DIRECTOR MODE =================
+   You are the Director of Fort Irongate. Two bodyguards, every guard, camera and handler on the base answers to you,
+   and an iPad runs it all: camera feeds, unit orders, PA announcements, alert codes, blast doors and the red phone. */
+const armyMode = () => G.mode === 'def' || G.mode === 'dir';
+const DIR_WAVES = [
+  { name: 'RECON CELL',    sub: 'a small team testing the fence',          squads: [4],       tier: -1 },
+  { name: 'STRIKE TEAMS',  sub: 'two teams from two directions',          squads: [4, 4],    tier: -1 },
+  { name: 'HEAVY ASSAULT', sub: 'machine gunners, and they come in loud', squads: [5, 4],    tier: 0, heavy: 2, loud: true },
+  { name: 'BLACKOUT',      sub: 'special forces cut the power first',     squads: [4, 4],    tier: 0, blackout: true },
+  { name: 'FINAL PUSH',    sub: 'everything they have left',              squads: [5, 4, 4], tier: 0, heavy: 2, loud: true },
+  { name: 'NO SURRENDER',  sub: 'elite hit squads, three at once',        squads: [5, 5, 5], tier: 1, heavy: 3, loud: true },
+];
+const DIR_WAVE_COUNT = [0, 3, 4, 5, 6];
+const DIR_ENTRIES = [
+  { name: 'WEST ROAD',      spawn: [2, 24],   cut: [[4, 23], [4, 24], [4, 25]] },
+  { name: 'EAST ROAD',      spawn: [117, 60], cut: [[115, 59], [115, 60], [115, 61]] },
+  { name: 'NORTH-WEST FENCE', spawn: [35, 2], cut: [[34, 4], [35, 4], [36, 4]] },
+  { name: 'NORTH-EAST FENCE', spawn: [85, 2], cut: [[84, 4], [85, 4], [86, 4]] },
+  { name: 'SOUTH-WEST FENCE', spawn: [2, 70], cut: [[4, 69], [4, 70], [4, 71]] },
+  { name: 'BROKEN FENCE',   spawn: [117, 70], cut: [] },
+  { name: 'MAIN GATE',      spawn: [59, 88],  cut: [] },
+];
+const DIR_LEADS = ['SHADOW', 'REAPER', 'WARLORD', 'OMEN', 'BLACKJACK', 'MONARCH', 'HYDRA', 'TYRANT', 'SPECTER', 'JACKAL', 'NEMESIS', 'KINGPIN', 'VIPER-X', 'DREAD', 'SOVEREIGN', 'ABYSS', 'TITAN', 'ZEALOT'];
+const DIR_TROOPS = ['RAVEN', 'WRAITH', 'HEX', 'ONYX', 'DRIFT', 'FANG', 'ASH', 'VOLT', 'COBRA', 'MAMBA', 'KRAIT', 'ZERO', 'NOMAD', 'GRIM', 'BANSHEE', 'DUSK', 'TALON', 'RAZOR', 'SLATE', 'EMBER', 'FROST', 'HAVOC', 'RIOT', 'VANDAL', 'BRUTE', 'STING', 'ROGUE', 'SABLE', 'CINDER', 'GHOUL', 'HOLLOW', 'KNELL', 'MIRE', 'PYRE', 'QUILL', 'WREN', 'FLINT', 'SHARD', 'TORCH', 'BOLT', 'GRAVE', 'SCAR', 'MOTH', 'LYNX', 'ORCA', 'PIKE', 'RUST', 'SILK'];
+const DIR_SQUAD = ['ALPHA', 'BRAVO', 'CHARLIE', 'BREACH'];
+const BG_NAMES = ['AGENT HALE', 'AGENT MORROW'];
+// the red phone: who you can call, what they send, how long it takes
+const BACKUP = {
+  ss:  { who: 'SECRET SERVICE', unit: 'COUNTER ASSAULT TEAM', tag: 'USSS', n: 4, eta: 60, color: '#7fb2ff', tier: 4, hpX: 1.45, armorX: .25, kit: ['rifle', 'rifle', 'shotgun', 'rifle'], arrive: 'gate', guard: true,
+         gear: '4 agents · rifles + shotgun · heavy armour · they stay on YOU', names: ['AGENT BRANDT', 'AGENT OKAFOR', 'AGENT LINDQVIST', 'AGENT PRICE'],
+         line: ['"This is the Secret Service duty desk."', '"Counter Assault Team is rolling. Stay alive, Director — four agents, one minute."'],
+         look: { body: '#1b2230', head: '#0b0e13', vest: '#26324a', edge: '#7fb2ff', visor: '#cfe0ff' } },
+  fbi: { who: 'FBI', unit: 'HOSTAGE RESCUE TEAM', tag: 'FBI', n: 5, eta: 90, color: '#ffd23f', tier: 3, hpX: 1.35, armorX: .2, kit: ['rifle', 'shotgun', 'rifle', 'lmg', 'rifle'], arrive: 'heli',
+         gear: '5 operators · rifles, shotgun, LMG · fast-rope in by helicopter, then hunt', names: ['HRT-1 VEGA', 'HRT-2 MARSH', 'HRT-3 COLT', 'HRT-4 DUNNE', 'HRT-5 IBARRA'],
+         line: ['"FBI operations center, go ahead."', '"HRT is wheels up from the field office. Ninety seconds. They\'ll land on your north helipad."'],
+         look: { body: '#24292e', head: '#121417', vest: '#33393f', edge: '#ffd23f', visor: '#ffd23f' } },
+  cia: { who: 'CIA', unit: 'SPECIAL ACTIVITIES CENTER', tag: 'CIA', n: 2, eta: 75, color: '#d8d8d8', tier: 4, hpX: 1.2, armorX: .1, kit: ['sniper', 'sniper'], arrive: 'heli', intel: true,
+         gear: '2 operatives · suppressed sniper rifles · hack the intruders\' radios: every intruder shows up', names: ['"WHISPER"', '"LANTERN"'],
+         line: ['"...This line doesn\'t exist, Director."', '"Two of ours are close. When they land, you\'ll see every one of those men — we\'re in their radios."'],
+         look: { body: '#2a2a2c', head: '#151516', vest: '#1c1c1e', edge: '#d8d8d8', visor: '#111' } },
+  ng:  { who: 'THE GOVERNOR', unit: 'NATIONAL GUARD QRF', tag: 'GUARD', n: 6, eta: 120, color: '#9bd36a', tier: 2, hpX: 1.3, armorX: .15, kit: ['rifle', 'rifle', 'lmg', 'rifle', 'shotgun', 'rifle'], arrive: 'gate',
+         gear: '6 soldiers · rifles, LMG, shotgun · biggest team, slowest to arrive (trucks)', names: ['PFC ALVAREZ', 'SPC HOLT', 'SGT BECK', 'PFC NAKAMURA', 'SPC ODUYA', 'CPL GRANT'],
+         line: ['"Governor\'s office — putting you through."', '"Director, you have my word. The Guard\'s quick reaction force is on the highway now. Two minutes."'],
+         look: { body: '#3d4a2a', head: '#2a331d', vest: '#4d5c33', edge: '#9bd36a', visor: '#1a1a1a' } },
+  rng: { who: 'THE GENERAL', unit: '75TH RANGER QRF', tag: 'RANGER', n: 4, eta: 105, color: '#e0b070', tier: 4, hpX: 1.5, armorX: .2, kit: ['lmg', 'rifle', 'rpg', 'rifle'], arrive: 'heli',
+         gear: '4 Rangers · LMG, rifles, RPG · fly in, then hunt', names: ['SSG RHODES', 'SGT KOVAC', 'SPC TRAN', 'CPL MBEKI'],
+         line: ['"General Hayes. Talk to me."', '"Rangers are spinning up. Hold that bunker — and if you mark a target, I can put a strike on it."'],
+         look: { body: '#5a4a32', head: '#3a3020', vest: '#6b5a3c', edge: '#e0b070', visor: '#1a1a1a' } },
+};
+const BACKUP_ORDER = ['ss', 'fbi', 'cia', 'ng', 'rng'];
+const BUNKER = { x0: 6, y0: 5, x1: 32, y1: 19 }; // the bunker walls (tiles)
+const inBunker = u => u && u.x > (BUNKER.x0 + 1) * TS && u.x < BUNKER.x1 * TS && u.y > (BUNKER.y0 + 1) * TS && u.y < BUNKER.y1 * TS;
+const inSafeRoom = u => u && u.x > 7 * TS && u.x < 13 * TS && u.y > 6 * TS && u.y < 10 * TS;
+const tileC = (tx, ty) => ({ x: (tx + .5) * TS, y: (ty + .5) * TS });
+function nearFloor(x, y, r = 8) { // the closest open floor tile to a point
+  const tx = Math.floor(x / TS), ty = Math.floor(y / TS);
+  for (let k = 0; k <= r; k++) for (let oy = -k; oy <= k; oy++) for (let ox = -k; ox <= k; ox++) {
+    if (Math.max(Math.abs(ox), Math.abs(oy)) !== k) continue;
+    const nx = tx + ox, ny = ty + oy; if (nx < 0 || ny < 0 || nx >= L.w || ny >= L.h) continue;
+    if (L.t[ny * L.w + nx] === 1) return tileC(nx, ny);
+  }
+  return { x, y };
+}
+const gateDoors = g => L.doorList.filter(d => d.type === 'B' && d.gate === g);
+const gateShut = g => gateDoors(g).some(d => d.locked && !d.broken);
+const GATE_NAME = { 0: 'MAIN GATE', 3: 'OUTER BLAST DOOR', 4: 'INNER BLAST DOOR', 5: 'SAFE ROOM DOOR' };
+function setGate(g, shut, quiet) {
+  let n = 0;
+  for (const d of gateDoors(g)) { if (d.broken) continue; if (shut) { d.locked = true; d.perm = false; } else { d.locked = false; d.perm = true; } n++; }
+  if (!n) { if (!quiet) msg('The ' + GATE_NAME[g] + ' is wrecked — it won\'t close', '#ff8a3d'); return false; }
+  if (!quiet) { msg((GATE_NAME[g] || 'GATE') + (shut ? ' SHUT' : ' OPEN'), shut ? '#ff8a3d' : '#3ddc84'); sfx('gate'); }
+  ipadDirty(); return true;
+}
+// the HQ's outside doors: sealed in a lockdown, blown open by the intruders
+const HQ_DOORS = [[59, 57], [60, 57], [61, 57], [38, 47], [82, 47], [60, 27]];
+function sealDoor(d) { if (d.sealed || d.broken) return; d.seal0 = { locked: d.locked, perm: d.perm }; d.sealed = true; d.locked = true; d.perm = false; }
+function unsealDoor(d) { if (!d.sealed || !d.seal0) return; d.sealed = false; d.locked = d.seal0.locked; d.perm = d.seal0.perm; d.seal0 = null; }
+function hqLockdown(on) {
+  const W = G.dir; let n = 0;
+  for (const [x, y] of HQ_DOORS) { const d = L.doors.get(y * L.w + x); if (!d || d.broken) continue; on ? sealDoor(d) : unsealDoor(d); n++; }
+  W.hqLock = on && n > 0;
+  if (on) { banner('HQ LOCKDOWN', n ? 'EVERY OUTSIDE DOOR OF THE HQ IS SEALED — they\'ll have to blow them' : 'every HQ door is already wrecked', '#ff8a3d', 2.6); sfx('gate'); }
+  else msg('HQ lockdown lifted — the doors work again', '#3ddc84');
+  ipadDirty();
+}
+// cut a hole in the fence: repaint the tiles on the map
+function cutFence(cells) {
+  for (const [tx, ty] of cells) {
+    const i = ty * L.w + tx; if (L.t[i] === 1) continue;
+    L.t[i] = 1; L.fence[i] = 0;
+    const nb = [i + 1, i - 1, i + L.w, i - L.w].find(k => L.ground[k] === 1); if (nb !== undefined) L.ground[i] = 1;
+    const g = L.cg, px = tx * TS, py = ty * TS;
+    g.fillStyle = L.ground[i] === 1 ? '#2b2d28' : '#182619'; g.fillRect(px, py, TS, TS);
+    g.strokeStyle = 'rgba(125,133,121,.9)'; g.lineWidth = 1;
+    for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(px + 2, py + 3 + k * 6); g.lineTo(px + 7 + (k % 2) * 3, py + 6 + k * 6); g.moveTo(px + TS - 2, py + 3 + k * 6); g.lineTo(px + TS - 8 - (k % 2) * 3, py + 6 + k * 6); g.stroke(); }
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(px + 10, py + 12, 12, 8);
+    g.fillStyle = '#a0a89a'; for (let k = 0; k < 6; k++) g.fillRect(px + 6 + Math.random() * 20, py + 6 + Math.random() * 20, 2, 1);
+    L.explored[i] = 1; paintMini(i);
+  }
+  L.tacCache = null; L.flowT = 0; for (const o of OPS) { o.distKey = -1; o.sKey = -1; }
+}
+// --------- setup
+function startDir(diff) {
+  hideScreen(); closePanel(); closeCmd(); closeIpad();
+  G.mode = 'dir'; G.level = 0; G.diff = diff; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.reinfT = 0; G.lastContact = 0; G.flashT = 0; G.time = 0;
+  G.stats = newStats(); G.dealt = 0; G.lost = 0; G.deaths = 0; G.defStart = performance.now(); G.camView = null; G.cine = null;
+  G.msgs = []; G.meltdown = 0; G.calm = 0; G.shake = 0; G.spawnT = 5; G.mapOpen = false;
+  bullets = []; particles = []; grenades = []; floaters = []; lights = []; smokes = [];
+  const def = LEVELS[0];
+  L = buildLevel(def, null, GDIFF[2]);
+  for (const t of L.terminals) t.solved = true; // it's your base: every keypad already knows you
+  for (const d of L.doorList) {
+    if (d.type === 'h') { d.locked = false; d.perm = true; }
+    if (d.type === 'B') { d.locked = false; d.perm = true; if (d.gate === 0 || d.gate === 3 || d.gate === 4 || d.gate === 5) d.blast = true; }
+  }
+  setGate(0, true, true); // the main gate starts shut
+  L.explored.fill(1);
+  L.items = L.items.filter(it => !ITEMS[it.k].key); L.notes = []; // keycards and code notes don't matter on your own base
+  // bunker stations (only the Director has use for them)
+  for (const [x, y, kind] of [[22, 9, 'phone'], [14, 8, 'jam'], [22, 12, 'blast'], [27, 6, 'locker'], [12, 15, 'med'], [28, 15, 'gen'], [8, 11, 'coffee']]) L.consoles.push({ x: (x + .5) * TS, y: (y + .5) * TS, kind, used: false, dir: true });
+  SQ = { keys: { green: true, yellow: true, red: true }, read: new Set(), know: {}, seenT: -99, orders: [{ kind: 'follow' }, { kind: 'follow' }, { kind: 'follow' }, { kind: 'follow' }] }; INTEL = { A: null, D: null };
+  OPS = []; G.spottedSq = [false, false, false, false]; K9 = null;
+  const st = tileC(...(def.directorStart || def.player));
+  L.camp = null;
+  P = { team: 'D', x: st.x, y: st.y, r: 11, maxhp: 100, hp: 100, armor: 100, angle: 0, heading: 0, cd: 0, kick: 0, hurt: 0, muzzle: 0, walk: 0, stamina: 1,
+    keys: { green: true, yellow: true, red: true }, crouch: false, crouchT: false, knife: 0, stepT: 0, dead: false, respawn: 0, still: true, cls: 'director',
+    weapons: { sdpistol: true, smgsd: true }, weapon: 'smgsd', ammo: { smg: 300, rifle: 0, shells: 0, sniper: 0, rockets: 0 }, gadgets: { frag: 1, smoke: 2, flash: 2 }, gadget: 'smoke' };
+  BG_NAMES.forEach((n, k) => { const s = slotFor(P, k, 2, 0); const o = makeOp(n, 'D', 'escort', 3, s.x, s.y, 'rifle'); o.maxhp = o.hp = Math.round(o.maxhp * 1.45); o.armorX = .15; o.bodyguard = true; collide(o); OPS.push(o); });
+  G.dir = { wave: 0, waves: DIR_WAVE_COUNT[diff] || 4, phase: 'prep', t: 30, black: 2, blackOn: false, drillTeam: false, intel: { x: P.x, y: P.y, t: 0 }, intelT: 0, pingT: 30, decoyT: 0,
+    calls: {}, backups: [], helis: [], paCd: 0, paT: 0, pa: null, sel: [], log: [], power: true, coffeeT: 0, medT: -99, lockerWave: -1, jamT: 0, jamCd: 0, drill: {},
+    hqLock: false, lostT: 0, names: 0, leads: 0, moraleT: 0, strikes: 0, kills: 0, calledN: 0, blackUsed: 0, entries: [], sirenOn: false, strikeT: 0, strike: null, start: performance.now() };
+  for (const e of L.enemies) if (!ETYPES[e.type].cam) e.post = { hx: e.hx, hy: e.hy, route: e.route, rover: e.rover, station: e.station, baseA: e.baseA };
+  G.dir.cams = L.enemies.filter(e => ETYPES[e.type].cam); // every camera keeps its number all shift
+  G.alert = 'GREEN';
+  prerender(); computeFlow();
+  G.state = 'play';
+  banner('THE DIRECTOR', 'FORT IRONGATE IS YOURS · ' + G.dir.waves + ' WAVES INBOUND · ' + padKey() + ' = iPAD', '#d6a93c', 3.6);
+  dirLog('Shift started. ' + G.dir.waves + ' attack waves expected. First contact in 30s.', '#d6a93c');
+  const lvl = L;
+  setTimeout(() => L === lvl && G.state === 'play' && msg('Your iPad runs the base: ' + padKey() + ' — cameras, orders, PA, alert codes, blast doors. The red phone is in the bunker.', '#d6a93c'), 3800);
+  cine({ key: 'dirin', focus: { x: P.x, y: P.y }, title: 'THE DIRECTOR', sub: 'Two bodyguards. A whole base. Someone is coming for you tonight.', color: '#d6a93c', dur: 2.6, zoom: 1.25, slow: 1, force: true, tag: '◆ FORT IRONGATE' });
+  last = performance.now();
+}
+function dirLog(text, c) { const W = G.dir; if (!W) return; W.log.unshift({ t: G.time, text, c: c || '#c8d0d8' }); if (W.log.length > 40) W.log.length = 40; ipadDirty(); }
+function makeIntruder(name, role, tier, x, y, sq) {
+  const o = makeOp(name, 'A', role, clamp(tier, 0, 4), x, y, 'smgsd');
+  o.sq = sq; o.maxhp = o.hp = Math.round(o.maxhp * (role === 'lead' ? 2.3 : 1.12) * (G.diff <= 2 ? 1.1 : 1)); if (role === 'lead') o.dmgX = 1.4; o.rateX = 1.35;
+  o.wave = G.dir.wave; collide(o); OPS.push(o); return o;
+}
+function dirSpawnWave() {
+  const W = G.dir, wv = DIR_WAVES[Math.min(W.wave, DIR_WAVES.length - 1)];
+  W.wave++; W.phase = 'wave'; W.pingT = 6; W.lostT = 0;
+  OPS = OPS.filter(o => o.team !== 'A' || o.state === 'ok'); // clear the old bodies' records
+  SQ.orders = [{ kind: 'follow' }, { kind: 'follow' }, { kind: 'follow' }, SQ.orders[3] || { kind: 'follow' }];
+  const pool = DIR_ENTRIES.slice().sort(() => Math.random() - .5);
+  if (wv.loud && !pool.slice(0, 2).some(e => e.name === 'MAIN GATE')) pool.unshift(DIR_ENTRIES.find(e => e.name === 'MAIN GATE')); // the loud ones blow the main gate
+  const used = [], tierB = clamp(G.diff + wv.tier, 1, 4);
+  wv.squads.forEach((n, sq) => {
+    const ent = pool[sq % pool.length]; used.push(ent.name); if (ent.cut.length) cutFence(ent.cut);
+    const base = tileC(...ent.spawn);
+    for (let k = 0; k < n; k++) {
+      const a = k / n * TAU, p = nearFloor(base.x + Math.cos(a) * (k ? 34 : 0), base.y + Math.sin(a) * (k ? 34 : 0), 3);
+      const lead = k === 0, o = makeIntruder(lead ? DIR_LEADS[W.leads++ % DIR_LEADS.length] : DIR_TROOPS[W.names++ % DIR_TROOPS.length], lead ? 'lead' : 'follow', lead ? tierB : tierB - 1, p.x, p.y, sq);
+      if (!lead && k <= (wv.heavy || 0) && k > 0) { o.weapon = 'lmg'; o.fixedGun = true; o.heavy = true; o.maxhp = o.hp = Math.round(o.maxhp * 1.7); o.armorX = .15; o.rateX = .95; }
+    }
+  });
+  W.entries = used;
+  for (const o of OPS) if (o.role === 'lead' && o.team === 'A' && o.state === 'ok') planIntruder(o);
+  L.focus = OPS.find(o => o.team === 'A' && o.role === 'lead' && o.state === 'ok') || null;
+  const total = wv.squads.reduce((a, b) => a + b, 0);
+  banner('WAVE ' + W.wave + ' / ' + W.waves + ' — ' + wv.name, total + ' INTRUDERS · ' + wv.sub.toUpperCase() + ' · IN AT: ' + used.join(' + '), '#ff8a3d', 3.6);
+  sfx('alarm'); dirLog('WAVE ' + W.wave + ': ' + wv.name + ' — ' + total + ' intruders, in at ' + used.join(' + '), '#ff8a3d');
+  if (used.includes('MAIN GATE') && gateShut(0)) msg('They\'re setting charges on the MAIN GATE', '#ff3b3b');
+  if (wv.loud) { const lv = L; setTimeout(() => { if (L === lv && G.state === 'play' && G.alert !== 'BLACK') { G.alert = G.alert === 'RED' ? 'RED' : 'YELLOW'; setAlert('RED', 'WAVE ' + W.wave + ' IS COMING IN LOUD'); } }, 3000); }
+  if (wv.blackout) { const lv = L; setTimeout(() => { if (L === lv && G.state === 'play' && G.dir.power) powerCut(); }, 9000); }
+  if (W.wave === 1) cine({ key: 'w1', focus: base0(used[0]), title: 'CONTACT', sub: 'Wave 1 is cutting through the ' + used[0].toLowerCase(), color: '#ff8a3d', dur: 2, zoom: 1, slow: .6, gap: 0 });
+}
+const base0 = name => { const e = DIR_ENTRIES.find(x => x.name === name); return e ? tileC(...e.spawn) : { x: P.x, y: P.y }; };
+function powerCut() {
+  const W = G.dir; W.power = false; L.camsOff = true;
+  for (const e of L.enemies) if (ETYPES[e.type].cam) { e.off = true; e.sus = 0; }
+  banner('BLACKOUT', 'THE INTRUDERS CUT THE MAIN POWER — CAMERAS DOWN · restart the backup generator in the bunker', '#ff3b3b', 3.4);
+  sfx('deny'); shake(6); dirLog('POWER CUT — every camera is dark. Backup generator: bunker, generator room.', '#ff3b3b');
+  if (G.camView) G.camView = null;
+}
+function powerOn() {
+  const W = G.dir; if (W.power) { msg('The power is already on', '#86907a'); return; }
+  W.power = true; L.camsOff = false;
+  for (const e of L.enemies) if (ETYPES[e.type].cam) e.off = false;
+  banner('POWER RESTORED', 'BACKUP GENERATOR ONLINE · CAMERAS BACK UP', '#3ddc84', 2.4); sfx('ok'); dirLog('Backup generator online — cameras restored.', '#3ddc84');
+}
+
+// --------- the shift, every frame
+function dirUpdate(dt) {
+  const W = G.dir; if (!W) return false;
+  const army = OPS.filter(o => o.team === 'A' && o.state === 'ok');
+  // waves
+  if (W.phase === 'prep' || W.phase === 'break') {
+    const before = Math.ceil(W.t); W.t -= dt;
+    if (Math.ceil(W.t) !== before && W.t <= 5 && W.t > 0) sfx('beep', .6);
+    if (W.t <= 0) dirSpawnWave();
+  } else if (W.phase === 'wave' && !army.some(o => !o.drillTeam)) {
+    if (W.wave >= W.waves && !army.length) { dirEnd(true); return true; }
+    if (W.wave < W.waves) {
+      W.phase = 'break'; W.t = 28;
+      banner('WAVE ' + W.wave + ' DOWN', 'NEXT WAVE IN 28s · restock at the bunker armory locker · call backup from the red phone', '#3ddc84', 3);
+      sfx('ok'); dirLog('Wave ' + W.wave + ' wiped out. 28 seconds to the next one.', '#3ddc84');
+      if (G.alert === 'RED' && !W.blackOn) lowerAlert('YELLOW', 'Wave down — CODE YELLOW');
+    }
+  }
+  // a squad that lost its leader promotes the toughest man left
+  for (const sq of [0, 1, 2, 3]) {
+    const mem = army.filter(o => o.sq === sq); if (!mem.length || mem.some(o => o.role === 'lead')) continue;
+    const f = mem.sort((a, b) => b.tier - a.tier || b.hp - a.hp)[0];
+    f.role = 'lead'; f.planT = 0; f.maxhp = Math.round(f.maxhp * 1.25); f.hp = Math.min(f.maxhp, f.hp + f.maxhp * .25); f.dmgX = 1.25;
+    msg(f.name + ' takes command of ' + DIR_SQUAD[sq] + ' squad', '#ff8a3d');
+  }
+  // where the intruders think you are
+  if ((W.intelT -= dt) <= 0) {
+    W.intelT = .35;
+    const sees = !P.dead && army.find(o => Math.abs(o.x - P.x) < 760 && Math.abs(o.y - P.y) < 760 && Math.hypot(o.x - P.x, o.y - P.y) < 720 && sightLine(o.x, o.y, P.x, P.y));
+    if (sees) { W.intel = { x: P.x, y: P.y, t: G.time, seen: true }; W.lostT = 0; if (G.time - (W.seenMsgT || -99) > 12) { W.seenMsgT = G.time; msg('⚠ ' + sees.name + ' HAS EYES ON YOU, DIRECTOR', '#ff3b3b'); sfx('spot'); } }
+    // they got to where they thought you were and you're not there: their tracker narrows it down sooner
+    const lead = army.find(o => o.role === 'lead' && Math.hypot(o.x - W.intel.x, o.y - W.intel.y) < 80);
+    if (lead && !sees && !(W.decoyT > G.time)) { W.lostT += .35; if (W.lostT > 5) { W.lostT = 0; W.pingT = Math.min(W.pingT, 1); } }
+  }
+  if (W.phase === 'wave' && (W.pingT -= dt) <= 0) {
+    W.pingT = rand(24, 32);
+    if (!(W.decoyT > G.time) && !P.dead) {
+      const p = nearFloor(P.x + rand(-110, 110), P.y + rand(-110, 110), 5);
+      W.intel = { x: p.x, y: p.y, t: G.time, ping: true };
+      msg('⚠ ENEMY DRONE PINGED YOUR PHONE — they know roughly where you are', '#ff8a3d'); sfx('beep');
+      W.pingFx = { x: P.x, y: P.y, t: G.time };
+    }
+  }
+  L.exit = { x: W.intel.x, y: W.intel.y };
+  // breaching charges: sealed doors and the main gate (the bunker's blast doors need a drill)
+  if ((W.brT = (W.brT || 0) - dt) <= 0) {
+    W.brT = .25;
+    for (const o of army) {
+      if (o.stun > 0) continue;
+      for (const d of L.doorList) {
+        if (d.breach || d.broken || !(d.sealed || (d.blast && d.gate === 0 && d.locked))) continue;
+        const cx = (d.x + .5) * TS, cy = (d.y + .5) * TS; if (Math.abs(o.x - cx) > 46 || Math.abs(o.y - cy) > 46) continue;
+        const grp = d.gate === 0 && d.type === 'B' ? gateDoors(0) : L.doorList.filter(q => q.sealed && Math.abs(q.x - d.x) + Math.abs(q.y - d.y) <= 2);
+        const t = d.gate === 0 && d.type === 'B' ? 6 : 3.5;
+        for (const q of grp) q.breach = { t, by: o, max: t };
+        msg(o.name + ' is planting a BREACHING CHARGE on the ' + (d.gate === 0 && d.type === 'B' ? 'MAIN GATE' : (roomNameAt(cx, cy) || 'HQ') + ' door') + '!', '#ff3b3b'); sfx('beep');
+        dirLog(o.name + ' is blowing the ' + (d.gate === 0 && d.type === 'B' ? 'main gate' : 'door at ' + (roomNameAt(cx, cy) || 'the HQ')), '#ff3b3b');
+      }
+    }
+  }
+  for (const d of L.doorList) if (d.breach) {
+    d.breach.t -= dt;
+    if (d.breach.t <= 0) {
+      const cx = (d.x + .5) * TS, cy = (d.y + .5) * TS, by = d.breach.by;
+      d.breach = null; d.broken = true; d.sealed = false; d.locked = false; d.perm = true; d.seal0 = null; d.open = 1;
+      explode(cx, cy, 62, 26, 'A', by); scorch(cx, cy, 22);
+      if (W.hqLock && !HQ_DOORS.some(([x, y]) => { const q = L.doors.get(y * L.w + x); return q && q.sealed; })) W.hqLock = false;
+      ipadDirty();
+    }
+  }
+  // drills on the bunker's blast doors (a breach team's drills are fast; anyone else stuck at a shut door slowly cuts through with a torch)
+  const jam = W.jamT > G.time;
+  for (const o of army) o.atGate = false;
+  for (const g of [3, 4, 5]) {
+    if (!gateShut(g)) { if (W.drill[g] && W.drill[g].prog < W.drill[g].need) delete W.drill[g]; continue; }
+    const ds = gateDoors(g), near = army.filter(o => !(o.stun > 0) && ds.some(d => Math.abs((d.x + .5) * TS - o.x) < 64 && Math.abs((d.y + .5) * TS - o.y) < 64 && Math.hypot((d.x + .5) * TS - o.x, (d.y + .5) * TS - o.y) < 64));
+    for (const o of near) { o.atGate = true; o.gateT = (o.gateT || 0) + dt; }
+    const drills = near.filter(o => o.driller).length, torches = near.filter(o => !o.driller && o.gateT > 6).length;
+    if (!drills && !torches) continue;
+    const dr = W.drill[g] || (W.drill[g] = { prog: 0, need: g === 3 ? 22 : g === 4 ? 18 : 30, said: false });
+    if (!dr.said) { dr.said = true; msg(drills ? 'THEY\'RE DRILLING THE ' + GATE_NAME[g] + '!' : 'THEY\'RE CUTTING THROUGH THE ' + GATE_NAME[g] + ' WITH A TORCH!', '#ff3b3b'); sfx('alarm'); dirLog((drills ? 'Drill' : 'Cutting torch') + ' on the ' + GATE_NAME[g].toLowerCase() + '!', '#ff3b3b'); ipadDirty(); }
+    if (jam && drills) { if (!torches) continue; }
+    const rate = jam ? torches * .1 : (drills ? .35 : 0) + drills * .45 + torches * .1;
+    dr.prog += dt * Math.min(1.6, rate);
+    const mid = ds[Math.floor(ds.length / 2)], mx = (mid.x + .5) * TS, my = (mid.y + .5) * TS;
+    if (Math.random() < dt * 14) burst(mx + rand(-14, 14), my + rand(-10, 10), Math.random() < .5 ? '#ffd76a' : '#ff8a3d', 2, 160, .25, 2);
+    if ((dr.snd = (dr.snd || 0) - dt) <= 0) { dr.snd = .22; noise(.18, .05 * shotVol(mx, my), drills ? 2600 : 900); }
+    if (dr.prog >= dr.need) {
+      for (const d of ds) { d.broken = true; d.locked = false; d.perm = true; d.open = 1; }
+      explode(mx, my, 70, 30, 'A', near[0]); scorch(mx, my, 30); shake(10);
+      banner(GATE_NAME[g] + ' BREACHED', g === 5 ? 'THEY\'RE AT THE SAFE ROOM — LAST STAND' : 'THEY\'RE THROUGH — FALL BACK', '#ff3b3b', 2.6);
+      dirLog('The ' + GATE_NAME[g].toLowerCase() + ' is breached!', '#ff3b3b'); ipadDirty();
+      for (const o of army) o.planT = 0;
+    }
+  }
+  for (const o of army) if (!o.atGate) o.gateT = 0;
+  // CODE BLACK lifts once the breach team is dead
+  if (W.blackOn && W.drillTeam && !army.some(o => o.drillTeam)) {
+    W.blackOn = false; W.drillTeam = false; G.alert = 'RED'; G.lastContact = G.time;
+    banner('CODE BLACK LIFTED', 'THE BREACH TEAM IS DOWN · ' + W.black + ' CODE BLACK LEFT', '#3ddc84', 3); sfx('ok');
+    dirLog('Code Black lifted — breach team eliminated.', '#3ddc84'); ipadDirty();
+  }
+  if (W.blackOn && !W.drillTeam && G.time >= W.drillAt) dirDrillTeam();
+  // backup on the way
+  for (const b of W.backups) if (!b.done && G.time >= b.at) { b.done = true; dirBackupArrive(b.k); }
+  for (let i = W.helis.length - 1; i >= 0; i--) { const h = W.helis[i]; h.t += dt; if (h.t > 9) W.helis.splice(i, 1); }
+  if (W.strike) dirStrikeTick(dt);
+  // the CIA in their radios: every intruder stays marked
+  if (W.ciaT > G.time) for (const o of army) { o.markT = Math.max(o.markT || 0, G.time + 1); o.spottedT = G.time; }
+  // whatever a live camera feed shows, you see
+  const cv0 = G.camView && G.camView.e;
+  if (cv0 && (!L.enemies.includes(cv0) || cv0.off)) { /* dead feed: static */ }
+  else if (cv0) for (const o of army) if (guardSees(cv0, o, ALERTS[G.alert].sight * ETYPES.camera.sight * 1.35, ETYPES.camera.cone * 1.5)) o.spottedT = G.time;
+  // selected guards that died fall out of the selection
+  if (W.sel.length && (W.selT = (W.selT || 0) - dt) <= 0) { W.selT = .5; const n = W.sel.length; W.sel = W.sel.filter(e => L.enemies.includes(e) && e.hp > 0); if (W.sel.length !== n) ipadDirty(); }
+  if (W.pa && (W.paT -= dt) <= 0) W.pa = null;
+  // the radar arrow: the generator in a blackout, otherwise the newest marked intruder, otherwise the bunker when they're closing in
+  if ((W.goalT = (W.goalT || 0) - dt) <= 0) {
+    W.goalT = .5;
+    const mk = army.filter(o => o.markT > G.time).sort((a, b) => b.markT - a.markT)[0];
+    G.dirGoal = !W.power ? Object.assign(tileC(28, 15), { c: '#ffd23f' }) : mk ? { x: mk.x, y: mk.y, c: '#ff3b3b' }
+      : W.phase === 'wave' && !inBunker(P) && army.some(o => Math.hypot(o.x - P.x, o.y - P.y) < 1200) ? Object.assign(tileC(19, 20), { c: '#c070ff' }) : null;
+  }
+  return false;
+}
+// --------- CODE BLACK: lock yourself in the bunker
+function dirBlackCheck() {
+  const W = G.dir;
+  if (W.blackOn) return 'CODE BLACK is already on';
+  if (W.black <= 0) return 'No CODE BLACK left (2 per shift)';
+  if (!inBunker(P)) return 'Only from inside the BUNKER';
+  const c = tileC(19, 20), near = OPS.some(o => o.team === 'A' && o.state === 'ok' && (Math.hypot(o.x - c.x, o.y - c.y) < 1150 || Math.hypot(o.x - P.x, o.y - P.y) < 900));
+  if (!near) return 'Only when intruders are CLOSE to the bunker';
+  return '';
+}
+function dirCodeBlack() {
+  const W = G.dir, why = dirBlackCheck();
+  if (why) { msg(why, '#86907a'); sfx('deny'); return; }
+  W.black--; W.blackUsed++; W.blackOn = true; W.drillTeam = false; W.drillAt = G.time + 8;
+  G.alert = 'BLACK'; G.calm = 0; G.lastContact = G.time; G.spawnT = 4; G.stats.alarms++;
+  setGate(3, true, true); setGate(4, true, true); if (inSafeRoom(P)) setGate(5, true, true);
+  for (const [x, y] of [[16, 17], [22, 17]]) { // the airlock's sentry guns drop out of the ceiling
+    if (L.enemies.some(e => e.type === 'turret' && Math.hypot(e.x - (x + .5) * TS, e.y - (y + .5) * TS) < 20)) continue;
+    const t = makeEnemy('turret', (x + .5) * TS, (y + .5) * TS, 90, gd()); t.bunker = true; L.enemies.push(t); burst(t.x, t.y, '#ff8a3d', 12, 120, .5, 3);
+  }
+  banner('CODE BLACK', 'BUNKER LOCKDOWN · BLAST DOORS SEALED · SENTRY GUNS ONLINE · ' + W.black + ' LEFT', '#c070ff', 3.6); sfx('alarm'); shake(12);
+  dirLog('CODE BLACK — bunker sealed. Expect a breach team with drills.', '#c070ff');
+  cine({ key: 'black' + W.blackUsed, focus: tileC(19, 17), title: 'CODE BLACK', sub: 'Blast doors sealing. Sentry guns dropping. Nobody gets in.', color: '#c070ff', dur: 2.4, zoom: 1.2, slow: .4, force: true, tag: '◆ BUNKER LOCKDOWN' });
+  ipadDirty();
+}
+function dirDrillTeam() {
+  const W = G.dir; W.drillTeam = true;
+  const ent = DIR_ENTRIES[2], spot = tileC(...ent.spawn); cutFence(ent.cut);
+  const n = 4 + Math.min(3, G.diff), tierB = clamp(G.diff, 1, 4);
+  SQ.orders[3] = { kind: 'follow' };
+  for (let k = 0; k < n; k++) {
+    const a = k / n * TAU, p = nearFloor(spot.x + Math.cos(a) * (k ? 30 : 0), spot.y + Math.sin(a) * (k ? 30 : 0), 3);
+    const o = makeIntruder(k ? DIR_TROOPS[W.names++ % DIR_TROOPS.length] : DIR_LEADS[W.leads++ % DIR_LEADS.length], k ? 'follow' : 'lead', k ? tierB - 1 : tierB, p.x, p.y, 3);
+    o.drillTeam = true; o.armorX = .2; o.maxhp = o.hp = Math.round(o.maxhp * (k < 2 ? 1.8 : 1.35)); if (k < 2) o.driller = true;
+    if (k === 2) { o.weapon = 'lmg'; o.fixedGun = true; o.heavy = true; o.rateX = .95; }
+    o.planT = 0;
+  }
+  banner('BREACH TEAM INBOUND', n + ' MEN WITH DRILLS · NORTH-WEST FENCE · they\'re coming for the bunker doors', '#ff3b3b', 3.4); sfx('alarm');
+  dirLog('Breach team (' + n + ', two drills) cutting in at the north-west fence.', '#ff3b3b');
+  cine({ key: 'drill' + W.blackUsed, focus: spot, title: 'BREACH TEAM', sub: 'They brought drills for your blast doors', color: '#ff3b3b', dur: 2, zoom: 1.1, slow: .5, force: true, tag: '◆ ENEMY BACKUP' });
+}
+// which bunker door the drillers go for
+function dirDrillGoal() {
+  for (const g of [3, 4]) if (gateShut(g)) { const ds = gateDoors(g), m = ds[Math.floor(ds.length / 2)]; return { x: (m.x + .5) * TS, y: (m.y + .5) * TS, drill: g }; }
+  if (gateShut(5) && inSafeRoom(P)) { const m = gateDoors(5)[0]; return m ? { x: (m.x + .5) * TS, y: (m.y + .5) * TS, drill: 5 } : null; }
+  return null;
+}
+function dirGoal(o) { // the intruder leaders' objective in Director mode
+  if (o.driller || o.drillTeam) { const g = dirDrillGoal(); if (g) return g; }
+  return { x: L.exit.x, y: L.exit.y, exit: true };
+}
+// --------- the red phone
+function dirCall(k) {
+  const W = G.dir, B = BACKUP[k];
+  if (!B) return;
+  if (W.calls[k]) { msg(B.who + ' already sent help', '#86907a'); return; }
+  if (!inBunker(P)) { msg('The secure line only works in the BUNKER — get to the red phone', '#ff8a3d'); sfx('deny'); return; }
+  W.calls[k] = true; W.calledN++;
+  const eta = Math.round(B.eta * (G.diff >= 4 ? 1.15 : 1));
+  W.backups.push({ k, at: G.time + eta, eta, done: false });
+  W.call = { k, t: G.time, lines: B.line };
+  sfx('radio'); msg('📞 ' + B.who + ': ' + B.unit + ' dispatched — ETA ' + fmtT(eta), B.color);
+  dirLog('📞 Called ' + B.who + ' — ' + B.unit + ', ETA ' + fmtT(eta), B.color);
+  ipadDirty(true);
+}
+function dirBackupArrive(k) {
+  const W = G.dir, B = BACKUP[k];
+  const at = B.arrive === 'heli' ? tileC(57, 16) : tileC(60, 77);
+  if (B.arrive === 'heli') W.helis.push({ x: at.x, y: at.y, t: 0, c: B.color, tag: B.tag });
+  const n = B.n;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * TAU, p = nearFloor(at.x + Math.cos(a) * 46, at.y + Math.sin(a) * 46, 3);
+    const o = makeOp(B.names[i % B.names.length], 'D', 'escort', B.tier, p.x, p.y, B.kit[i % B.kit.length]);
+    o.backup = k; o.maxhp = o.hp = Math.round(o.maxhp * B.hpX); o.armorX = B.armorX; o.freeHunt = !B.guard;
+    if (o.weapon === 'sniper') { o.dmgX = 4.2; o.rateX = 9; }
+    if (o.weapon === 'shotgun') { o.pellets = 5; o.rateX = 4.5; o.dmgX = 1; }
+    if (o.weapon === 'lmg') o.rateX = .65;
+    if (o.weapon === 'rpg') { o.rateX = 14; }
+    collide(o); OPS.push(o); burst(o.x, o.y, B.color, 10, 120, .5, 3);
+  }
+  if (B.intel) { W.ciaT = G.time + 45; msg('CIA: "We\'re in their radios. Every one of them is on your screen for 45 seconds."', B.color); }
+  banner(B.unit + ' ON SITE', B.arrive === 'heli' ? 'LANDED ON THE NORTH HELIPAD' : 'CONVOY THROUGH THE MAIN GATE', B.color, 3); sfx('ok');
+  dirLog(B.unit + ' arrived (' + (B.arrive === 'heli' ? 'helipad' : 'main gate') + ').', B.color);
+  cine({ key: 'bk' + k, focus: at, title: B.tag + ' ON SITE', sub: B.unit + ' — ' + n + (n > 1 ? ' operators' : ' operator'), color: B.color, dur: 2, zoom: 1.2, slow: .6, gap: 0, tag: '◆ BACKUP' });
+  ipadDirty();
+}
+// the General's air strike: a gun run along a line through the marked target
+function dirAirStrike() {
+  const W = G.dir;
+  if (W.strikes > 0) { msg('The General only has ONE strike for you', '#86907a'); return; }
+  if (!inBunker(P)) { msg('The secure line only works in the BUNKER', '#ff8a3d'); sfx('deny'); return; }
+  const t = OPS.filter(o => o.team === 'A' && o.state === 'ok' && o.markT > G.time).sort((a, b) => b.markT - a.markT)[0];
+  if (!t) { msg('Mark a target first (tap an intruder on a camera feed)', '#ff8a3d'); sfx('deny'); return; }
+  W.strikes++; const a = rand(0, TAU);
+  W.strike = { x: t.x, y: t.y, a, t: -7, n: 0, who: t.name };
+  msg('THE GENERAL: "Strike package inbound on ' + t.name + '. Seven seconds — keep your people clear."', '#e0b070'); sfx('radio');
+  dirLog('Air strike called on ' + t.name + ' — 7 seconds.', '#e0b070'); ipadDirty(true);
+}
+function dirStrikeTick(dt) {
+  const s = G.dir.strike; s.t += dt;
+  if (s.t < 0) { const tg = OPS.find(o => o.name === s.who && o.state === 'ok'); if (tg && s.t < -2) { s.x = tg.x; s.y = tg.y; } return; }
+  if (s.t > s.n * .12 && s.n < 13) {
+    const k = s.n - 6, x = s.x + Math.cos(s.a) * k * 46, y = s.y + Math.sin(s.a) * k * 46;
+    if (!solidAt(x, y)) explode(x, y, 74, 95, 'D', null); else { burst(x, y, '#ffb347', 14, 200, .4, 4); sfx('boom', .5); }
+    s.n++;
+  }
+  if (s.n >= 13) G.dir.strike = null;
+}
+// --------- the end of the shift
+function dirEnd(win) {
+  const W = G.dir;
+  G.state = win ? 'dwin' : 'dlose'; stopSiren(); sfx(win ? 'ok' : 'alarm'); closeIpad(); closeCmd();
+  const tm = Math.floor(G.time);
+  showScreen(`<div class="card"><h2 style="color:${win ? '#3ddc84' : '#ff3b3b'}">${win ? 'SHIFT COMPLETE' : 'THE DIRECTOR IS DOWN'}</h2>
+    <p class="sub">${win ? 'Dawn over Fort Irongate. Every wave is dead or running, and the Director walks out of the bunker in one piece.' : 'They got to you.'}<br>Difficulty: <span style="color:${TIERS[G.diff].color}">${TIERS[G.diff].name} ${'★'.repeat(TIERS[G.diff].stars)}</span></p>
+    <div class="stats"><span>WAVES SURVIVED</span><b>${win ? W.waves : Math.max(0, W.wave - 1)} / ${W.waves}</b><span>TIME</span><b>${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}</b><span>INTRUDERS DOWN</span><b>${G.dir.kills}</b><span>BASE PERSONNEL LOST</span><b>${G.lost || 0}</b><span>BACKUP CALLED</span><b>${W.calledN} / 5</b><span>CODE BLACK USED</span><b>${W.blackUsed} / 2</b></div>
+    <button class="btn" data-act="dirstart">Play Again</button><button class="btn alt" data-act="dirmenu">Change Difficulty</button><button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.dirstart);
+}
+
+// --------- orders for base personnel (from the iPad or by tapping the live view)
+const dirUnit = e => e && !ETYPES[e.type].cam && !ETYPES[e.type].stat && e.type !== 'boss' && !(e.type === 'dog' && e.leash) && e.hp > 0 && L.enemies.includes(e); // leashed dogs go where their handler goes
+function dirOrder(list, o) {
+  let n = 0;
+  list.forEach((e, k) => {
+    if (!dirUnit(e)) return;
+    if (!e.post) e.post = { hx: e.hx, hy: e.hy, route: e.route, rover: e.rover, station: e.station, baseA: e.baseA };
+    e.sleep = false; e.dirOrder = null;
+    if (o.kind === 'post') { Object.assign(e, { hx: e.post.hx, hy: e.post.hy, route: e.post.route, rover: e.post.rover, station: e.post.station, baseA: e.post.baseA, wp: 0, routeDone: false }); if (e.state === 'search' || e.state === 'suspicious') { e.state = 'patrol'; e.sus = 0; } n++; return; }
+    if (o.kind === 'move' || o.kind === 'hold') {
+      const ring = list.length > 1 ? { x: Math.cos(k / list.length * TAU) * 30, y: Math.sin(k / list.length * TAU) * 30 } : { x: 0, y: 0 };
+      const p = o.kind === 'hold' ? { x: e.x, y: e.y } : nearFloor(o.x + ring.x, o.y + ring.y, 3);
+      e.route = null; e.rover = false; e.station = true; e.hx = p.x; e.hy = p.y; e.baseA = Math.atan2(p.y - e.y, p.x - e.x) || e.angle;
+      if (e.state === 'search' || e.state === 'suspicious') { e.state = 'patrol'; e.sus = 0; }
+      e.dirOrder = o.kind === 'move' ? { kind: 'move', x: p.x, y: p.y } : null;
+    } else if (o.kind === 'hunt') { e.route = null; e.rover = false; e.station = false; e.dirOrder = { kind: 'hunt', t: o.t }; }
+    else if (o.kind === 'escort') { e.route = null; e.rover = false; e.station = true; e.dirOrder = { kind: 'escort', k }; }
+    n++;
+  });
+  return n;
+}
+// called inside updateGuard (before the post/separation code): steer guards that have an order from the Director
+function dirSteer(e, dt, goTo) {
+  const o = e.dirOrder; if (!o) return null;
+  if (o.kind === 'hunt') {
+    const t = o.t;
+    if (!t || t.state !== 'ok') { e.dirOrder = null; dirOrder([e], { kind: 'post' }); return null; } // job done: back to his post
+    if (e.state !== 'combat') { e.state = 'search'; e.searchT = 0; e.sus = 1; e.invX = t.x; e.invY = t.y; if ((e.hT = (e.hT || 0) - dt) <= 0) { e.hT = .5; guardPathTo(e, t.x, t.y); } }
+    return null;
+  }
+  if (e.state === 'combat') return null;
+  let tx, ty, sp = .95;
+  if (o.kind === 'escort') {
+    if (P.dead) { e.dirOrder = null; return null; }
+    const a = (P.heading || 0) + Math.PI + (o.k % 2 ? .9 : -.9) * (1 + Math.floor(o.k / 2) * .5), r = 52 + Math.floor(o.k / 2) * 26;
+    tx = P.x + Math.cos(a) * r; ty = P.y + Math.sin(a) * r; if (solidAt(tx, ty)) { tx = P.x - Math.cos(P.heading || 0) * 40; ty = P.y - Math.sin(P.heading || 0) * 40; }
+    e.hx = tx; e.hy = ty; sp = Math.hypot(P.x - e.x, P.y - e.y) > 220 ? 1.25 : .9;
+  } else if (o.kind === 'move') { tx = o.x; ty = o.y; if (Math.hypot(tx - e.x, ty - e.y) < 14) { e.dirOrder = null; return null; } }
+  else return null;
+  if (Math.hypot(tx - e.x, ty - e.y) < 16) return { x: 0, y: 0 };
+  return goTo(tx, ty, sp) ? { x: 0, y: 0 } : 'moved';
+}
+function dirSelect(e, add) {
+  const W = G.dir; if (!dirUnit(e)) return;
+  const i = W.sel.indexOf(e);
+  if (i >= 0) { if (add !== true) W.sel.splice(i, 1); }
+  else { if (W.sel.length >= 12) W.sel.shift(); W.sel.push(e); sfx('beep', .5); }
+  ipadDirty(true);
+}
+function dirMark(o, quiet) {
+  if (!o || o.state !== 'ok') return;
+  o.markT = G.time + 25; o.spottedT = G.time;
+  for (const e of L.enemies) if (dirUnit(e) && e.state !== 'combat' && !e.dirOrder && !ETYPES[e.type].post && Math.hypot(e.x - o.x, e.y - o.y) < 900) { e.state = 'search'; e.searchT = 0; e.sus = 1; e.invX = o.x; e.invY = o.y; guardPathTo(e, o.x, o.y); }
+  if (!quiet) { msg('MARKED: ' + o.name + ' — guards nearby are moving in', '#ff3b3b'); sfx('spot'); dirLog('Marked ' + o.name + ' at ' + (roomNameAt(o.x, o.y) || 'the grounds'), '#ff3b3b'); }
+  ipadDirty();
+}
+// can the Director see this intruder right now (own eyes, a live camera feed, a guard who spotted him, a mark)?
+const dirSees = o => o.state === 'ok' && (o.markT > G.time || G.time - (o.spottedT || -99) < 4 || o.sniffT > G.time || (!P.dead && Math.hypot(o.x - P.x, o.y - P.y) < 560 && sightLine(P.x, P.y, o.x, o.y)));
+function dirClick(wx, wy) {
+  const W = G.dir;
+  // 1) an intruder: mark him (and send the selected guards after him)
+  let bi = null, bd = 40;
+  for (const o of OPS) if (o.team === 'A' && dirSees(o)) { const d = Math.hypot(o.x - wx, o.y - wy); if (d < bd) { bd = d; bi = o; } }
+  if (bi) {
+    dirMark(bi);
+    const n = W.sel.length ? dirOrder(W.sel, { kind: 'hunt', t: bi }) : 0;
+    if (n) msg(n + ' guard' + (n > 1 ? 's' : '') + ' going after ' + bi.name, '#d6d0a0');
+    fxPing(bi.x, bi.y, '#ff3b3b'); return;
+  }
+  // 2) one of yours: select / deselect
+  let be = null; bd = 30;
+  for (const e of L.enemies) if (dirUnit(e)) { const d = Math.hypot(e.x - wx, e.y - wy); if (d < bd) { bd = d; be = e; } }
+  if (be) { dirSelect(be); fxPing(be.x, be.y, '#3ddc84'); return; }
+  // 3) a camera: switch to its feed
+  let bc = null; bd = 24;
+  for (const e of L.enemies) if (ETYPES[e.type].cam) { const d = Math.hypot(e.x - wx, e.y - wy); if (d < bd) { bd = d; bc = e; } }
+  if (bc) { dirFeed(bc); return; }
+  // 4) open floor: send the selection there
+  if (W.sel.length) {
+    if (solidAt(wx, wy)) { msg('Can\'t send them into a wall', '#86907a'); return; }
+    const n = dirOrder(W.sel, { kind: 'move', x: wx, y: wy });
+    msg(n + ' guard' + (n > 1 ? 's' : '') + ' moving to ' + (roomNameAt(wx, wy) || 'that spot'), '#d6d0a0'); sfx('radio'); fxPing(wx, wy, '#ffd23f');
+    return;
+  }
+  msg('Tap a guard to select him, an intruder to mark him, or a camera to watch it', '#86907a');
+}
+const fxPing = (x, y, c) => { (G.dir.pings || (G.dir.pings = [])).push({ x, y, c, t: G.time }); };
+function dirFeed(cam) {
+  if (!cam) { G.camView = null; ipadDirty(); return; }
+  G.camView = { e: cam, x: cam.x, y: cam.y };
+  sfx('beep', .5); ipadDirty();
+}
+function dirCams() { const W = G.dir; if (W && !W.cams) W.cams = L.enemies.filter(e => ETYPES[e.type].cam); return W ? W.cams : []; } // fixed at the start of the shift
+const camNo = c => dirCams().indexOf(c) + 1;
+const camAlive = c => L.enemies.includes(c);
+function dirCycleFeed(k) {
+  const cams = dirCams(); if (!cams.length) return;
+  let i = G.camView ? cams.indexOf(G.camView.e) : (k > 0 ? -1 : 0);
+  for (let n = 0; n < cams.length; n++) { i = (i + k + cams.length) % cams.length; if (camAlive(cams[i])) { dirFeed(cams[i]); return; } } // skip the destroyed ones
+  msg('Every camera on the base is destroyed', '#86907a');
+}
+// handlers: let the dog go on the marked man, or have it sniff the area
+function dirRelease(h) {
+  const dg = h && h.dog;
+  if (!dg || !L.enemies.includes(dg) || dg.hp <= 0 || dg.leash !== h) { msg('That handler\'s dog is gone', '#86907a'); return; }
+  const t = OPS.filter(o => o.team === 'A' && o.state === 'ok' && (o.markT > G.time || G.time - (o.spottedT || -99) < 6)).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0];
+  if (!t) { msg('No marked or spotted intruder to send the dog after', '#ff8a3d'); return; }
+  dg.leash = null; h.dog = null; dg.sleep = false; enterCombat(dg, t); dg.lastX = t.x; dg.lastY = t.y; guardPathTo(dg, t.x, t.y);
+  msg('K9 HANDLER: "Get him!" — the dog is running for ' + t.name, '#c8a070'); sfx('bark'); dirLog('K9 released on ' + t.name, '#c8a070');
+  k9Released(dg, t); ipadDirty();
+}
+function dirSniff(h) {
+  if (!h || !L.enemies.includes(h)) return;
+  if ((h.sniffCd || 0) > G.time) { msg('That dog needs ' + Math.ceil(h.sniffCd - G.time) + 's before another sweep', '#86907a'); return; }
+  const dg = h.dog && L.enemies.includes(h.dog) && h.dog.hp > 0 ? h.dog : null;
+  if (!dg) { msg('No dog with that handler', '#86907a'); return; }
+  h.sniffCd = G.time + 20; let n = 0;
+  for (const o of OPS) if (o.team === 'A' && o.state === 'ok' && Math.hypot(o.x - dg.x, o.y - dg.y) < 760) { o.sniffT = G.time + 14; o.spottedT = G.time; n++; }
+  (G.dir.sniffs || (G.dir.sniffs = [])).push({ x: dg.x, y: dg.y, t: G.time });
+  sfx('bark'); msg(n ? 'The K9 caught a scent — ' + n + ' intruder' + (n > 1 ? 's' : '') + ' revealed for 14s' : 'The K9 sniffs around — nothing nearby', n ? '#ff8a3d' : '#c8a070');
+  ipadDirty();
+}
+// --------- PA announcements
+const PA_PRESETS = [
+  ['spotted', '📢 "Intruders spotted — all units converge"', 'Every free guard within 50m of the last mark or sighting goes there'],
+  ['fallback', '📢 "All guards: fall back to the HQ"', 'Patrols leave their routes and hold inside the HQ'],
+  ['lockdown', '📢 "Lock down the HQ"', 'Seals every HQ outside door (they\'ll have to blow them)'],
+  ['dogs', '📢 "K9 units: release the dogs"', 'Every handler lets his dog go on the nearest known intruder'],
+  ['hold', '📢 "Everyone hold your positions"', 'Every guard freezes where he stands and watches'],
+  ['escort', '📢 "Nearest units: escort the Director"', 'The 4 closest guards come and cover you'],
+  ['decoy', '🎭 "The Director is moving to the hangar"', 'A BLUFF: the intruders hear it too and head to the hangar for 25s'],
+  ['calm', '📢 "Stand down — all clear"', 'Back to CODE GREEN (only if nobody is fighting)'],
+];
+function dirPA(kind, text, nested) {
+  const W = G.dir;
+  if (W.paCd > G.time) { msg('The PA is busy — ' + Math.ceil(W.paCd - G.time) + 's', '#86907a'); return; }
+  W.paCd = G.time + 5; W.pa = { text: text || (PA_PRESETS.find(p => p[0] === kind) || ['', ''])[1].replace(/^\S+\s/, ''), t: G.time }; W.paT = 4.5;
+  if (!nested) { tone(660, .12, 'sine', .12); tone(880, .16, 'sine', .12, 0, .14); tone(990, .22, 'sine', .1, 0, .3); }
+  const known = OPS.filter(o => o.team === 'A' && o.state === 'ok' && (o.markT > G.time || G.time - (o.spottedT || -99) < 20)).sort((a, b) => (b.markT || 0) - (a.markT || 0));
+  const free = L.enemies.filter(e => dirUnit(e) && !ETYPES[e.type].post && e.state !== 'combat');
+  let fx = '';
+  if (kind === 'spotted') {
+    const t = known[0];
+    if (t) { let n = 0; for (const e of free) if (Math.hypot(e.x - t.x, e.y - t.y) < 1600) { e.dirOrder = null; e.station = false; e.state = 'search'; e.searchT = 0; e.sus = 1; e.invX = t.x; e.invY = t.y; guardPathTo(e, t.x, t.y); n++; } fx = n + ' guards converging on ' + (roomNameAt(t.x, t.y) || 'the contact'); }
+    else fx = 'nobody has eyes on an intruder right now — mark one first';
+  } else if (kind === 'fallback') {
+    const spots = [[44, 47], [52, 47], [60, 47], [68, 47], [76, 47], [55, 52], [64, 52], [60, 41], [49, 37], [71, 37]], hq = tileC(60, 47);
+    let n = 0; free.filter(e => !e.station || e.dirOrder).sort((a, b) => Math.hypot(a.x - hq.x, a.y - hq.y) - Math.hypot(b.x - hq.x, b.y - hq.y)).slice(0, 24).forEach((e, k) => { const s = spots[k % spots.length]; dirOrder([e], { kind: 'move', x: (s[0] + .5) * TS + rand(-20, 20), y: (s[1] + .5) * TS + rand(-12, 12) }); n++; });
+    fx = n + ' guards falling back to the HQ';
+  } else if (kind === 'lockdown') { hqLockdown(true); fx = 'HQ doors sealed'; }
+  else if (kind === 'dogs') {
+    let n = 0; for (const e of L.enemies) if (e.type === 'handler' && e.dog && e.dog.leash === e && L.enemies.includes(e.dog)) {
+      const t = known.slice().sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0]; if (!t) break;
+      const dg = e.dog; dg.leash = null; e.dog = null; enterCombat(dg, t); dg.lastX = t.x; dg.lastY = t.y; guardPathTo(dg, t.x, t.y); n++;
+    }
+    fx = n ? n + ' dogs released' : known.length ? 'no handler has a dog on the leash' : 'no known intruder to send them after';
+    if (n) sfx('bark');
+  } else if (kind === 'hold') { const n = dirOrder(free, { kind: 'hold' }); fx = n + ' guards holding'; }
+  else if (kind === 'escort') { const near = free.slice().sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, 4); const n = dirOrder(near, { kind: 'escort' }); fx = n + ' guards coming to you'; }
+  else if (kind === 'decoy') {
+    if ((W.decoyCd || 0) > G.time) { msg('They won\'t fall for it again so soon (' + Math.ceil(W.decoyCd - G.time) + 's)', '#86907a'); W.paCd = 0; W.pa = null; return; }
+    const spot = nearFloor((75 + .5) * TS, (16 + .5) * TS, 5);
+    W.decoyCd = G.time + 70; W.decoyT = G.time + 25; W.intel = { x: spot.x, y: spot.y, t: G.time, decoy: true }; W.pingT = Math.max(W.pingT, 26);
+    for (const o of OPS) if (o.team === 'A' && o.role === 'lead') o.planT = 0;
+    fx = 'the intruders took the bait — they\'re heading for the hangar';
+  } else if (kind === 'calm') {
+    if (OPS.some(o => o.team === 'A' && o.state === 'ok') && L.enemies.some(e => e.state === 'combat')) fx = 'not while there\'s fighting on the base';
+    else if (W.blackOn) fx = 'not during CODE BLACK';
+    else { G.alert = 'GREEN'; for (const e of L.enemies) if (e.state !== 'combat') { e.sus = 0; if (e.state === 'search' || e.state === 'suspicious') e.state = 'patrol'; } fx = 'CODE GREEN'; stopSiren(); }
+  } else if (kind === 'custom') {
+    const t = (text || '').toLowerCase(); const did = [];
+    const run = k2 => { const before = W.paCd; W.paCd = 0; const pa = W.pa; dirPA(k2, text, true); W.pa = pa; W.paT = 4.5; W.paCd = before; did.push(k2); };
+    if (/bunker|protect me|escort|cover me|to me/.test(t)) run('escort');
+    if (/lock ?down|seal|close the doors/.test(t)) run('lockdown');
+    if (/dog|k9|hound/.test(t)) run('dogs');
+    if (/fall ?back|retreat|regroup|hq/.test(t) && !did.length) run('fallback');
+    if (/attack|kill|engage|get them|converge|spotted|contact/.test(t)) run('spotted');
+    if (/hold|stay|freeze|don'?t move/.test(t) && !did.length) run('hold');
+    if (/all clear|stand down|calm/.test(t) && !did.length) run('calm');
+    if (!did.length) { W.moraleT = G.time + 40; fx = 'morale boost — your guards hit 15% harder for 40s'; }
+    else fx = 'orders understood';
+  }
+  if (fx) { msg('📢 PA · ' + fx, '#ffd23f'); dirLog('PA: "' + W.pa.text + '" — ' + fx, '#ffd23f'); }
+  const reply = !nested && L.enemies.find(e => dirUnit(e) && Math.hypot(e.x - P.x, e.y - P.y) < 900), lvR = L;
+  if (reply) setTimeout(() => { if (L === lvR && G.mode === 'dir' && G.state === 'play') msg(ETYPES[reply.type].name + ': "' + pick(['Copy that, Director.', 'Roger. Moving.', 'Understood, sir.', 'Wilco.']) + '"', '#d6d0a0'); }, 900);
+  ipadDirty();
+}
+
+// --------- the iPad
+const ipad = document.getElementById('ipad');
+const IP = { open: false, tab: 'cams', html: '', built: '', t: 0, dirty: false };
+let UIDN = 0; const uid = u => u.uid || (u.uid = ++UIDN);
+const byUid = (list, id) => list.find(u => u.uid === +id);
+function ipadDirty(now) { IP.dirty = true; if (now) IP.t = 0; }
+function openIpad(tab) {
+  if (G.mode !== 'dir' || !G.dir || G.state !== 'play') return;
+  if (tab) IP.tab = tab;
+  IP.open = true; IP.built = ''; IP.ins = null; ipad.classList.remove('hidden'); closeCmd(); G.mapOpen = false;
+  releaseInputs(); ipadRender(true); sfx('beep', .6);
+}
+function closeIpad() { IP.open = false; ipad.classList.add('hidden'); if (G.camView) G.camView = null; const f = document.activeElement; if (f && f.blur && ipad.contains(f)) f.blur(); }
+function toggleIpad() { IP.open ? closeIpad() : openIpad(); }
+// how much of the screen the iPad covers (the camera keeps what you look at in the uncovered part)
+function ipadInset() {
+  if (!IP.open) return { x: 0, y: 0 };
+  const now = performance.now();
+  if (!IP.ins || now - IP.insT > 300) { const r = ipad.getBoundingClientRect(); IP.insT = now; IP.ins = r.width < 10 ? { x: 0, y: 0 } : r.top > VH * .3 ? { x: 0, y: Math.max(0, VH - r.top) } : { x: Math.max(0, VW - r.left), y: 0 }; }
+  return IP.ins;
+}
+const ipClock = () => { const m = 23 * 60 + 12 + Math.floor(G.time / 2.5); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+function ipadTick(dt) {
+  if (!IP.open) return;
+  if (G.mode !== 'dir' || G.state !== 'play' && G.state !== 'paused') { closeIpad(); return; }
+  IP.t -= dt;
+  if (IP.tab === 'cams' && (IP.ct = (IP.ct || 0) - dt) <= 0) { IP.ct = .35; ipadCamsTick(); }
+  if (IP.t > 0 && !IP.dirty) return;
+  IP.t = .5; IP.dirty = false; ipadRender(false);
+}
+function ipadRender(full) {
+  const W = G.dir; if (!W) return;
+  const army = OPS.filter(o => o.team === 'A' && o.state === 'ok');
+  const head = `<div class="ipbar"><span>${ipClock()}</span><span>◉ IRONGATE-NET${W.power ? '' : ' · <b style="color:#ff6b6b">GRID DOWN</b>'}</span><span>${Math.max(9, 100 - Math.floor(G.time / 14))}% ▮</span></div>
+    <div class="iphead"><b>DIRECTOR</b><span style="color:${ALERTS[G.alert].c}">${ALERTS[G.alert].label}</span><span>${W.phase === 'wave' ? 'WAVE ' + W.wave + '/' + W.waves + ' · ' + army.length + ' HOSTILE' : W.phase === 'done' ? 'SHIFT OVER' : 'WAVE ' + (W.wave + 1) + ' IN ' + Math.max(0, Math.ceil(W.t)) + 's'}</span><button class="ipx" data-ip="close">✕</button></div>
+    <div class="iptabs">${[['cams', '📹 CAMS'], ['units', '👥 UNITS'], ['pa', '📢 PA'], ['codes', '🚨 CODES'], ['calls', '☎ CALLS']].map(([k, l], i) => `<button data-ip="tab" data-arg="${k}" class="${IP.tab === k ? 'on' : ''}">${l}<i>${i + 1}</i></button>`).join('')}</div>`;
+  let hd = document.getElementById('iphd');
+  if (!hd || full) { ipad.innerHTML = `<div id="iphd"></div><div class="ipbody" id="ipbody"></div>`; hd = document.getElementById('iphd'); IP.built = ''; IP.html = ''; }
+  if (hd.innerHTML !== head) hd.innerHTML = head;
+  const body = document.getElementById('ipbody');
+  if (IP.tab === 'cams' || IP.tab === 'pa') { // these keep their DOM (thumbnail canvases, the text box) and only patch what changes
+    if (IP.built !== IP.tab) { body.innerHTML = IP.tab === 'cams' ? ipadCamsHTML() : ipadPAHTML(); IP.built = IP.tab; IP.html = ''; if (IP.tab === 'cams') { IP.ct = 0; ipadCamsTick(); } }
+    if (IP.tab === 'pa') { const c = document.getElementById('pacd'); if (c) { const t = W.paCd > G.time ? 'PA busy · ' + Math.ceil(W.paCd - G.time) + 's' : 'PA ready'; if (c.textContent !== t) c.textContent = t; }
+      const d = document.getElementById('padecoy'); if (d) { const t = (W.decoyCd || 0) > G.time ? 'again in ' + Math.ceil(W.decoyCd - G.time) + 's' : ''; if (d.textContent !== t) d.textContent = t; } }
+    return;
+  }
+  IP.built = IP.tab;
+  const html = IP.tab === 'units' ? ipadUnitsHTML() : IP.tab === 'codes' ? ipadCodesHTML() : ipadCallsHTML();
+  if (html !== IP.html) { body.innerHTML = html; IP.html = html; }
+}
+// --- CAMS
+function ipadCamsHTML() {
+  const cams = dirCams();
+  return `<div class="ipcard iprow"><button class="ipb" data-ip="prev">◀</button><span class="grow">FEED: <b id="ipfeed">YOUR VIEW</b></span><button class="ipb" data-ip="next">▶</button><button class="ipb blue" data-ip="feedoff">MY VIEW</button></div>
+    <div class="camgrid">${cams.map((c, i) => `<button class="camtile" data-ip="feed" data-arg="${uid(c)}" id="ctl${uid(c)}"><canvas width="112" height="70" id="ct${uid(c)}"></canvas><span>${String(i + 1).padStart(2, '0')} · ${esc((roomNameAt(c.x, c.y) || 'GROUNDS').slice(0, 15))}</span></button>`).join('')}</div>
+    <div class="iphint">Watch a feed, then tap the live view: <b>guard</b> = select · <b>intruder</b> = mark · <b>floor</b> = send the selected guards · <b>camera</b> = switch to it. Red frame = movement.</div>`;
+}
+function ipadCamsTick() {
+  const cams = dirCams(), f = document.getElementById('ipfeed');
+  if (f) { const t = G.camView ? 'CAM ' + String(camNo(G.camView.e)).padStart(2, '0') + ' · ' + (roomNameAt(G.camView.x, G.camView.y) || 'GROUNDS') : 'YOUR VIEW'; if (f.textContent !== t) f.textContent = t; }
+  for (const c of cams) {
+    const cvs = document.getElementById('ct' + uid(c)), tile = document.getElementById('ctl' + uid(c)); if (!cvs) { IP.built = ''; IP.t = 0; return; }
+    const motion = drawCamThumb(cvs, c);
+    tile.classList.toggle('motion', motion && Math.sin(performance.now() / 160) > -.3);
+    tile.classList.toggle('off', !!c.off || !camAlive(c));
+    tile.classList.toggle('on', !!(G.camView && G.camView.e === c));
+  }
+}
+function drawCamThumb(cvs, cam) {
+  const g = cvs.getContext('2d'), W = cvs.width, H = cvs.height;
+  g.fillStyle = '#05070a'; g.fillRect(0, 0, W, H);
+  if (cam.off || !G.dir.power || !camAlive(cam)) {
+    for (let k = 0; k < 90; k++) { const v = 40 + Math.random() * 120 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 4, 1); }
+    g.fillStyle = '#ff6b6b'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillText(camAlive(cam) ? 'NO SIGNAL' : 'DESTROYED', W / 2, H / 2 + 4); return false;
+  }
+  const rw = 15 * TS, rh = rw * H / W, sx = clamp(cam.x - rw / 2, 0, L.canvas.width - rw), sy = clamp(cam.y - rh / 2, 0, L.canvas.height - rh), k = W / rw;
+  g.imageSmoothingEnabled = true; g.drawImage(L.canvas, sx, sy, rw, rh, 0, 0, W, H);
+  g.fillStyle = 'rgba(10,40,24,.42)'; g.fillRect(0, 0, W, H);
+  const cx = (cam.x - sx) * k, cy = (cam.y - sy) * k, range = ALERTS[G.alert].sight * ETYPES.camera.sight * 1.35, cone = ETYPES.camera.cone * 1.5;
+  g.fillStyle = 'rgba(220,255,230,.1)'; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, range * k, cam.angle - cone, cam.angle + cone); g.closePath(); g.fill();
+  const inR = u => u.x > sx && u.x < sx + rw && u.y > sy && u.y < sy + rh;
+  let motion = false;
+  for (const e of L.enemies) if (dirUnit(e) && inR(e)) { g.fillStyle = G.dir.sel.includes(e) ? '#ffffff' : '#5fd068'; g.fillRect((e.x - sx) * k - 1.5, (e.y - sy) * k - 1.5, 3, 3); }
+  for (const o of OPS) if (o.state === 'ok' && inR(o)) {
+    if (o.team === 'A') { if (guardSees(cam, o, range, cone) || dirSees(o)) { motion = true; g.fillStyle = '#ff3b3b'; g.beginPath(); g.arc((o.x - sx) * k, (o.y - sy) * k, 2.6, 0, TAU); g.fill(); } }
+    else { g.fillStyle = o.backup ? BACKUP[o.backup].color : '#7fb2ff'; g.fillRect((o.x - sx) * k - 1.5, (o.y - sy) * k - 1.5, 3, 3); }
+  }
+  if (!P.dead && inR(P)) { g.fillStyle = '#ffd23f'; g.beginPath(); g.arc((P.x - sx) * k, (P.y - sy) * k, 3, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(0,0,0,.25)'; for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
+  g.fillStyle = Math.sin(performance.now() / 300) > 0 ? '#ff3b3b' : '#5a1010'; g.beginPath(); g.arc(W - 7, 7, 2.5, 0, TAU); g.fill();
+  return motion;
+}
+// --- UNITS
+function ipadUnitsHTML() {
+  const W = G.dir, sel = W.sel, where = u => esc((roomNameAt(u.x, u.y) || 'GROUNDS').slice(0, 16)), hpw = u => u.hp > u.maxhp * .6 ? 'OK' : u.hp > u.maxhp * .25 ? 'HURT' : 'CRITICAL';
+  const ord = e => e.dirOrder ? ({ move: 'MOVING', hunt: 'HUNTING ' + (e.dirOrder.t ? e.dirOrder.t.name : ''), escort: 'ESCORTING YOU' })[e.dirOrder.kind] || '' : e.state === 'combat' ? 'FIGHTING' : e.station && e.post && !e.post.station ? 'HOLDING' : '';
+  const marked = OPS.filter(o => o.team === 'A' && o.state === 'ok' && o.markT > G.time);
+  let h = `<div class="ipcard"><div class="iph">SELECTED · ${sel.length}</div><div class="chips">${sel.length ? sel.map(e => `<span class="chip">${esc(ETYPES[e.type].name)} · ${where(e)} · ${hpw(e)}${ord(e) ? ' · ' + esc(ord(e)) : ''}</span>`).join('') : '<span class="dim">Nobody. Tap guards on the live view, or use quick select.</span>'}</div>
+    <div class="btns"><button class="ipb" data-ip="o" data-arg="hold" ${sel.length ? '' : 'disabled'}>✋ HOLD THERE</button><button class="ipb" data-ip="o" data-arg="escort" ${sel.length ? '' : 'disabled'}>🛡 FOLLOW ME</button><button class="ipb red" data-ip="o" data-arg="hunt" ${sel.length && marked.length ? '' : 'disabled'}>🎯 ATTACK MARKED</button><button class="ipb" data-ip="o" data-arg="post" ${sel.length ? '' : 'disabled'}>↩ BACK TO POST</button><button class="ipb" data-ip="selclear" ${sel.length ? '' : 'disabled'}>CLEAR</button></div>
+    <div class="iphint">To move them: tap the floor on the live view.</div></div>
+    <div class="ipcard"><div class="iph">QUICK SELECT</div><div class="btns"><button class="ipb" data-ip="qs" data-arg="view">ALL ON SCREEN</button><button class="ipb" data-ip="qs" data-arg="near">4 NEAREST ME</button><button class="ipb" data-ip="qs" data-arg="hq">HQ GUARDS</button><button class="ipb" data-ip="qs" data-arg="bunker">BUNKER GUARDS</button><button class="ipb" data-ip="qs" data-arg="handlers">ALL HANDLERS</button></div></div>`;
+  const known = OPS.filter(o => o.team === 'A' && dirSees(o));
+  h += `<div class="ipcard"><div class="iph" style="color:#ff6b6b">INTRUDERS IN SIGHT · ${known.length}</div>${known.length ? known.map(o => `<div class="iprow"><span class="grow"><b style="color:${o.role === 'lead' ? '#ffb070' : '#ff8a3d'}">${o.role === 'lead' ? '★ ' : ''}${esc(o.name)}</b> · ${DIR_SQUAD[o.sq] || ''} · ${where(o)}${o.markT > G.time ? ' · <b style="color:#ff3b3b">MARKED</b>' : ''}${o.driller ? ' · DRILL' : ''}</span><button class="ipb sm" data-ip="mark" data-arg="${uid(o)}">MARK</button><button class="ipb sm" data-ip="watch" data-arg="${uid(o)}">WATCH</button></div>`).join('') : '<span class="dim">Nobody in sight. Watch the cameras, sniff with a K9, or wait for a guard to call one out.</span>'}</div>`;
+  const hs = L.enemies.filter(e => e.type === 'handler' && e.hp > 0);
+  h += `<div class="ipcard"><div class="iph" style="color:#c8a070">K9 HANDLERS · ${hs.length}</div>${hs.length ? hs.map(e => { const dg = e.dog && L.enemies.includes(e.dog) && e.dog.hp > 0 ? e.dog : null;
+    return `<div class="iprow"><span class="grow">HANDLER · ${where(e)} · ${dg ? (dg.leash === e ? 'dog on leash' : 'dog loose') : '<span class="dim">no dog</span>'}</span><button class="ipb sm red" data-ip="rel" data-arg="${uid(e)}" ${dg && dg.leash === e ? '' : 'disabled'}>RELEASE</button><button class="ipb sm" data-ip="sniff" data-arg="${uid(e)}" ${dg ? '' : 'disabled'}>SNIFF</button><button class="ipb sm" data-ip="hsel" data-arg="${uid(e)}">${W.sel.includes(e) ? '✓' : 'SELECT'}</button></div>`; }).join('') : '<span class="dim">Every handler is down.</span>'}</div>`;
+  const bgs = OPS.filter(o => o.team === 'D' && o.bodyguard);
+  h += `<div class="ipcard"><div class="iph">YOUR BODYGUARDS</div>${bgs.map(o => `<div class="iprow"><span class="grow">${esc(o.name)} · ${o.state === 'ok' ? hpw(o) : o.state === 'down' ? '<b style="color:#ff8a3d">DOWN ' + Math.ceil(o.downT) + 's — revive with ' + (touch.on ? 'USE' : 'E') + '</b>' : '<span class="dim">KIA</span>'}</span></div>`).join('')}
+    <div class="btns"><button class="ipb" data-ip="bg" data-arg="follow">FOLLOW ME</button><button class="ipb" data-ip="bg" data-arg="cover">COVER ME</button><button class="ipb" data-ip="bg" data-arg="hold">HOLD</button><button class="ipb" data-ip="bg" data-arg="assault">GO HUNT</button></div><div class="iphint">${touch.on ? 'SQUAD' : 'R'} opens the full bodyguard order menu.</div></div>`;
+  const bk = BACKUP_ORDER.filter(k => OPS.some(o => o.backup === k));
+  if (bk.length) h += `<div class="ipcard"><div class="iph">BACKUP ON SITE</div>${bk.map(k => { const m = OPS.filter(o => o.backup === k), up = m.filter(o => o.state === 'ok').length; return `<div class="iprow"><span class="grow"><b style="color:${BACKUP[k].color}">${BACKUP[k].tag}</b> · ${BACKUP[k].unit} · ${up}/${m.length} up · ${BACKUP[k].guard ? 'on you' : 'hunting'}</span></div>`; }).join('')}</div>`;
+  return h;
+}
+// --- PA
+function ipadPAHTML() {
+  return `<div class="ipcard"><div class="iph">📢 PUBLIC ADDRESS · every speaker on the base <span id="pacd" class="dim" style="float:right"></span></div>
+    ${PA_PRESETS.map(([k, label, sub]) => `<button class="ipb wide${k === 'decoy' ? ' gold' : ''}" data-ip="pa" data-arg="${k}"><b>${esc(label)}</b><small>${esc(sub)}${k === 'decoy' ? ' <span id="padecoy"></span>' : ''}</small></button>`).join('')}
+    <div class="parow"><input id="patext" maxlength="90" autocomplete="off" placeholder="Type your own announcement…"><button class="ipb blue" data-ip="pasend">SEND</button></div>
+    <div class="iphint">Your own words work too: "bunker", "lockdown", "dogs", "fall back", "attack", "hold", "stand down" — anything else lifts morale (+15% damage for 40s). Careful: the intruders hear the PA too.</div></div>`;
+}
+// --- CODES
+function ipadCodesHTML() {
+  const W = G.dir, why = dirBlackCheck();
+  const gate = (g, label) => { const ds = gateDoors(g), wreck = ds.length && ds.every(d => d.broken), shut = gateShut(g), dr = W.drill[g];
+    return `<div class="iprow"><span class="grow">${label} · ${wreck ? '<b style="color:#ff6b6b">WRECKED</b>' : shut ? '<b style="color:#ff8a3d">SHUT</b>' : '<b style="color:#3ddc84">OPEN</b>'}${dr && shut ? ` · <b style="color:#ff3b3b">DRILL ${Math.floor(dr.prog / dr.need * 100)}%</b>` : ''}${ds.some(d => d.breach) ? ' · <b style="color:#ff3b3b">CHARGE SET!</b>' : ''}</span><button class="ipb sm${shut ? '' : ' red'}" data-ip="gate" data-arg="${g}" ${wreck ? 'disabled' : ''}>${shut ? 'OPEN' : 'SHUT'}</button></div>`; };
+  return `<div class="ipcard"><div class="iph">ALERT CODE</div><div class="btns">
+      <button class="ipb code g${G.alert === 'GREEN' ? ' on' : ''}" data-ip="code" data-arg="GREEN">GREEN<small>all quiet</small></button>
+      <button class="ipb code y${G.alert === 'YELLOW' ? ' on' : ''}" data-ip="code" data-arg="YELLOW">YELLOW<small>guards search</small></button>
+      <button class="ipb code r${G.alert === 'RED' ? ' on' : ''}" data-ip="code" data-arg="RED">RED<small>alarm + reinforcements</small></button></div>
+      <button class="ipb wide black${W.blackOn ? ' on' : ''}" data-ip="black" ${why ? 'disabled' : ''}><b>⬛ CODE BLACK · ${W.black} LEFT</b><small>${W.blackOn ? 'ACTIVE — bunker sealed, sentry guns up. Lifts when the breach team is dead.' : why ? esc(why) : 'Seal yourself in the bunker. They WILL bring drills.'}</small></button></div>
+    <div class="ipcard"><div class="iph">BLAST DOORS</div>${gate(0, 'MAIN GATE')}${gate(3, 'BUNKER OUTER DOOR')}${gate(4, 'BUNKER INNER DOOR')}${gate(5, 'SAFE ROOM DOOR')}</div>
+    <div class="ipcard"><div class="iph">HQ LOCKDOWN</div><div class="iprow"><span class="grow">${W.hqLock ? '<b style="color:#ff8a3d">SEALED</b> — nobody gets in or out' : 'Outside doors normal'}</span><button class="ipb sm${W.hqLock ? '' : ' red'}" data-ip="hq">${W.hqLock ? 'UNSEAL' : 'SEAL'}</button></div></div>
+    <div class="ipcard"><div class="iph">BUNKER SYSTEMS</div>
+      <div class="iprow"><span class="grow">MAIN POWER · ${W.power ? '<b style="color:#3ddc84">ON</b>' : '<b style="color:#ff6b6b">CUT</b> — restart the generator (bunker, generator room)'}</span></div>
+      <div class="iprow"><span class="grow">DRILL JAMMER · ${W.jamT > G.time ? '<b style="color:#4fd8ff">JAMMING ' + Math.ceil(W.jamT - G.time) + 's</b>' : W.jamCd > G.time ? 'recharging ' + Math.ceil(W.jamCd - G.time) + 's' : 'ready'}</span><button class="ipb sm" data-ip="jam" ${W.jamCd > G.time || !inBunker(P) ? 'disabled' : ''}>JAM</button></div>
+      <div class="iphint">${inBunker(P) ? 'You are in the bunker.' : 'The jammer, the red phone and CODE BLACK only work inside the bunker (north-west corner).'}</div></div>`;
+}
+// --- CALLS
+function ipadCallsHTML() {
+  const W = G.dir, inb = inBunker(P);
+  let h = `<div class="ipcard callhdr ${inb ? 'ok' : 'bad'}">☎ SECURE LINE · ${inb ? 'CONNECTED — bunker red phone' : 'NO SIGNAL — only inside the BUNKER (north-west corner of the base)'}</div>`;
+  if (W.call && G.time - W.call.t < 7) { const B = BACKUP[W.call.k], n = Math.min(W.call.lines.length, 1 + Math.floor((G.time - W.call.t) / 2.2)); h += `<div class="ipcard calling" style="border-color:${B.color}"><b style="color:${B.color}">📞 ${esc(B.who)}</b>${W.call.lines.slice(0, n).map(l => `<div>${esc(l)}</div>`).join('')}</div>`; }
+  for (const k of BACKUP_ORDER) {
+    const B = BACKUP[k], b = W.backups.find(x => x.k === k), left = b && !b.done ? Math.max(0, Math.ceil(b.at - G.time)) : 0;
+    h += `<div class="ipcard call" style="border-left-color:${B.color}"><div class="iprow"><span class="grow"><b style="color:${B.color}">${esc(B.who)}</b><br><small>${esc(B.unit)} · ETA ${fmtT(B.eta)}</small></span>
+      ${!b ? `<button class="ipb ${inb ? 'blue' : ''}" data-ip="call" data-arg="${k}" ${inb ? '' : 'disabled'}>CALL</button>` : b.done ? `<b style="color:#3ddc84">ON SITE</b>` : `<b>ETA ${fmtT(left)}</b>`}</div><div class="dim small">${esc(B.gear)}</div>
+      ${k === 'rng' ? `<div class="iprow"><span class="grow small">✈ One precision strike on your newest MARKED target (7s, it hits a line)</span><button class="ipb sm red" data-ip="strike" ${inb && !W.strikes ? '' : 'disabled'}>${W.strikes ? 'USED' : 'AIR STRIKE'}</button></div>` : ''}</div>`;
+  }
+  return h;
+}
+function ipAct(a, arg) {
+  const W = G.dir; if (!W || G.state !== 'play') return;
+  const sel = W.sel;
+  switch (a) {
+    case 'close': closeIpad(); return;
+    case 'tab': IP.tab = arg; IP.built = ''; IP.html = ''; ipadRender(false); sfx('beep', .4); return;
+    case 'feed': dirFeed(byUid(dirCams(), arg)); break;
+    case 'prev': dirCycleFeed(-1); break;
+    case 'next': dirCycleFeed(1); break;
+    case 'feedoff': dirFeed(null); break;
+    case 'o': {
+      if (!sel.length) return;
+      if (arg === 'hunt') { const t = OPS.filter(o => o.team === 'A' && o.state === 'ok' && o.markT > G.time).sort((p, q) => q.markT - p.markT)[0]; if (!t) { msg('Mark an intruder first', '#86907a'); return; } const n = dirOrder(sel, { kind: 'hunt', t }); msg(n + ' going after ' + t.name, '#d6d0a0'); }
+      else { const n = dirOrder(sel, { kind: arg }); msg(n + ' guard' + (n > 1 ? 's' : '') + ': ' + ({ hold: 'holding position', escort: 'coming to you', post: 'back to their posts' })[arg], '#d6d0a0'); }
+      sfx('radio'); break;
+    }
+    case 'selclear': W.sel = []; break;
+    case 'qs': {
+      const cam = camera(true), all = L.enemies.filter(dirUnit);
+      const pick2 = arg === 'view' ? all.filter(e => e.x > cam.x && e.x < cam.x + cam.w && e.y > cam.y && e.y < cam.y + cam.h)
+        : arg === 'near' ? all.slice().sort((p, q) => Math.hypot(p.x - P.x, p.y - P.y) - Math.hypot(q.x - P.x, q.y - P.y)).slice(0, 4)
+        : arg === 'hq' ? all.filter(e => e.x > 38 * TS && e.x < 83 * TS && e.y > 27 * TS && e.y < 58 * TS)
+        : arg === 'bunker' ? all.filter(e => e.x > 5 * TS && e.x < 33 * TS && e.y > 4 * TS && e.y < 23 * TS)
+        : all.filter(e => e.type === 'handler');
+      W.sel = pick2.slice(0, 12); msg(W.sel.length + ' selected' + (pick2.length > 12 ? ' (max 12)' : ''), '#d6d0a0'); sfx('beep', .5); break;
+    }
+    case 'mark': dirMark(byUid(OPS, arg)); break;
+    case 'watch': { const u = byUid(OPS, arg); if (!u) return; const c = dirCams().filter(c2 => !c2.off && camAlive(c2)).sort((p, q) => Math.hypot(p.x - u.x, p.y - u.y) - Math.hypot(q.x - u.x, q.y - u.y))[0]; if (c) dirFeed(c); else msg('No working camera near him', '#86907a'); break; }
+    case 'rel': dirRelease(byUid(L.enemies, arg)); break;
+    case 'sniff': dirSniff(byUid(L.enemies, arg)); break;
+    case 'hsel': dirSelect(byUid(L.enemies, arg)); break;
+    case 'bg': giveOrder({ kind: arg }); break;
+    case 'pa': dirPA(arg); break;
+    case 'pasend': { const inp = document.getElementById('patext'); const t = inp ? inp.value.trim() : ''; if (!t) { msg('Type something first', '#86907a'); return; } dirPA('custom', t); if (inp) { inp.value = ''; inp.blur(); } break; }
+    case 'code': dirSetCode(arg); break;
+    case 'black': dirCodeBlack(); break;
+    case 'gate': { const g = +arg; setGate(g, !gateShut(g)); break; }
+    case 'hq': hqLockdown(!W.hqLock); break;
+    case 'jam': dirJam(); break;
+    case 'call': dirCall(arg); break;
+    case 'strike': dirAirStrike(); break;
+  }
+  ipadDirty(true);
+}
+ipad.addEventListener('click', e => { const b = e.target.closest('[data-ip]'); if (!b || b.disabled) return; e.preventDefault(); e.stopPropagation(); audioInit(); ipAct(b.dataset.ip, b.dataset.arg); });
+for (const ev of ['touchstart', 'mousedown', 'wheel']) ipad.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+ipad.addEventListener('keydown', e => {
+  if (e.target && e.target.id === 'patext') { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); ipAct('pasend'); } else if (e.key === 'Escape') { e.preventDefault(); e.target.blur(); } }
+});
+function dirSetCode(c) {
+  const W = G.dir;
+  if (W.blackOn) { msg('CODE BLACK is on — it lifts when the breach team is dead', '#86907a'); return; }
+  if (c === G.alert) return;
+  if (c === 'RED') {
+    const k = OPS.filter(o => o.team === 'A' && o.state === 'ok' && (o.markT > G.time || G.time - (o.spottedT || -99) < 20))[0];
+    if (G.alert === 'GREEN') G.alert = 'YELLOW';
+    setAlert('RED', 'THE DIRECTOR SOUNDED THE ALARM', k ? k.x : P.x, k ? k.y : P.y); dirLog('CODE RED — alarm sounded, reinforcements inbound.', '#ff3b3b');
+  } else if (c === 'YELLOW') { if (G.alert === 'GREEN') setAlert('YELLOW', 'THE DIRECTOR: EVERYONE ON EDGE'); else { lowerAlert('YELLOW', 'Director: down to CODE YELLOW'); stopSiren(); } dirLog('CODE YELLOW.', '#ffd23f'); }
+  else if (c === 'GREEN') {
+    if (L.enemies.some(e => e.state === 'combat')) { msg('Not while your people are fighting', '#86907a'); return; }
+    G.alert = 'GREEN'; stopSiren(); for (const e of L.enemies) if (e.state !== 'combat') { e.sus = 0; if (e.state === 'search' || e.state === 'suspicious') e.state = 'patrol'; }
+    msg('CODE GREEN', '#3ddc84'); dirLog('CODE GREEN.', '#3ddc84');
+  }
+}
+function dirJam() {
+  const W = G.dir;
+  if (!inBunker(P)) { msg('The drill jammer is in the bunker command room', '#86907a'); return; }
+  if (W.jamCd > G.time) { msg('Jammer recharging — ' + Math.ceil(W.jamCd - G.time) + 's', '#86907a'); return; }
+  W.jamT = G.time + 12; W.jamCd = G.time + 45;
+  msg('DRILL JAMMER: every drill on the base is dead for 12 seconds', '#4fd8ff'); sfx('ok'); dirLog('Drill jammer fired (12s).', '#4fd8ff');
+}
+// bunker stations (E)
+function dirConsole(c) {
+  const W = G.dir;
+  switch (c.kind) {
+    case 'phone': openIpad('calls'); return;
+    case 'blast': openIpad('codes'); return;
+    case 'jam': dirJam(); return;
+    case 'gen': powerOn(); return;
+    case 'med':
+      if (G.time - W.medT < 60) { msg('Med station restocking — ' + Math.ceil(60 - (G.time - W.medT)) + 's', '#86907a'); return; }
+      if (P.hp >= P.maxhp) { msg('You\'re not hurt', '#86907a'); return; }
+      W.medT = G.time; P.hp = P.maxhp; floater(P.x, P.y - 24, 'HEALED', '#ff4d6d'); sfx('pick'); msg('MED STATION: patched up to full', '#ff4d6d'); return;
+    case 'locker':
+      if (W.lockerWave === W.wave) { msg('Locker is empty — it restocks every wave', '#86907a'); return; }
+      W.lockerWave = W.wave; P.ammo.smg = Math.max(P.ammo.smg, 300); P.armor = Math.max(P.armor, 100); P.gadgets.frag++; P.gadgets.smoke++; P.gadgets.flash++;
+      if (!P.weapons.shotgun) { P.weapons.shotgun = true; P.ammo.shells = 24; msg('ARMORY LOCKER: shotgun added (key 4)', '#ff8a3d'); }
+      else P.ammo.shells = Math.max(P.ammo.shells, 24);
+      sfx('pick'); msg('ARMORY LOCKER: ammo, armour and grenades topped up', '#ffd23f'); return;
+    case 'coffee':
+      if (W.coffeeT > G.time) { msg('Easy — one cup at a time', '#86907a'); return; }
+      W.coffeeT = G.time + 45; P.stamina = 1; sfx('pick'); msg('☕ The Director\'s coffee: faster on your feet for 45s', '#c8a070'); return;
+  }
+}
+
+// --------- drawing
+const DIR_CON = { phone: ['RED PHONE — CALL FOR HELP', '#ff3b3b'], blast: ['BLAST DOOR CONTROLS', '#ffd23f'], jam: ['DRILL JAMMER', '#4fd8ff'], gen: ['BACKUP GENERATOR', '#ffd23f'],
+  med: ['MED STATION', '#ff4d6d'], locker: ['ARMORY LOCKER', '#f0b030'], coffee: ['COFFEE ☕', '#c8a070'] };
+function dirConLabel(c) {
+  const W = G.dir; if (!W) return null;
+  if (c.kind === 'gen') return W.power ? 'GENERATOR (power is on)' : 'RESTART THE GENERATOR';
+  if (c.kind === 'med' && G.time - W.medT < 60) return 'MED STATION (' + Math.ceil(60 - (G.time - W.medT)) + 's)';
+  if (c.kind === 'locker' && W.lockerWave === W.wave) return 'LOCKER (restocks next wave)';
+  return (DIR_CON[c.kind] || ['?'])[0];
+}
+function drawDirConsole(c, now) {
+  const [, col] = DIR_CON[c.kind] || ['', '#fff'];
+  ctx.fillStyle = '#14181c'; ctx.fillRect(c.x - 13, c.y - 13, 26, 26);
+  ctx.strokeStyle = col; ctx.globalAlpha = .55 + .35 * Math.sin(now * 3 + c.x); ctx.lineWidth = 2; ctx.strokeRect(c.x - 12, c.y - 12, 24, 24); ctx.globalAlpha = 1;
+  ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 2;
+  const x = c.x, y = c.y;
+  switch (c.kind) {
+    case 'phone': ctx.beginPath(); ctx.arc(x, y + 2, 7, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.fillRect(x - 8, y + 1, 4, 5); ctx.fillRect(x + 4, y + 1, 4, 5); ctx.fillRect(x - 5, y + 5, 10, 4); break;
+    case 'blast': for (let k = -8; k < 8; k += 4) { ctx.fillStyle = (k / 4) % 2 ? '#111' : col; ctx.fillRect(x + k, y - 8, 4, 16); } break;
+    case 'jam': ctx.fillRect(x - 1, y - 6, 2, 14); ctx.beginPath(); ctx.arc(x, y - 6, 5, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y - 6, 9, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke(); break;
+    case 'gen': ctx.beginPath(); ctx.moveTo(x + 2, y - 9); ctx.lineTo(x - 5, y + 1); ctx.lineTo(x, y + 1); ctx.lineTo(x - 2, y + 9); ctx.lineTo(x + 5, y - 1); ctx.lineTo(x, y - 1); ctx.closePath(); ctx.fill(); break;
+    case 'med': ctx.fillRect(x - 2, y - 8, 4, 16); ctx.fillRect(x - 8, y - 2, 16, 4); break;
+    case 'locker': for (let k = 0; k < 3; k++) { ctx.fillRect(x - 7 + k * 5, y - 5, 3, 11); ctx.fillStyle = '#ffe9a0'; ctx.fillRect(x - 7 + k * 5, y - 7, 3, 3); ctx.fillStyle = col; } break;
+    case 'coffee': ctx.fillRect(x - 6, y - 4, 10, 11); ctx.beginPath(); ctx.arc(x + 5, y + 1, 3, -1.4, 1.4); ctx.stroke(); ctx.globalAlpha = .6; ctx.fillRect(x - 3 + Math.sin(now * 3) * 1.5, y - 10, 1.5, 4); ctx.fillRect(x + 1 + Math.sin(now * 3 + 1) * 1.5, y - 11, 1.5, 4); ctx.globalAlpha = 1; break;
+  }
+}
+// world-space overlays for the Director: selections, orders, marks, drills, charges, helicopters, strikes
+function drawDirWorld(now, inView) {
+  const W = G.dir; if (!W) return;
+  ctx.lineWidth = 2;
+  for (const e of W.sel) {
+    if (!L.enemies.includes(e) || !inView(e.x, e.y, 200)) continue;
+    ctx.strokeStyle = 'rgba(95,208,104,.95)'; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 7, now * 2, now * 2 + TAU); ctx.stroke(); ctx.setLineDash([]);
+    const o = e.dirOrder;
+    if (o && o.kind === 'move') { ctx.strokeStyle = 'rgba(255,210,63,.55)'; ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(o.x, o.y); ctx.stroke(); ctx.setLineDash([]); ctx.strokeRect(o.x - 4, o.y - 4, 8, 8); }
+    if (o && o.kind === 'hunt' && o.t && o.t.state === 'ok') { ctx.strokeStyle = 'rgba(255,59,59,.45)'; ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(o.t.x, o.t.y); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  for (const o of OPS) {
+    if (o.team !== 'A' || o.state !== 'ok' || !inView(o.x, o.y, 120)) continue;
+    if (o.markT > G.time) {
+      const b = Math.sin(now * 6) * 2, y = o.y - 46 + b;
+      ctx.fillStyle = '#ff3b3b'; ctx.beginPath(); ctx.moveTo(o.x, y + 7); ctx.lineTo(o.x - 5, y); ctx.lineTo(o.x, y - 7); ctx.lineTo(o.x + 5, y); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = `rgba(255,59,59,${.5 + .3 * Math.sin(now * 6)})`; ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 9, 0, TAU); ctx.stroke();
+    } else if (dirSees(o)) { ctx.strokeStyle = 'rgba(255,138,61,.8)'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 6, 0, TAU); ctx.stroke(); }
+    if (o.driller) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.angle); ctx.fillStyle = '#d07a1a'; ctx.fillRect(-14, -6, 8, 12); ctx.fillStyle = '#ccc'; ctx.fillRect(-16, -2, 3, 4); ctx.restore(); }
+  }
+  // charges and drills on the doors
+  for (const d of L.doorList) if (d.breach) { const cx = (d.x + .5) * TS, cy = (d.y + .5) * TS; if (!inView(cx, cy)) continue;
+    ctx.fillStyle = Math.sin(now * (14 - d.breach.t * 1.5)) > 0 ? '#ff3b3b' : '#4a0a0a'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#ff3b3b'; ctx.beginPath(); ctx.arc(cx, cy, 12, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - d.breach.t / d.breach.max)); ctx.stroke(); }
+  for (const g of [3, 4, 5]) { const dr = W.drill[g]; if (!dr || !gateShut(g)) continue; const ds = gateDoors(g), m = ds[Math.floor(ds.length / 2)]; if (!m) continue; const cx = (m.x + .5) * TS, cy = (m.y + .5) * TS; if (!inView(cx, cy, 100)) continue;
+    ctx.strokeStyle = W.jamT > G.time ? '#4fd8ff' : '#ff3b3b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, 26, -Math.PI / 2, -Math.PI / 2 + TAU * dr.prog / dr.need); ctx.stroke(); ctx.lineWidth = 2;
+    ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = W.jamT > G.time ? '#4fd8ff' : '#ff8a8a'; ctx.fillText((W.jamT > G.time ? 'JAMMED ' : 'DRILL ') + Math.floor(dr.prog / dr.need * 100) + '%', cx, cy - 32); }
+  // clicks, sniff sweeps and drone pings
+  W.pings = (W.pings || []).filter(p => G.time - p.t < .8);
+  for (const p of W.pings) { const k = (G.time - p.t) / .8; ctx.strokeStyle = p.c; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.arc(p.x, p.y, 8 + k * 26, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+  W.sniffs = (W.sniffs || []).filter(p => G.time - p.t < 1.4);
+  for (const p of W.sniffs) { const k = (G.time - p.t) / 1.4; ctx.strokeStyle = `rgba(200,160,112,${(1 - k) * .8})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, 20 + k * 740, 0, TAU); ctx.stroke(); ctx.lineWidth = 2; }
+  if (W.pingFx && G.time - W.pingFx.t < 1.2) { const k = (G.time - W.pingFx.t) / 1.2; ctx.strokeStyle = `rgba(255,138,61,${1 - k})`; ctx.beginPath(); ctx.arc(W.pingFx.x, W.pingFx.y, 10 + k * 120, 0, TAU); ctx.stroke(); }
+  // where the intruders think you are
+  if (W.phase === 'wave' && Math.hypot(W.intel.x - P.x, W.intel.y - P.y) > 90 && inView(W.intel.x, W.intel.y)) {
+    const x = W.intel.x, y = W.intel.y; ctx.strokeStyle = W.decoyT > G.time ? 'rgba(255,210,63,.8)' : 'rgba(255,138,61,.7)'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = ctx.strokeStyle; ctx.fillText(W.decoyT > G.time ? 'DECOY — THEY THINK YOU\'RE HERE' : 'THEY THINK YOU\'RE HERE', x, y - 28);
+  }
+  for (const h of W.helis) { const k = h.t < 2.5 ? 1 - h.t / 2.5 : h.t > 6.5 ? (h.t - 6.5) / 2.5 : 0; const x = h.x - k * 500, y = h.y - k * 260; ctx.save(); ctx.translate(x, y); ctx.scale(1 + k * .5, 1 + k * .5); drawHeli(0, 0, now); ctx.restore();
+    ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = h.c; ctx.fillText(h.tag, x, y + 50); }
+  if (W.strike) { const s = W.strike; ctx.strokeStyle = `rgba(255,80,40,${.6 + .3 * Math.sin(now * 10)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, 30, 0, TAU); ctx.moveTo(s.x - 44, s.y); ctx.lineTo(s.x + 44, s.y); ctx.moveTo(s.x, s.y - 44); ctx.lineTo(s.x, s.y + 44); ctx.stroke();
+    if (s.t < 0) { ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff8a3d'; ctx.fillText('STRIKE IN ' + Math.ceil(-s.t), s.x, s.y - 50); } }
+}
+let SCANPAT = null;
+function drawCCTV(now) {
+  const cv0 = G.camView; if (!cv0) return;
+  const e = cv0.e, dead = !L.enemies.includes(e) || e.off || !G.dir.power, ins = ipadInset(), W = VW - ins.x, H = VH - ins.y;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (dead) {
+    ctx.fillStyle = 'rgba(8,8,8,.86)'; ctx.fillRect(0, 0, W, H);
+    for (let k = 0; k < 420; k++) { const v = 30 + Math.random() * 150 | 0; ctx.fillStyle = `rgba(${v},${v},${v},.8)`; ctx.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 7, 1.5); }
+    ctx.font = 'bold 28px "Black Ops One",Impact,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff6b6b'; ctx.fillText('NO SIGNAL', W / 2, H / 2);
+    ctx.font = '12px "Share Tech Mono",monospace'; ctx.fillStyle = '#c8d0d8'; ctx.fillText(!G.dir.power ? 'main power is cut — restart the generator in the bunker' : !L.enemies.includes(e) ? 'this camera was destroyed' : 'camera offline', W / 2, H / 2 + 24);
+  } else {
+    if (!SCANPAT) { const c = document.createElement('canvas'); c.width = 2; c.height = 3; const g = c.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 0, 2, 1); SCANPAT = ctx.createPattern(c, 'repeat'); }
+    ctx.fillStyle = 'rgba(30,80,50,.14)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = SCANPAT; ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const yy = (now * 40) % H; ctx.fillStyle = 'rgba(200,255,220,.05)'; ctx.fillRect(0, yy, W, 18);
+  }
+  ctx.strokeStyle = 'rgba(220,240,230,.7)'; ctx.lineWidth = 2; const m = 14, l = 22;
+  for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) { ctx.beginPath(); ctx.moveTo(x, y + sy * l); ctx.lineTo(x, y); ctx.lineTo(x + sx * l, y); ctx.stroke(); }
+}
+// the camera feed's label, drawn with the HUD so it never sits under a panel
+function drawCCTVLabel(now, W, H, small) {
+  const cv0 = G.camView; if (!cv0) return;
+  const idx = camNo(cv0.e), { by, cx } = panelBox(W, small, 500), y = small || G.hudShort || IP.open && VH < 500 ? H - 14 : by + 96;
+  const t = 'REC · CAM ' + String(Math.max(idx, 0)).padStart(2, '0') + ' · ' + (roomNameAt(cv0.x, cv0.y) || 'GROUNDS') + ' · ' + ipClock() + ':' + String(Math.floor(G.time * 7) % 60).padStart(2, '0');
+  ctx.font = 'bold 12px "Share Tech Mono",monospace'; ctx.textAlign = 'center'; const tw = ctx.measureText(t).width;
+  ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(cx - tw / 2 - 22, y - 14, tw + 32, 20);
+  ctx.fillStyle = Math.sin(now * 4) > 0 ? '#ff3b3b' : '#6a1a1a'; ctx.beginPath(); ctx.arc(cx - tw / 2 - 11, y - 4, 4.5, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#e8f0ea'; ctx.fillText(t, cx + 5, y);
+}
+// the top panel in Director mode
+function drawDirPanel(now, W0, H, small) {
+  const D = G.dir; if (!D) return;
+  const { bw, bx, by, cx } = panelBox(W0, small, 500), Wd = cx * 2;
+  const army = OPS.filter(o => o.team === 'A' && o.state === 'ok'), wv = DIR_WAVES[Math.max(0, Math.min(D.wave, DIR_WAVES.length) - 1)];
+  ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(bx - 6, by - 4, bw + 12, 74);
+  ctx.textAlign = 'center'; ctx.font = 'bold 12px "Share Tech Mono",monospace';
+  if (D.phase === 'wave') { ctx.fillStyle = '#ff8a3d'; ctx.fillText('WAVE ' + D.wave + '/' + D.waves + ' · ' + wv.name + ' · ' + army.length + ' INTRUDER' + (army.length === 1 ? '' : 'S') + ' LEFT', Wd / 2, by + 10); }
+  else { ctx.fillStyle = D.t < 6 && Math.sin(now * 10) > 0 ? '#fff' : '#ffd23f'; ctx.fillText((D.wave ? 'WAVE ' + D.wave + ' DOWN · ' : 'GET READY · ') + 'WAVE ' + (D.wave + 1) + ' IN ' + fmtT(Math.max(0, D.t)), Wd / 2, by + 10); }
+  // squads
+  const sqs = [0, 1, 2, 3].filter(s => OPS.some(o => o.team === 'A' && o.sq === s && o.wave === D.wave || o.team === 'A' && o.sq === s && o.drillTeam && o.state === 'ok'));
+  const cw = sqs.length ? (bw - 8 * (sqs.length - 1)) / sqs.length : bw;
+  sqs.forEach((s, i) => {
+    const x = bx + i * (cw + 8), mem = OPS.filter(o => o.team === 'A' && o.sq === s && (o.wave === D.wave || o.drillTeam)), lead = mem.find(o => o.role === 'lead' && o.state === 'ok');
+    ctx.textAlign = 'left'; ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = lead ? (dirSees(lead) ? '#ff8a3d' : '#d6d0a0') : '#666';
+    ctx.fillText(fitText(DIR_SQUAD[s] + ' · ' + (lead ? '★ ' + lead.name : 'NO LEADER'), cw), x, by + 25);
+    mem.forEach((o, k) => { const w = Math.max(3, (cw - 3 * (mem.length - 1)) / mem.length), xx = x + k * (w + 3); ctx.fillStyle = '#2a1a10'; ctx.fillRect(xx, by + 30, w, 5); if (o.state === 'ok') { ctx.fillStyle = o.markT > G.time ? '#ff3b3b' : o.role === 'lead' ? '#ffb070' : '#c86a30'; ctx.fillRect(xx, by + 30, w * clamp(o.hp / o.maxhp, 0, 1), 5); } });
+  });
+  if (!sqs.length) { ctx.textAlign = 'center'; ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = '#9aa58e'; ctx.fillText(D.wave ? 'Restock at the bunker locker · call backup on the red phone (bunker)' : 'Open the iPad (' + padKey() + '): cameras, guards, PA, codes · decide: HQ or bunker?', Wd / 2, by + 30); }
+  // status line
+  const st = [];
+  st.push('BLACK ×' + D.black + (D.blackOn ? ' (ON)' : ''));
+  for (const b of D.backups) if (!b.done) st.push(BACKUP[b.k].tag + ' ' + fmtT(Math.max(0, b.at - G.time)));
+  if (!D.power) st.push('⚡ POWER CUT');
+  for (const g of [3, 4, 5]) { const dr = D.drill[g]; if (dr && gateShut(g)) st.push('DRILL ' + (g === 3 ? 'OUTER' : g === 4 ? 'INNER' : 'SAFE') + ' ' + Math.floor(dr.prog / dr.need * 100) + '%'); }
+  if (D.hqLock) st.push('HQ SEALED');
+  if (D.coffeeT > G.time) st.push('☕ ' + Math.ceil(D.coffeeT - G.time));
+  if (D.moraleT > G.time) st.push('MORALE +15%');
+  ctx.textAlign = 'center'; ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = D.blackOn ? '#c070ff' : '#9fb0bf'; ctx.fillText(fitText(st.join('  ·  '), bw), Wd / 2, by + 50);
+  ctx.fillStyle = '#e9eee0'; ctx.font = 'bold 11px "Share Tech Mono",monospace'; ctx.fillText(fitText(objective(), bw), Wd / 2, by + 65);
+}
+function dirObjective() {
+  const D = G.dir; if (!D) return '';
+  if (P.dead) return 'The Director is down';
+  if (D.blackOn) return D.drillTeam ? 'CODE BLACK — stop the drill team! The JAMMER buys you 12s' : 'CODE BLACK — bunker sealed. A breach team is on its way';
+  if (!D.power) return 'POWER CUT — restart the bunker generator for your cameras';
+  if (D.phase === 'prep') return 'First wave in ' + Math.ceil(D.t) + 's — open your iPad (' + padKey() + '): cameras, guards, codes';
+  if (D.phase === 'break') return 'Next wave in ' + Math.ceil(D.t) + 's — restock, heal and call backup in the bunker';
+  const near = OPS.some(o => o.team === 'A' && o.state === 'ok' && Math.hypot(o.x - P.x, o.y - P.y) < 700);
+  return near ? 'They\'re close! Bodyguards on you — or get to the bunker: CODE BLACK' : 'Find them on the cameras and MARK them — your guards do the rest';
+}
+
+// --------- odds and ends
+const otherSqSpotted = sq => !!(G.spottedSq && G.spottedSq.some((s, i) => s && i !== sq)); // another intruder squad is in a firefight
+// backup that hunts on its own (everyone but the Secret Service, who stay on the Director)
+function backupGoal(o, t) {
+  const mates = OPS.filter(x => x.backup === o.backup && x.state === 'ok'), k = Math.max(0, mates.indexOf(o)), off = [[0, 0], [30, 22], [-30, 22], [22, -30], [-22, -30], [0, 40]][k % 6];
+  const reach = o.weapon === 'sniper' ? 720 : o.weapon === 'shotgun' ? 180 : 320;
+  if (t && Math.hypot(t.x - o.x, t.y - o.y) < reach && sightLine(o.x, o.y, t.x, t.y)) return { x: o.x, y: o.y, hold: true };
+  let best = null, bd = 1e9;
+  for (const a of OPS) if (a.team === 'A' && a.state === 'ok') {
+    const known = a.markT > G.time || G.time - (a.spottedT || -99) < 8 || a.sniffT > G.time, d = Math.hypot(a.x - o.x, a.y - o.y);
+    if ((known || d < 1400) && d + (known ? 0 : 600) < bd) { bd = d + (known ? 0 : 600); best = a; }
+  }
+  if (best) { const gx = best.x + off[0], gy = best.y + off[1]; return solidAt(gx, gy) ? { x: best.x, y: best.y } : { x: gx, y: gy }; }
+  if (!P.dead) { const a = G.time * .2 + k * 1.2, gx = P.x + Math.cos(a) * 110, gy = P.y + Math.sin(a) * 110; return solidAt(gx, gy) ? { x: P.x + off[0], y: P.y + off[1] } : { x: gx, y: gy }; }
+  return { x: o.x, y: o.y, hold: true };
+}
+// a camera in Director mode: it doesn't call a code by itself, it tells YOU and the guards near the feed
+function dirCamSpot(cam, h) {
+  cam.sus = .6; h.spottedT = G.time;
+  const n = camNo(cam), where = roomNameAt(h.x, h.y) || 'the grounds';
+  if (G.time - (cam.repT || -99) > 15) {
+    cam.repT = G.time; sfx('spot');
+    msg('📹 CAM ' + String(n).padStart(2, '0') + ': MOVEMENT — ' + where + (IP.open ? '' : ' (' + padKey() + ' → CAMS)'), '#ff8a3d');
+    dirLog('Camera ' + n + ' caught ' + (h.name || 'someone') + ' at ' + where, '#ff8a3d');
+  }
+  for (const o of L.enemies) if (dirUnit(o) && !ETYPES[o.type].post && !o.station && !o.dirOrder && o.state !== 'combat' && !o.sleep && Math.hypot(o.x - h.x, o.y - h.y) < 520) { o.state = 'search'; o.searchT = 0; o.sus = 1; o.invX = h.x; o.invY = h.y; guardPathTo(o, h.x, h.y); }
+}
+function dirMenu() {
+  G.state = 'menu'; stopSiren(); G.menuFn = dirMenu; closeIpad();
+  const d = G.xdiff || 2;
+  showScreen(`<div class="card"><h2 style="color:#d6a93c">★ THE DIRECTOR</h2>
+    <p class="sub">Tonight you run Fort Irongate — and somebody is coming to kill you. <b>${DIR_WAVE_COUNT[d]} waves</b> of intruders cut through the fence from every side.
+    You have <b>two bodyguards</b>, every guard, dog handler and camera on the base, and an <b style="color:#4fd8ff">iPad</b> (TAB / PAD): watch any camera, tap guards to select them and send them anywhere, <b>mark</b> intruders, release the dogs, make <b>PA announcements</b>, change the alert code and shut the blast doors.<br>
+    When it goes bad, run for the <b>BUNKER</b> (north-west corner): shut the blast doors, go <b style="color:#c070ff">CODE BLACK</b> (twice per shift, only once they're close) and pick up the red phone — the <b style="color:#7fb2ff">Secret Service</b>, the <b style="color:#ffd23f">FBI</b>, the <b style="color:#d8d8d8">CIA</b>, <b style="color:#9bd36a">the Governor</b> and <b style="color:#e0b070">the General</b> each send different help. It takes a while to get there. And the intruders bring drills.</p>
+    <div class="lbl">DIFFICULTY</div><div>${diffButtons(d, 'xdiff')}</div>
+    <div style="margin:8px 0;font-size:12px;color:#9aa58e">${DIR_WAVE_COUNT[d]} waves · intruder leaders <span style="color:${TIERS[d].color}">${TIERS[d].name}</span> · their troops one level lower</div>
+    <button class="btn" data-act="dirstart">★ Start the shift</button><button class="btn alt" data-act="menu">Back</button></div>`, ACTIONS.dirstart);
+}
+// phones: a quick tap on the live view (with the iPad open) is an order, a drag on the left side still walks you
+function ipadTouchStart(e) {
+  IP.taps = IP.taps || {};
+  for (const t of e.changedTouches) { const p = tpos(t); IP.taps[t.identifier] = { x: p.x, y: p.y, t: performance.now() }; }
+}
+function ipadTouchMove(t, p) {
+  const s = IP.taps && IP.taps[t.identifier]; if (!s) return false;
+  if (Math.hypot(p.x - s.x, p.y - s.y) > 14) {
+    delete IP.taps[t.identifier];
+    if (!touch.move && s.x < (VW - ipadInset().x) * .5) touch.move = { id: t.identifier, ox: s.x, oy: s.y, x: p.x, y: p.y };
+  }
+  return true;
+}
+function ipadTouchEnd(t) {
+  const s = IP.taps && IP.taps[t.identifier]; if (!s) return;
+  delete IP.taps[t.identifier];
+  if (performance.now() - s.t < 700 && G.state === 'play' && G.mode === 'dir') { const cam = camera(true); dirClick(cam.x + s.x / ZOOM, cam.y + s.y / ZOOM); }
+}
+
 function frame(t) {
   const dt = clamp((t - last) / 1000, 0, .05); last = t; // never negative: starting a sector can stamp `last` a hair after this frame's timestamp
   if (G.cmdOpen && (G.state !== 'play' || (G.armoury && (P.dead || Math.hypot(G.armoury.x - P.x, G.armoury.y - P.y) > 90)))) closeCmd(); // no menus left hanging over other screens
@@ -4619,13 +5794,14 @@ function frame(t) {
   else if (G.state === 'dying') {
     G.dieT -= dt; G.shake = Math.max(0, G.shake - dt * 30);
     for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .92; p.vy *= .92; if (p.life <= 0) particles.splice(i, 1); }
-    if (G.dieT <= 0) deathScreen();
+    if (G.dieT <= 0) { if (G.mode === 'dir' && G.dir) dirEnd(false); else deathScreen(); }
   }
+  if (IP.open) ipadTick(dt);
   updateSiren();
   render();
   requestAnimationFrame(frame);
 }
-window.IRON = { G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; } };
+window.IRON = { G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; } };
 menu();
 requestAnimationFrame(frame);
 </script>
