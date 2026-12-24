@@ -3857,6 +3857,7 @@ function hbar(x, y, w, v, max, c, label) {
   ctx.fillStyle = '#fff'; ctx.font = 'bold 11px "Share Tech Mono",monospace'; ctx.textAlign = 'left'; ctx.fillText(label, x + 6, y + 13);
 }
 function drawHUD(now) {
+  if (G.mode === 'dir' && G.dir && G.dir.storm) drawStorm(now); // weather goes over the world, under the HUD
   const A = ALERTS[G.alert], short = VH < 500 && VW > VH, small = VW < 640, u = small ? .8 : short ? .66 : 1; G.hudShort = short && !small; // phones held sideways: a smaller HUD, panels squeezed between the left column and the minimap
   ctx.setTransform(DPR * u, 0, 0, DPR * u, SAFE.l * DPR, SAFE.t * DPR);
   const ins = ipadInset(), W = (VW - SAFE.l - SAFE.r - ins.x) / u, H = (VH - SAFE.t - SAFE.b - ins.y) / u; // the iPad takes part of the screen
@@ -4036,6 +4037,7 @@ function drawMinimap(W, small) {
     for (const e of L.enemies) { const on = sel && sel.includes(e); dot(e.x, e.y, on ? '#ffffff' : '#5d8a3a', on ? 2 : 1); }
     for (const o of OPS) if (o.team === 'A' && o.state === 'ok' && (G.time - (o.spottedT || -99) < 4 || o.sniffT > G.time || o.markT > G.time)) { const tx = o.x / TS - wx, ty = o.y / TS - wy; if (tx < 0 || ty < 0 || tx > vw || ty > vh) continue; ctx.fillStyle = o.markT > G.time ? '#ff3b3b' : '#ff8a3d'; ctx.beginPath(); ctx.arc(x0 + tx * sc, y0 + ty * sc, 3.5 + Math.sin(performance.now() / 120), 0, TAU); ctx.fill(); }
   }
+  if (G.mode === 'dir' && G.dir) dirEventDots(dot);
   for (const o of OPS) if (o.team === P.team && o.state !== 'dead') dot(o.x, o.y, o.state === 'down' ? '#ff8a3d' : o.backup ? (BACKUP[o.backup] || {}).color || '#9fd0ff' : G.mode === 'op' ? '#7fe0d0' : '#d6d0a0', 2);
   const pr = 3 + Math.sin(performance.now() / 150) * .8;
   if (K9 && K9.state !== 'dead') dot(K9.x, K9.y, K9.state === 'ok' ? '#c8a070' : '#ff8a3d', 2);
@@ -4459,6 +4461,177 @@ function drawDrone(now, inView) {
   ctx.fillStyle = Math.sin(now * 9) > 0 ? '#ff3b3b' : '#4a0a0a'; ctx.beginPath(); ctx.arc(0, -6, 1.8, 0, TAU); ctx.fill();
   ctx.restore();
   ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#4fd8ff'; ctx.fillText('RECON DRONE', p.x, p.y - 26);
+}
+
+/* ================= SHIFT EVENTS (Director): something happens in every break between waves ================= */
+const DIR_EVENTS = {
+  drop:   { name: 'SUPPLY DROP',     color: '#ffd23f', sub: 'A cargo chopper is dropping a crate on the north HELIPAD — walk over it, or send a guard' },
+  intel:  { name: 'INTEL LEAK',      color: '#4fd8ff', sub: 'We cracked their radio — we know where the next wave comes in' },
+  storm:  { name: 'STORM FRONT',     color: '#9fb0ff', sub: 'Rain and lightning all next wave — the cameras see less, and so do they' },
+  convoy: { name: 'FRIENDLY CONVOY', color: '#9bd36a', sub: 'A National Guard patrol heard the shooting — 3 soldiers at the main gate in 40s' },
+  k9:     { name: 'FRESH K9 TEAMS',  color: '#c8a070', sub: 'The kennels just sent two more dog teams out on patrol' },
+  pizza:  { name: 'PIZZA NIGHT',     color: '#ff8a3d', sub: 'The mess hall sent pizza — every guard fights harder next wave' },
+};
+// a break just started: pick an event nobody has seen yet this shift (announced once the "wave down" banner is gone)
+function dirEventRoll() {
+  const W = G.dir; if (!W || W.wave >= W.waves) return;
+  W.evUsed = W.evUsed || [];
+  let pool = Object.keys(DIR_EVENTS).filter(k => !W.evUsed.includes(k));
+  if (W.crate && !W.crate.got) pool = pool.filter(k => k !== 'drop'); // one crate at a time
+  if (!pool.length) return;
+  const k = pool[Math.floor(Math.random() * pool.length)];
+  W.evUsed.push(k); W.evPend = { k, at: G.time + 3.4 };
+}
+function dirEventFire(k) {
+  const W = G.dir, E = DIR_EVENTS[k]; let sub = E.sub;
+  W.evNow = k;
+  switch (k) {
+    case 'drop': {
+      const base = tileC(57, 16), p = nearFloor(base.x + rand(-90, 90), base.y + rand(-50, 50), 3);
+      W.helis.push({ x: p.x, y: p.y - 40, t: 0, c: E.color, tag: 'CARGO' });
+      W.crate = { x: p.x, y: p.y, drop: G.time + 3, land: G.time + 4.6, got: false, landed: false };
+      break;
+    }
+    case 'intel': {
+      const wv = DIR_WAVES[Math.min(W.wave, DIR_WAVES.length - 1)];
+      const pool = DIR_ENTRIES.slice().sort(() => Math.random() - .5);
+      if (wv.loud && !pool.slice(0, 2).some(e => e.name === 'MAIN GATE')) pool.unshift(DIR_ENTRIES.find(e => e.name === 'MAIN GATE'));
+      W.nextPool = pool;
+      const ins = wv.squads.map((n, sq) => pool[sq % pool.length]);
+      W.intelMarks = ins.map(e => ({ ...tileC(...e.spawn), name: e.name }));
+      sub = 'NEXT WAVE COMES IN AT: ' + ins.map(e => e.name).join(' + ') + ' — get your guards there first';
+      break;
+    }
+    case 'storm': W.storm = { wave: W.wave + 1, boltT: G.time + rand(2, 4), flash: 0, bolt: null }; L.camX = (L.camX || 1) * .7; break;
+    case 'convoy': W.convoyAt = G.time + 40; break;
+    case 'k9': addK9Teams(2); break;
+    case 'pizza': W.moraleT = Math.max(W.moraleT || 0, G.time + Math.max(0, W.t) + 80); break;
+  }
+  banner('SHIFT EVENT: ' + E.name, sub.toUpperCase(), E.color, 3.4); sfx('radio');
+  dirLog('SHIFT EVENT — ' + E.name + ': ' + sub, E.color); ipadDirty();
+}
+// every frame of the Director's shift
+function dirEventTick(dt) {
+  const W = G.dir;
+  if (W.evPend && G.time >= W.evPend.at) { const k = W.evPend.k; W.evPend = null; if (W.phase === 'break') dirEventFire(k); }
+  // the crate: lands, then whoever you send (or you) picks it up
+  const c = W.crate;
+  if (c && !c.got && G.time >= c.land) {
+    if (!c.landed) {
+      c.landed = true; burst(c.x, c.y, '#c8b890', 18, 130, .7, 4); sfx('door');
+      cine({ key: 'drop', focus: { x: c.x, y: c.y }, title: 'SUPPLY DROP', sub: 'Armor, ammo and grenades on the north helipad', color: '#ffd23f', dur: 1.7, zoom: 1.25, slow: .6, gap: 0, tag: '◆ SHIFT EVENT' });
+    }
+    let who = !P.dead && Math.hypot(P.x - c.x, P.y - c.y) < 32 ? P : null;
+    if (!who) who = OPS.find(o => o.team === 'D' && o.state === 'ok' && Math.hypot(o.x - c.x, o.y - c.y) < 30);
+    if (!who) who = L.enemies.find(e => e.dirOrder && dirUnit(e) && Math.hypot(e.x - c.x, e.y - c.y) < 30); // a guard you sent
+    if (who) dirCrateGet(who);
+  }
+  if (W.convoyAt && G.time >= W.convoyAt) { W.convoyAt = 0; dirConvoy(); }
+  // the storm: lightning now and then
+  const s = W.storm;
+  if (s) {
+    s.flash = Math.max(0, s.flash - dt);
+    if (G.time >= s.boltT) {
+      s.boltT = G.time + rand(6, 13); s.flash = .32; sfx('boom', .28);
+      const x0 = rand(.15, .85), pts = [[x0, 0]]; let x = x0; for (let y = .08; y < .62; y += rand(.05, .1)) { x += rand(-.06, .06); pts.push([x, y]); }
+      s.bolt = pts;
+    }
+  }
+}
+// a new break: the storm from last wave blows over
+function dirStormEnd() {
+  const W = G.dir, s = W.storm; if (!s || W.wave < s.wave) return;
+  W.storm = null; L.camX = (L.camX || 1) / .7;
+  msg('⛅ The storm passed — the cameras see clearly again', '#9fb0ff');
+}
+function dirCrateGet(who) {
+  const W = G.dir, c = W.crate; c.got = true;
+  P.armor = Math.min(200, (P.armor || 0) + 60); P.hp = P.maxhp;
+  const add = { smg: 120, rifle: 120, shells: 16, sniper: 10, rockets: 1 };
+  for (const k in add) if (P.ammo[k] > 0 || (k === 'rifle' && (P.weapons.rifle || P.weapons.lmg)) || (k === 'rockets' && P.weapons.rpg) || (k === 'sniper' && P.weapons.sniper)) P.ammo[k] = (P.ammo[k] || 0) + add[k];
+  if (P.ammo.sniper > SNIPER_MAX) P.ammo.sniper = SNIPER_MAX; // never more than 5 sniper rounds
+  for (const g of ['frag', 'smoke', 'flash']) P.gadgets[g] = (P.gadgets[g] || 0) + 1;
+  for (const o of OPS) if (o.team === 'D' && o.bodyguard && o.state === 'ok') o.hp = o.maxhp;
+  burst(c.x, c.y, '#ffd23f', 20, 140, .6, 3); sfx('pick');
+  const by = who === P ? 'You cracked it open' : (who.name || ETYPES[who.type].name) + ' grabbed it and radioed it in';
+  msg('📦 SUPPLY CRATE — ' + by + ': +60 armor, full health, ammo, a grenade of each kind — bodyguards patched up', '#ffd23f');
+  dirLog('📦 Supply crate collected (' + (who === P ? 'by the Director' : 'by ' + (who.name || ETYPES[who.type].name)) + ').', '#ffd23f'); ipadDirty();
+}
+function dirConvoy() {
+  const B = BACKUP.ng, at = tileC(60, 77), names = ['PFC REYNA', 'SPC DOYLE', 'SGT WEBB'], kit = ['rifle', 'lmg', 'shotgun'];
+  for (let i = 0; i < 3; i++) {
+    const a = i / 3 * TAU, p = nearFloor(at.x + Math.cos(a) * 46, at.y + Math.sin(a) * 46, 3);
+    const o = makeOp(names[i], 'D', 'escort', 3, p.x, p.y, kit[i]);
+    o.backup = 'ng'; o.maxhp = o.hp = Math.round(o.maxhp * 1.25); o.armorX = .12; o.freeHunt = true;
+    if (o.weapon === 'shotgun') { o.pellets = 5; o.rateX = 4.5; o.dmgX = 1; }
+    if (o.weapon === 'lmg') o.rateX = .65;
+    collide(o); OPS.push(o); burst(o.x, o.y, B.color, 10, 120, .5, 3);
+  }
+  banner('FRIENDLY CONVOY ON SITE', '3 NATIONAL GUARD SOLDIERS THROUGH THE MAIN GATE — NO CALL NEEDED', B.color, 3); sfx('ok');
+  dirLog('A National Guard patrol joined the fight (main gate).', B.color);
+  cine({ key: 'convoy', focus: at, title: 'FRIENDLY CONVOY', sub: 'A Guard patrol heard the shooting — 3 soldiers', color: B.color, dur: 1.8, zoom: 1.2, slow: .6, gap: 0, tag: '◆ SHIFT EVENT' });
+  ipadDirty();
+}
+// the iPad's codes tab: what's going on this shift
+function dirEventCardHTML() {
+  const W = G.dir, k = W.evNow, c = W.crate;
+  const crate = c && c.landed && !c.got && k !== 'drop' ? '<div class="iprow"><span class="grow">📦 The supply crate is still sitting on the helipad</span></div>' : '';
+  if (!k && !W.evPend) return crate ? `<div class="ipcard"><div class="iph">SHIFT EVENT</div>${crate}</div>` : '';
+  if (!k) return `<div class="ipcard"><div class="iph">SHIFT EVENT</div><div class="iprow"><span class="grow">Incoming on the radio…</span></div>${crate}</div>`;
+  const E = DIR_EVENTS[k];
+  const st = k === 'drop' ? (c && c.got ? 'collected ✓' : c && c.landed ? '<b style="color:#ffd23f">on the helipad — go get it, or select a guard and tap the crate</b>' : 'chopper inbound') :
+    k === 'intel' ? (W.intelMarks ? 'next wave in at <b>' + W.intelMarks.map(m => esc(m.name)).join(' + ') + '</b>' : 'used') :
+    k === 'storm' ? (W.storm ? '<b style="color:#9fb0ff">raging</b> — cameras at 70%, intruders see less too' : 'blew over') :
+    k === 'convoy' ? (W.convoyAt ? 'arriving in ' + Math.max(0, Math.ceil(W.convoyAt - G.time)) + 's' : 'on site') :
+    k === 'k9' ? 'two more dog teams on patrol' :
+    W.moraleT > G.time ? '<b style="color:#ff8a3d">guards fired up</b> · ' + Math.ceil(W.moraleT - G.time) + 's' : 'eaten';
+  return `<div class="ipcard"><div class="iph" style="color:${E.color}">SHIFT EVENT · ${E.name}</div><div class="iprow"><span class="grow">${st}</span></div>${crate}</div>`;
+}
+// world: the crate and the leaked entry points
+function drawDirEvents(now) {
+  const W = G.dir;
+  if (W.intelMarks && W.phase === 'break') for (const m of W.intelMarks) {
+    const pu = (now * .9) % 1; ctx.strokeStyle = `rgba(255,59,59,${(1 - pu) * .8})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(m.x, m.y, 20 + pu * 70, 0, TAU); ctx.stroke();
+    ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff6b6b'; ctx.fillText('⚠ THEY COME IN HERE · ' + m.name, m.x, m.y - 30);
+  }
+  const c = W.crate; if (!c || c.got || G.time < c.drop) return;
+  const k = clamp((G.time - c.drop) / (c.land - c.drop), 0, 1), y = c.y - (1 - k) * 70;
+  ctx.fillStyle = `rgba(0,0,0,${.12 + .28 * k})`; ctx.beginPath(); ctx.ellipse(c.x, c.y + 7, 9 + 5 * k, 4 + 2 * k, 0, 0, TAU); ctx.fill();
+  if (k < 1) { // under its parachute
+    ctx.strokeStyle = 'rgba(235,235,235,.75)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(c.x - 9, y - 8); ctx.lineTo(c.x - 19, y - 32); ctx.moveTo(c.x + 9, y - 8); ctx.lineTo(c.x + 19, y - 32); ctx.moveTo(c.x, y - 8); ctx.lineTo(c.x, y - 34); ctx.stroke();
+    ctx.fillStyle = '#e8e2c8'; ctx.beginPath(); ctx.ellipse(c.x, y - 33, 24, 12, 0, Math.PI, TAU); ctx.fill();
+    ctx.fillStyle = '#d6a93c'; ctx.beginPath(); ctx.ellipse(c.x, y - 33, 8, 12, 0, Math.PI, TAU); ctx.fill();
+  }
+  ctx.fillStyle = '#8a6a3a'; ctx.fillRect(c.x - 10, y - 9, 20, 17); ctx.strokeStyle = '#4a3418'; ctx.lineWidth = 2; ctx.strokeRect(c.x - 10, y - 9, 20, 17);
+  ctx.beginPath(); ctx.moveTo(c.x - 10, y - 9); ctx.lineTo(c.x + 10, y + 8); ctx.moveTo(c.x + 10, y - 9); ctx.lineTo(c.x - 10, y + 8); ctx.stroke();
+  ctx.fillStyle = '#ffd23f'; ctx.fillRect(c.x - 3, y - 2, 6, 3);
+  if (k >= 1) {
+    const pu = (now * 1.1) % 1; ctx.strokeStyle = `rgba(255,210,63,${(1 - pu) * .75})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.x, c.y, 16 + pu * 44, 0, TAU); ctx.stroke();
+    ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd23f'; ctx.fillText('SUPPLY CRATE', c.x, c.y - 22);
+  }
+}
+// minimap: the crate and the leaked entries blink
+function dirEventDots(dot) {
+  const W = G.dir, on = Math.floor(performance.now() / 300) % 2;
+  if (W.crate && W.crate.landed && !W.crate.got) dot(W.crate.x, W.crate.y, on ? '#ffd23f' : '#8a6a3a', 3);
+  if (W.intelMarks && W.phase === 'break' && on) for (const m of W.intelMarks) dot(m.x, m.y, '#ff3b3b', 3);
+}
+// screen: the storm (rain, a darker sky, lightning)
+function drawStorm(now) {
+  const s = G.dir && G.dir.storm; if (!s) return;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = 'rgba(8,14,32,.2)'; ctx.fillRect(0, 0, VW, VH);
+  ctx.strokeStyle = 'rgba(170,190,235,.32)'; ctx.lineWidth = 1; ctx.beginPath();
+  const n = Math.min(170, Math.round(VW * VH / 6500));
+  for (let i = 0; i < n; i++) {
+    const sp = 700 + (i * 37 % 5) * 90, x = ((i * 97.31 + now * 70) % (VW + 40)) - 20, y = ((i * 61.7 + now * sp) % (VH + 40)) - 20;
+    ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 15);
+  }
+  ctx.stroke();
+  if (s.flash > 0) {
+    ctx.fillStyle = `rgba(215,225,255,${Math.min(.4, s.flash * 1.4)})`; ctx.fillRect(0, 0, VW, VH);
+    if (s.bolt && s.flash > .18) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); s.bolt.forEach(([x, y], i) => i ? ctx.lineTo(x * VW, y * VH) : ctx.moveTo(x * VW, y * VH)); ctx.stroke(); }
+  }
 }
 
 /* ================= K9 PARTNER (Dog Handler class) ================= */
@@ -5081,7 +5254,7 @@ function dirSpawnWave() {
   W.wave++; W.phase = 'wave'; W.pingT = 6; W.lostT = 0;
   OPS = OPS.filter(o => o.team !== 'A' || o.state === 'ok'); // clear the old bodies' records
   SQ.orders = [{ kind: 'follow' }, { kind: 'follow' }, { kind: 'follow' }, SQ.orders[3] || { kind: 'follow' }];
-  const pool = DIR_ENTRIES.slice().sort(() => Math.random() - .5);
+  const pool = W.nextPool || DIR_ENTRIES.slice().sort(() => Math.random() - .5); W.nextPool = null; W.intelMarks = null; // leaked intel: the entries were picked in the break
   if (wv.loud && !pool.slice(0, 2).some(e => e.name === 'MAIN GATE')) pool.unshift(DIR_ENTRIES.find(e => e.name === 'MAIN GATE')); // the loud ones blow the main gate
   const used = [], tierB = clamp(G.diff + wv.tier, 1, 4);
   wv.squads.forEach((n, sq) => {
@@ -5100,7 +5273,7 @@ function dirSpawnWave() {
   banner('WAVE ' + W.wave + ' / ' + W.waves + ' — ' + wv.name, total + ' INTRUDERS · ' + wv.sub.toUpperCase() + ' · IN AT: ' + used.join(' + '), '#ff8a3d', 3.6);
   sfx('alarm'); dirLog('WAVE ' + W.wave + ': ' + wv.name + ' — ' + total + ' intruders, in at ' + used.join(' + '), '#ff8a3d');
   if (used.includes('MAIN GATE') && gateShut(0)) msg('They\'re setting charges on the MAIN GATE', '#ff3b3b');
-  if (wv.loud) { const lv = L; setTimeout(() => { if (L === lv && G.state === 'play' && G.alert !== 'BLACK') { G.alert = G.alert === 'RED' ? 'RED' : 'YELLOW'; setAlert('RED', 'WAVE ' + W.wave + ' IS COMING IN LOUD'); } }, 3000); }
+  if (wv.loud) W.loudAt = G.time + 3; // game time, like the blackout
   if (wv.blackout) W.cutAt = G.time + 9; // game time: a pause or a cutscene never skips or rushes the blackout
   if (W.wave === 1) cine({ key: 'w1', focus: base0(used[0]), title: 'CONTACT', sub: 'Wave 1 is cutting through the ' + used[0].toLowerCase(), color: '#ff8a3d', dur: 2, zoom: 1, slow: .6, gap: 0 });
 }
@@ -5126,6 +5299,8 @@ function dirUpdate(dt) {
   const army = OPS.filter(o => o.team === 'A' && o.state === 'ok');
   if (W.cutAt && G.time >= W.cutAt) { W.cutAt = 0; if (W.power && army.length) powerCut(); }
   if (W.upsAt && G.time >= W.upsAt) { W.upsAt = 0; if (!W.power) { powerOn(); msg('🔋 BACKUP BATTERIES: cameras are back', '#ffd23f'); } }
+  if (W.loudAt && G.time >= W.loudAt) { W.loudAt = 0; if (G.alert !== 'BLACK') { G.alert = G.alert === 'RED' ? 'RED' : 'YELLOW'; setAlert('RED', 'WAVE ' + W.wave + ' IS COMING IN LOUD'); } }
+  dirEventTick(dt);
   // waves
   if (W.phase === 'prep' || W.phase === 'break') {
     const before = Math.ceil(W.t); W.t -= dt;
@@ -5138,6 +5313,7 @@ function dirUpdate(dt) {
       banner('WAVE ' + W.wave + ' DOWN', 'NEXT WAVE IN 28s · restock at the bunker armory locker · call backup from the red phone', '#3ddc84', 3);
       sfx('ok'); dirLog('Wave ' + W.wave + ' wiped out. 28 seconds to the next one.', '#3ddc84');
       if (G.alert === 'RED' && !W.blackOn) lowerAlert('YELLOW', 'Wave down — CODE YELLOW');
+      W.evNow = null; dirStormEnd(); dirEventRoll();
     }
   }
   // a squad that lost its leader promotes the toughest man left
@@ -5150,7 +5326,7 @@ function dirUpdate(dt) {
   // where the intruders think you are
   if ((W.intelT -= dt) <= 0) {
     W.intelT = .35;
-    const sees = !P.dead && army.find(o => Math.abs(o.x - P.x) < 760 && Math.abs(o.y - P.y) < 760 && Math.hypot(o.x - P.x, o.y - P.y) < 720 && sightLine(o.x, o.y, P.x, P.y));
+    const sees = !P.dead && army.find(o => Math.abs(o.x - P.x) < 760 && Math.abs(o.y - P.y) < 760 && Math.hypot(o.x - P.x, o.y - P.y) < (W.storm ? 480 : 720) && sightLine(o.x, o.y, P.x, P.y)); // in a storm they can't see as far
     if (sees) { W.intel = { x: P.x, y: P.y, t: G.time, seen: true }; W.lostT = 0; if (G.time - (W.seenMsgT || -99) > 12) { W.seenMsgT = G.time; msg('⚠ ' + sees.name + ' HAS EYES ON YOU, DIRECTOR', '#ff3b3b'); sfx('spot'); } }
     // they got to where they thought you were and you're not there: their tracker narrows it down sooner
     const lead = army.find(o => o.role === 'lead' && Math.hypot(o.x - W.intel.x, o.y - W.intel.y) < 80);
@@ -5692,7 +5868,7 @@ function ipadCodesHTML() {
       <div class="iprow"><span class="grow">MAIN POWER · ${W.power ? '<b style="color:#3ddc84">ON</b>' : '<b style="color:#ff6b6b">CUT</b> — restart the generator (bunker, generator room)'}</span></div>
       <div class="iprow"><span class="grow">DRILL JAMMER · ${W.jamT > G.time ? '<b style="color:#4fd8ff">JAMMING ' + Math.ceil(W.jamT - G.time) + 's</b>' : W.jamCd > G.time ? 'recharging ' + Math.ceil(W.jamCd - G.time) + 's' : 'ready'}</span><button class="ipb sm" data-ip="jam" ${W.jamCd > G.time || !inBunker(P) ? 'disabled' : ''}>JAM</button></div>
       <div class="iprow"><span class="grow">SAFE ROOM · tunnel ${W.tunnelCd > G.time ? 'cycling ' + Math.ceil(W.tunnelCd - G.time) + 's' : '<b style="color:#3ddc84">ready</b>'} · panic button ${W.panicUsed ? 'used' : '<b style="color:#ff6b6b">armed</b>'} · heavy weapons ${W.rackUsed ? 'taken' : '<b style="color:#ffd23f">in the rack</b>'}</span></div>
-      <div class="iphint">${inBunker(P) ? 'You are in the bunker.' : 'The jammer, the red phone and CODE BLACK only work inside the bunker (north-west corner).'}</div></div>${upLv('drone') ? droneCardHTML() : ''}`;
+      <div class="iphint">${inBunker(P) ? 'You are in the bunker.' : 'The jammer, the red phone and CODE BLACK only work inside the bunker (north-west corner).'}</div></div>${dirEventCardHTML()}${upLv('drone') ? droneCardHTML() : ''}`;
 }
 // --- CALLS
 function ipadCallsHTML() {
@@ -5784,11 +5960,12 @@ function dirTunnel(c) {
   const W = G.dir, to = c.to; if (!to) return;
   if (W.tunnelCd > G.time) { msg('The hatch is still cycling — ' + Math.ceil(W.tunnelCd - G.time) + 's', '#86907a'); sfx('deny'); return; }
   W.tunnelCd = G.time + 20; W.tunnelN = (W.tunnelN || 0) + 1;
-  const dst = to.end === 'office' ? tileC(41, 43) : tileC(8, 8);
+  const office = to.end === 'office', dst = office ? tileC(41, 43) : tileC(9, 8);
+  const SPOTS = office ? [[40, 43], [42, 43], [41, 42], [41, 44], [43, 42], [43, 44], [40, 41], [42, 41], [44, 43], [45, 41]] : [[10, 8], [9, 7], [9, 9], [11, 8], [10, 7], [10, 9], [11, 7], [11, 9], [12, 8], [7, 8]];
   const crew = OPS.filter(o => o.team === 'D' && o.state === 'ok' && Math.hypot(o.x - P.x, o.y - P.y) < 260); // whoever is right next to you comes along
   burst(P.x, P.y, '#8a7a5a', 14, 90, .6, 4);
   P.x = dst.x; P.y = dst.y; P.revive = null; collide(P);
-  crew.forEach((o, k) => { const sl = slotFor(P, k, crew.length >= 3 ? 3 : 2, Math.PI / 2), q = nearFloor(sl.x, sl.y, 2); o.x = q.x; o.y = q.y; o.cov = null; o.claim = null; collide(o); });
+  crew.forEach((o, k) => { const q = tileC(...SPOTS[k % SPOTS.length]); o.x = q.x + (k >= SPOTS.length ? 8 : 0); o.y = q.y; o.cov = null; o.claim = null; collide(o); }); // they climb out right behind you
   burst(P.x, P.y, '#8a7a5a', 14, 90, .6, 4); sfx('gate'); W.fadeT = G.time + .7;
   if (W.phase === 'wave') { W.decoyT = Math.max(W.decoyT || 0, G.time + 20); W.pingT = Math.max(W.pingT, 20); W.lostT = 0; } // they don't know you moved
   msg(to.end === 'office' ? 'Up through the hatch — you\'re in your OFFICE in the HQ. They\'ll keep looking where you were.' : 'Down the tunnel — you\'re in the bunker SAFE ROOM.', '#c8a070');
@@ -5936,6 +6113,7 @@ function drawDirWorld(now, inView) {
     const x = W.intel.x, y = W.intel.y; ctx.strokeStyle = W.decoyT > G.time ? 'rgba(255,210,63,.8)' : 'rgba(255,138,61,.7)'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
     ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = ctx.strokeStyle; ctx.fillText(W.decoyT > G.time ? (W.intel.decoy ? 'DECOY — THEY THINK YOU\'RE HERE' : 'YOU SLIPPED AWAY — THEY\'RE STILL SEARCHING HERE') : 'THEY THINK YOU\'RE HERE', x, y - 28);
   }
+  drawDirEvents(now);
   for (const h of W.helis) { const k = h.t < 2.5 ? 1 - h.t / 2.5 : h.t > 6.5 ? (h.t - 6.5) / 2.5 : 0; const x = h.x - k * 500, y = h.y - k * 260; ctx.save(); ctx.translate(x, y); ctx.scale(1 + k * .5, 1 + k * .5); drawHeli(0, 0, now); ctx.restore();
     ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = h.c; ctx.fillText(h.tag, x, y + 50); }
   if (W.drone) drawDrone(now, inView);
@@ -6047,7 +6225,7 @@ function dirMenu() {
   showScreen(`<div class="card"><h2 style="color:#d6a93c">★ THE DIRECTOR</h2>
     <p class="sub">Tonight you run Fort Irongate — and somebody is coming to kill you. <b>${DIR_WAVE_COUNT[d]} waves</b> of intruders cut through the fence from every side.
     You have <b>${bgWord()}</b>, every guard, dog handler and camera on the base, and an <b style="color:#4fd8ff">iPad</b> (TAB / PAD): watch any camera, tap guards to select them and send them anywhere, <b>mark</b> intruders, release the dogs, make <b>PA announcements</b>, change the alert code and shut the blast doors.<br>
-    When it goes bad, run for the <b>BUNKER</b> (north-west corner): shut the blast doors, go <b style="color:#c070ff">CODE BLACK</b> (twice per shift, only once they're close) and pick up the red phone — the <b style="color:#7fb2ff">Secret Service</b>, the <b style="color:#ffd23f">FBI</b>, the <b style="color:#d8d8d8">CIA</b>, <b style="color:#9bd36a">the Governor</b> and <b style="color:#e0b070">the General</b> each send different help. It takes a while to get there. And the intruders bring drills. The bunker's <b>safe room</b> has a heavy weapons rack, a panic button and a secret <b>escape tunnel</b> to your office.</p>
+    When it goes bad, run for the <b>BUNKER</b> (north-west corner): shut the blast doors, go <b style="color:#c070ff">CODE BLACK</b> (twice per shift, only once they're close) and pick up the red phone — the <b style="color:#7fb2ff">Secret Service</b>, the <b style="color:#ffd23f">FBI</b>, the <b style="color:#d8d8d8">CIA</b>, <b style="color:#9bd36a">the Governor</b> and <b style="color:#e0b070">the General</b> each send different help. It takes a while to get there. And the intruders bring drills. The bunker's <b>safe room</b> has a heavy weapons rack, a panic button and a secret <b>escape tunnel</b> to your office. And every break between waves, something happens — <b>supply drops, storms, leaked intel, a friendly convoy</b>…</p>
     <div class="lbl">DIFFICULTY</div><div>${diffButtons(d, 'xdiff')}</div>
     <div style="margin:8px 0;font-size:12px;color:#9aa58e">${DIR_WAVE_COUNT[d]} waves · intruder leaders <span style="color:${TIERS[d].color}">${TIERS[d].name}</span> · their troops one level lower</div>
     ${dirUpLine()}<button class="btn" data-act="dirstart">★ Start the shift</button>${upBtn('dir')}<button class="btn alt" data-act="menu">Back</button></div>`, ACTIONS.dirstart);
@@ -6087,7 +6265,7 @@ function frame(t) {
   render();
   requestAnimationFrame(frame);
 }
-window.IRON = { G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd };
+window.IRON = { G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel };
 menu();
 requestAnimationFrame(frame);
 </script>
