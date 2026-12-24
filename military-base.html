@@ -4410,11 +4410,13 @@ function applyBaseUpgrades() {
 }
 function addK9Teams(n) { // turn a couple more patrolling guards into dog handlers
   const cand = L.enemies.filter(e => e.type === 'guard' && e.route && !e.station && !e.bodyguard && !e.sleep && !e.dog && (!P || Math.hypot(e.x - P.x, e.y - P.y) > 10 * TS));
-  for (let k = 0; k < n && cand.length; k++) {
+  let made = 0;
+  for (let k = 0; k < n && cand.length; k++, made++) {
     const e = cand.splice(Math.floor(Math.random() * cand.length), 1)[0], hk = e.maxhp / ETYPES.guard.hp;
     Object.assign(e, { type: 'handler', hp: ETYPES.handler.hp * hk, maxhp: ETYPES.handler.hp * hk, r: ETYPES.handler.r });
     const dg = makeEnemy('dog', e.x - 7, e.y + 7, null, gd()); dg.leash = e; dg.angle = e.angle; e.dog = dg; L.enemies.push(dg);
   }
+  return made;
 }
 const bgNames = () => BG_NAMES.concat(upLv('detail') >= 1 ? ['AGENT REYES'] : []);
 const bgWord = () => ['no', 'one', 'two', 'three', 'four'][bgNames().length] + ' bodyguards';
@@ -4513,7 +4515,7 @@ function dirEventFire(k) {
     }
     case 'storm': W.storm = { wave: W.wave + 1, boltT: G.time + rand(2, 4), flash: 0, bolt: null }; L.camX = (L.camX || 1) * .7; break;
     case 'convoy': W.convoyAt = G.time + 40; break;
-    case 'k9': addK9Teams(2); break;
+    case 'k9': { const n = addK9Teams(2); if (n < 2) sub = n ? 'The kennels sent a fresh dog team — one handler was free to take it' : 'The kennels sent dogs, but every handler is busy — they stay in the kennels'; break; }
     case 'pizza': W.moraleT = Math.max(W.moraleT || 0, G.time + Math.max(0, W.t) + 80); break;
   }
   banner('SHIFT EVENT: ' + E.name, sub.toUpperCase(), E.color, 3.4); sfx('radio');
@@ -4555,7 +4557,7 @@ function dirStormEnd() {
 }
 function dirCrateGet(who) {
   const W = G.dir, c = W.crate; c.got = true;
-  P.armor = Math.min(200, (P.armor || 0) + 60); P.hp = P.maxhp;
+  if (!P.dead) { P.armor = Math.min(200, (P.armor || 0) + 60); P.hp = P.maxhp; }
   const add = { smg: 120, rifle: 120, shells: 16, sniper: 10, rockets: 1 };
   for (const k in add) if (P.ammo[k] > 0 || (k === 'rifle' && (P.weapons.rifle || P.weapons.lmg)) || (k === 'rockets' && P.weapons.rpg) || (k === 'sniper' && P.weapons.sniper)) P.ammo[k] = (P.ammo[k] || 0) + add[k];
   if (P.ammo.sniper > SNIPER_MAX) P.ammo.sniper = SNIPER_MAX; // never more than 5 sniper rounds
