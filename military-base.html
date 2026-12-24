@@ -157,6 +157,9 @@ body.scr #touch{visibility:hidden}
 .upmax{flex:none;color:#ffd23f;font-size:11px;letter-spacing:2px;min-width:74px;text-align:center}
 .uphint{font-size:12px;color:#86907a;max-width:600px;margin:4px auto 10px;line-height:1.5}
 .uprow{margin:6px auto 10px;font-size:12px;color:#c8c0a0;max-width:560px;line-height:1.7}.uprow span{display:inline-block;margin:0 6px;color:#ffd23f}.uprow span.dim{color:#86907a}
+.mdl{display:grid;grid-template-columns:1fr auto;gap:2px 16px;margin-top:9px;padding-top:8px;border-top:1px dashed #6b5a2a;font-size:13px;color:#ffe9a0}
+.mdl .mdh{grid-column:1/-1;text-align:center;color:#ffd23f;letter-spacing:3px;font-size:12px;margin-bottom:3px}.mdl b{color:#ffd23f;font-weight:normal;text-align:right}
+.upmedal{margin:8px auto;max-width:420px;border:1px solid #8a6d2a;background:rgba(60,46,8,.6);color:#ffd23f;padding:8px;letter-spacing:2px;font-size:13px;animation:rkp 1s ease-in-out infinite alternate}
 </style>
 </head>
 <body>
@@ -1677,7 +1680,7 @@ function hurtOp(o, d, src) {
   if (o.hp <= 0) {
     o.hp = 0; splat(o.x, o.y, '#6a0a14', 8); sfx('die');
     if (o.team === P.team) { o.state = 'down'; o.downT = 30; msg(o.name + ' IS DOWN — get to them (E) within 30s', '#ff8a3d'); }
-    else { o.state = 'dead'; burst(o.x, o.y, '#b3122e', 30, 200, .9, 5); if (src && src.who === P) G.stats.kills++; msg(o.name + ' eliminated', '#3ddc84'); if (G.mode === 'dir' && G.dir) { G.dir.kills++; ipadDirty(); } }
+    else { o.state = 'dead'; burst(o.x, o.y, '#b3122e', 30, 200, .9, 5); if (src && src.who === P) G.stats.kills++; msg(o.name + ' eliminated', '#3ddc84'); if (G.mode === 'dir' && G.dir) { G.dir.kills++; if (src && src.who && src.who.type === 'dog' && (G.dir.dogKills = (G.dir.dogKills || 0) + 1) >= 4) medal('hounds'); ipadDirty(); } }
   }
 }
 function damageEnemy(e, dmg, src, silent) {
@@ -3188,6 +3191,7 @@ function fxTick(dt) {
   for (let i = lights.length - 1; i >= 0; i--) { lights[i].life -= dt; if (lights[i].life <= 0) lights.splice(i, 1); }
   if (!G.cine) for (let i = G.msgs.length - 1; i >= 0; i--) { G.msgs[i].life -= dt; if (G.msgs[i].life <= 0) G.msgs.splice(i, 1); }
   if (G.banner && !G.cine) { G.banner.life -= dt; if (G.banner.life <= 0) G.banner = null; }
+  if (!G.banner && !G.cine && G.medalQ && G.medalQ.length) { const m = G.medalQ.shift(); banner('🎖 MEDAL: ' + m.name, m.what.toUpperCase() + ' · +' + m.m + ' MERIT', '#ffd23f', 3.4); sfx('ok'); }
   G.shake = Math.max(0, G.shake - dt * 30);
 }
 function updateBullets(dt) {
@@ -3236,7 +3240,7 @@ function updateBullets(dt) {
 function startOp(i, diff) {
   closeIpad(); G.camView = null;
   hideScreen(); closePanel();
-  G.mode = 'op'; G.awarded = false; G.level = i; G.diff = diff; G.stats = newStats(); G.msgs = []; G.meltdown = 0; G.calm = 0; G.shake = 0; G.spawnT = 5; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.lastContact = 0; G.flashT = 0; G.time = 0;
+  G.mode = 'op'; G.awarded = false; G.runMedals = []; G.medalQ = []; G.rank0 = rankOf(SAVE.total); G.level = i; G.diff = diff; G.stats = newStats(); G.msgs = []; G.meltdown = 0; G.calm = 0; G.shake = 0; G.spawnT = 5; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.lastContact = 0; G.flashT = 0; G.time = 0;
   bullets = []; particles = []; grenades = []; floaters = []; lights = []; smokes = [];
   const def = LEVELS[i];
   L = buildLevel(def, null, GDIFF[diff]);
@@ -3311,7 +3315,7 @@ function defSpot(minD) {
 function startDef(i, diff, carry) {
   hideScreen(); closePanel(); closeIpad(); G.camView = null;
   G.mode = 'def'; G.level = i; G.diff = diff; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.reinfT = 0; G.lastContact = 0; G.flashT = 0; G.time = 0;
-  if (!carry) { G.awarded = false; G.stats = newStats(); G.dealt = 0; G.lost = 0; G.deaths = 0; G.defStart = performance.now(); G.defDeep = null; G.defMin = 65535; G.deepT = 0; }
+  if (!carry) { G.awarded = false; G.runMedals = []; G.medalQ = []; G.rank0 = rankOf(SAVE.total); G.stats = newStats(); G.dealt = 0; G.lost = 0; G.deaths = 0; G.defStart = performance.now(); G.defDeep = null; G.defMin = 65535; G.deepT = 0; }
   G.msgs = []; G.meltdown = 0; G.calm = 0; G.shake = 0; G.spawnT = 5;
   bullets = []; particles = []; grenades = []; floaters = []; lights = []; smokes = [];
   const def = LEVELS[i];
@@ -3415,6 +3419,7 @@ function defEnd(win, reason) {
   G.state = win ? 'dwin' : 'dlose'; stopSiren(); sfx(win ? 'ok' : 'alarm');
   const T = TIERS[G.diff], tm = Math.floor((performance.now() - (G.defStart || performance.now())) / 1000);
   const down = OPS.filter(o => o.team === 'A' && o.state !== 'ok').length;
+  if (!G.awarded) { if (win) medal('hold'); const all = OPS.filter(o => o.team === 'A').length; if (all && down >= all) medal('sweep'); }
   showScreen(`<div class="card"><h2 style="color:${win ? '#3ddc84' : '#ff3b3b'}">${win ? 'BASE DEFENDED' : 'THEY GOT AWAY'}</h2>
     <p class="sub">${esc(reason)}<br>${esc(L.def.name)} · Intruders: <span style="color:${T.color}">${T.name} ${'★'.repeat(T.stars)}</span></p>
     <div class="stats"><span>CLOSEST THEY GOT</span><b>${esc(G.defDeep || 'THE FENCE')}</b><span>TIME</span><b>${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}</b><span>INTRUDERS DOWN</span><b>${down} / ${OPS.filter(o => o.team === 'A').length}</b><span>DAMAGE TO INTRUDERS</span><b>${Math.round(G.dealt || 0)}</b><span>BASE PERSONNEL LOST</span><b>${G.lost || 0}</b><span>YOUR DEATHS</span><b>${G.deaths || 0}</b></div>
@@ -4294,12 +4299,13 @@ function classButtons() {
    Every mission, defense and shift pays out MERIT. Spend it on upgrades that stay:
    YOU (every mode) and FORT IRONGATE (the base: THE DIRECTOR; cameras and dogs in DEFEND too). */
 const SAVE = (() => {
-  const d = { merit: 0, total: 0, up: {} };
+  const d = { merit: 0, total: 0, up: {}, medals: {} };
   try {
     const s = JSON.parse(localStorage.getItem('irongate_save') || 'null');
     if (s && typeof s === 'object') {
       d.merit = Math.max(0, Math.floor(+s.merit || 0)); d.total = Math.max(d.merit, Math.floor(+s.total || 0));
       if (s.up && typeof s.up === 'object') for (const k in s.up) d.up[k] = Math.max(0, Math.floor(+s.up[k] || 0));
+      if (s.medals && typeof s.medals === 'object') for (const k in s.medals) if (s.medals[k]) d.medals[k] = 1;
     }
   } catch (e) {}
   return d;
@@ -4328,32 +4334,33 @@ const rankOf = t => { let i = 0; for (let k = 0; k < RANKS.length; k++) if (t >=
 const DIFF_X = [1, .8, 1, 1.35, 1.8]; // merit multiplier by difficulty
 function rankLine() {
   const i = rankOf(SAVE.total), nx = RANKS[i + 1], pct = nx ? Math.round((SAVE.total - RANKS[i][0]) / (nx[0] - RANKS[i][0]) * 100) : 100;
-  return `<div class="rankline">RANK <b>${RANKS[i][1]}</b> · <b>◆ ${SAVE.merit}</b> MERIT TO SPEND<div class="rkbar" title="${nx ? nx[1] + ' at ' + nx[0] + ' merit earned' : 'top rank'}"><i style="width:${pct}%"></i></div><small>${nx ? 'next rank: ' + nx[1] + ' (' + (nx[0] - SAVE.total) + ' more merit)' : 'the highest rank there is'}</small></div>`;
+  return `<div class="rankline">RANK <b>${RANKS[i][1]}</b> · <b>◆ ${SAVE.merit}</b> MERIT TO SPEND <span style="white-space:nowrap">· <b>🎖 ${medalCount()}/${MEDALS.length}</b> MEDALS</span><div class="rkbar" title="${nx ? nx[1] + ' at ' + nx[0] + ' merit earned' : 'top rank'}"><i style="width:${pct}%"></i></div><small>${nx ? 'next rank: ' + nx[1] + ' (' + (nx[0] - SAVE.total) + ' more merit)' : 'the highest rank there is'}</small></div>`;
 }
 // paid once per run, from the end screen: [[label, amount], ...] × the difficulty multiplier
 function awardMerit(lines) {
   if (G.awarded) return G.awardHTML || '';
   G.awarded = true;
   lines = lines.filter(Boolean).map(([l, n]) => [l, Math.max(0, Math.round(n))]).filter(([, n]) => n > 0);
-  const x = DIFF_X[G.diff] || 1, raw = lines.reduce((s, [, n]) => s + n, 0), tot = Math.round(raw * x), r0 = rankOf(SAVE.total);
+  const x = DIFF_X[G.diff] || 1, raw = lines.reduce((s, [, n]) => s + n, 0), tot = Math.round(raw * x), r0 = Math.min(rankOf(SAVE.total), G.rank0 === undefined ? 99 : G.rank0); // medals earned this run can promote you too
   SAVE.merit += tot; SAVE.total += tot; saveGame();
+  if (rankOf(SAVE.total) >= 4) medal('captain');
   const r1 = rankOf(SAVE.total);
   G.awardHTML = `<div class="merit"><div class="mh">◆ MERIT +${tot}</div>
-    ${lines.length ? `<div class="ml">${lines.map(([l, n]) => `<span>${esc(l)}</span><b>+${n}</b>`).join('')}</div>` : '<div class="mx">Nothing earned this time — kills, takedowns and waves pay out.</div>'}
+    ${lines.length ? `<div class="ml">${lines.map(([l, n]) => `<span>${esc(l)}</span><b>+${n}</b>`).join('')}</div>` : (G.runMedals && G.runMedals.length ? '' : '<div class="mx">Nothing earned this time — kills, takedowns and waves pay out.</div>')}
     ${tot ? `<div class="mx">× ${x} for ${TIERS[G.diff] ? TIERS[G.diff].name : 'this'} difficulty · you have <b>◆ ${SAVE.merit}</b> to spend</div>` : ''}
-    ${r1 > r0 ? `<div class="rk">★ PROMOTED: ${RANKS[r1][1]} ★</div>` : ''}</div>`;
+    ${r1 > r0 ? `<div class="rk">★ PROMOTED: ${RANKS[r1][1]} ★</div>` : ''}${medalsHTML()}</div>`;
   if (r1 > r0) setTimeout(() => sfx('ok'), 350);
   return G.awardHTML;
 }
 const upBtn = from => `<button class="btn alt" data-act="ups" data-arg="${from}">◆ Upgrades${SAVE.merit ? ' · ' + SAVE.merit : ''}</button>`;
 function upgradesScreen(tab) {
   if (tab) G.upTab = tab; if (!G.upTab) G.upTab = 'you';
-  const list = UPGRADES.filter(u => u.tab === G.upTab); // showScreen keeps the scroll while you shop
+  const list = UPGRADES.filter(u => u.tab === G.upTab), um = G.upMedal; G.upMedal = null; // showScreen keeps the scroll while you shop
   const owned = UPGRADES.reduce((s, u) => s + u.cost.slice(0, upLv(u.k)).reduce((a, b) => a + b, 0), 0);
   showScreen(`<div class="card upcard"><h2 style="color:#d6a93c">◆ UPGRADES</h2>${rankLine()}
-    <div class="uptabs"><button class="btn ${G.upTab === 'you' ? '' : 'alt'}" data-act="uptab" data-arg="you">YOU<small>every mode</small></button><button class="btn ${G.upTab === 'base' ? '' : 'alt'}" data-act="uptab" data-arg="base">FORT IRONGATE<small>the Director · Defend</small></button></div>
-    <div class="upgrid">${list.map(upCardHTML).join('')}</div>
-    <div class="uphint">${G.upTab === 'you' ? 'Your own gear and training — they work in Infiltrate, Defend and as the Director.' : 'The base itself. All of it works for THE DIRECTOR; HD cameras and the kennels help in DEFEND too.'} Merit comes from every mission: kills, takedowns, waves survived, wins — more on harder difficulties.</div>
+    <div class="uptabs"><button class="btn ${G.upTab === 'you' ? '' : 'alt'}" data-act="uptab" data-arg="you">YOU<small>every mode</small></button><button class="btn ${G.upTab === 'base' ? '' : 'alt'}" data-act="uptab" data-arg="base">FORT IRONGATE<small>the Director · Defend</small></button><button class="btn ${G.upTab === 'medals' ? '' : 'alt'}" data-act="uptab" data-arg="medals">🎖 MEDALS<small>${medalCount()} / ${MEDALS.length} earned</small></button></div>${um ? `<div class="upmedal">🎖 MEDAL EARNED: ${esc(um.name)} · +${um.m} MERIT</div>` : ''}
+    <div class="upgrid">${G.upTab === 'medals' ? MEDALS.map(medalCardHTML).join('') : list.map(upCardHTML).join('')}</div>
+    <div class="uphint">${G.upTab === 'medals' ? 'Medals are one-time feats — each pays its MERIT the moment you earn it. A few are for Infiltrate and Defend; most are for THE DIRECTOR.' : G.upTab === 'you' ? 'Your own gear and training — they work in Infiltrate, Defend and as the Director.' : 'The base itself. All of it works for THE DIRECTOR; HD cameras and the kennels help in DEFEND too.'} Merit comes from every mission: kills, takedowns, waves survived, wins — more on harder difficulties.</div>
     <button class="btn" data-act="upback">Back</button>${owned ? `<button class="btn alt" data-act="uprefund" style="font-size:12px;padding:8px 12px">↺ Refund all (◆ ${owned})</button>` : ''}</div>`, ACTIONS.upback);
 }
 function upCardHTML(u) {
@@ -4367,6 +4374,7 @@ function buyUpgrade(k) {
   const lv = upLv(k); if (lv >= u.max) return;
   const cost = u.cost[lv]; if (SAVE.merit < cost) { sfx('deny'); return; }
   SAVE.merit -= cost; SAVE.up[k] = lv + 1; saveGame(); sfx('ok');
+  if (UPGRADES.every(u => upLv(u.k) >= u.max)) G.upMedal = medal('maxed');
   upgradesScreen();
 }
 function refundUpgrades() {
@@ -4418,6 +4426,7 @@ function dirUpLine() {
 const backupEta = k => Math.round(BACKUP[k].eta * (G.diff >= 4 ? 1.15 : 1) * (1 - .15 * upLv('hotline')));
 function meritOp(win) {
   const s = (win ? G.totalStats : G.stats) || G.stats || newStats();
+  if (!G.awarded) { if (win) { medal('extract'); if (s.alarms === 0) medal('ghost'); if (G.diff >= 4) medal('eliteop'); } if (s.takedowns >= 10) medal('knife'); }
   return awardMerit([win && ['Extracted', 120], ['Kills × ' + s.kills, s.kills * 2], ['Silent takedowns × ' + s.takedowns, s.takedowns * 3], win && s.alarms === 0 && ['GHOST — not one alarm', 60]]);
 }
 // the recon drone (upgrade): lifts off the bunker pad, laps the base, every intruder shows up
@@ -4632,6 +4641,46 @@ function drawStorm(now) {
     ctx.fillStyle = `rgba(215,225,255,${Math.min(.4, s.flash * 1.4)})`; ctx.fillRect(0, 0, VW, VH);
     if (s.bolt && s.flash > .18) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); s.bolt.forEach(([x, y], i) => i ? ctx.lineTo(x * VW, y * VH) : ctx.moveTo(x * VW, y * VH)); ctx.stroke(); }
   }
+}
+
+/* ================= MEDALS: one-time feats, each pays its MERIT the moment you earn it ================= */
+const MEDALS = [
+  { k: 'extract',  icon: '🚁', name: 'EXTRACTED',          what: 'Finish INFILTRATE',                                  m: 60 },
+  { k: 'ghost',    icon: '👻', name: 'GHOST',              what: 'Finish INFILTRATE without a single alarm',           m: 150 },
+  { k: 'knife',    icon: '🔪', name: 'SILENT KNIFE',       what: '10 silent takedowns in one INFILTRATE run',          m: 80 },
+  { k: 'eliteop',  icon: '💀', name: 'ELITE OPERATOR',     what: 'Finish INFILTRATE on ELITE',                         m: 200 },
+  { k: 'hold',     icon: '⛨', name: 'HOLD THE LINE',      what: 'Win DEFEND THE BASE',                                m: 60 },
+  { k: 'sweep',    icon: '💥', name: 'CLEAN SWEEP',        what: 'Put down all 10 intruders in one defense',           m: 100 },
+  { k: 'shift',    icon: '★', name: 'FIRST SHIFT',        what: 'Survive a whole shift as THE DIRECTOR',              m: 60 },
+  { k: 'nocall',   icon: '📵', name: 'NO CALLS',           what: 'Survive a shift without calling for backup',         m: 120 },
+  { k: 'black',    icon: '⬛', name: 'BLAST DOORS',        what: 'Wipe out a CODE BLACK drill team',                   m: 80 },
+  { k: 'tunnel',   icon: '🕳️', name: 'TUNNEL RAT',         what: 'Take the escape tunnel 3 times in one shift',        m: 50 },
+  { k: 'hounds',   icon: '🐕', name: 'RELEASE THE HOUNDS', what: 'Base dogs take down 4 intruders in one shift',       m: 80 },
+  { k: 'house',    icon: '☎️', name: 'FULL HOUSE',         what: '3 different agencies on site in one shift',          m: 80 },
+  { k: 'alone',    icon: '🛡️', name: 'LAST ONE STANDING',  what: 'Win a shift with every bodyguard down',              m: 120 },
+  { k: 'elitedir', icon: '👑', name: 'IRON DIRECTOR',      what: 'Survive a shift on ELITE',                           m: 250 },
+  { k: 'captain',  icon: '🎖️', name: 'BRASS',              what: 'Reach the rank of CAPTAIN',                          m: 100 },
+  { k: 'maxed',    icon: '◆', name: 'FULLY LOADED',       what: 'Max out every upgrade',                              m: 300 },
+];
+const medalCount = () => MEDALS.filter(m => SAVE.medals && SAVE.medals[m.k]).length;
+function medal(k) {
+  SAVE.medals = SAVE.medals || {};
+  if (SAVE.medals[k]) return null;
+  const m = MEDALS.find(x => x.k === k); if (!m) return null;
+  SAVE.medals[k] = 1; SAVE.merit += m.m; SAVE.total += m.m; saveGame();
+  (G.runMedals = G.runMedals || []).push(k);
+  if (G.state === 'play') (G.medalQ = G.medalQ || []).push(m); // shown as a banner when the screen is free
+  if (G.mode === 'dir' && G.dir && G.state === 'play') dirLog('🎖 MEDAL: ' + m.name + ' (+' + m.m + ' merit)', '#ffd23f');
+  if (k !== 'captain' && rankOf(SAVE.total) >= 4) medal('captain');
+  return m;
+}
+function medalsHTML() { // the end screen: medals earned on this run
+  const md = (G.runMedals || []).map(k => MEDALS.find(x => x.k === k)).filter(Boolean);
+  return md.length ? `<div class="mdl"><div class="mdh">🎖 NEW MEDAL${md.length > 1 ? 'S' : ''}</div>${md.map(m => `<span>${m.icon} ${esc(m.name)}</span><b>+${m.m}</b>`).join('')}</div>` : '';
+}
+function medalCardHTML(m) {
+  const got = SAVE.medals && SAVE.medals[m.k];
+  return `<div class="upc${got ? ' max' : ''}"><div class="upi"${got ? '' : ' style="filter:grayscale(1);opacity:.4"'}>${m.icon}</div><div class="upt"><b>${esc(m.name)}</b><div class="upd">${esc(m.what)}</div></div><span class="upmax"${got ? '' : ' style="color:#86907a"'}>${got ? 'EARNED' : '◆ +' + m.m}</span></div>`;
 }
 
 /* ================= K9 PARTNER (Dog Handler class) ================= */
@@ -5199,7 +5248,7 @@ function cutFence(cells) {
 // --------- setup
 function startDir(diff) {
   hideScreen(); closePanel(); closeCmd(); closeIpad();
-  G.mode = 'dir'; G.awarded = false; G.level = 0; G.diff = diff; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.reinfT = 0; G.lastContact = 0; G.flashT = 0; G.time = 0;
+  G.mode = 'dir'; G.awarded = false; G.runMedals = []; G.medalQ = []; G.rank0 = rankOf(SAVE.total); G.level = 0; G.diff = diff; G.cmd = { kind: 'follow' }; G.cmdOpen = false; G.pick = null; G.alarmUsed = false; G.reinfT = 0; G.lastContact = 0; G.flashT = 0; G.time = 0;
   G.stats = newStats(); G.dealt = 0; G.lost = 0; G.deaths = 0; G.defStart = performance.now(); G.camView = null; G.cine = null;
   G.msgs = []; G.meltdown = 0; G.calm = 0; G.shake = 0; G.spawnT = 5; G.mapOpen = false;
   bullets = []; particles = []; grenades = []; floaters = []; lights = []; smokes = [];
@@ -5396,7 +5445,7 @@ function dirUpdate(dt) {
   for (const o of army) if (!o.atGate) o.gateT = 0;
   // CODE BLACK lifts once the breach team is dead
   if (W.blackOn && W.drillTeam && !army.some(o => o.drillTeam)) {
-    W.blackOn = false; W.drillTeam = false; G.alert = 'RED'; G.lastContact = G.time;
+    W.blackOn = false; W.drillTeam = false; G.alert = 'RED'; G.lastContact = G.time; medal('black');
     banner('CODE BLACK LIFTED', 'THE BREACH TEAM IS DOWN · ' + W.black + ' CODE BLACK LEFT', '#3ddc84', 3); sfx('ok');
     dirLog('Code Black lifted — breach team eliminated.', '#3ddc84'); ipadDirty();
   }
@@ -5491,6 +5540,7 @@ function dirCall(k) {
 }
 function dirBackupArrive(k) {
   const W = G.dir, B = BACKUP[k];
+  W.arrived = W.arrived || {}; W.arrived[k] = 1; if (Object.keys(W.arrived).length >= 3) medal('house');
   const at = B.arrive === 'heli' ? tileC(57, 16) : tileC(60, 77);
   if (B.arrive === 'heli') W.helis.push({ x: at.x, y: at.y, t: 0, c: B.color, tag: B.tag });
   const n = B.n;
@@ -5537,6 +5587,7 @@ function dirEnd(win) {
   const W = G.dir;
   G.state = win ? 'dwin' : 'dlose'; stopSiren(); sfx(win ? 'ok' : 'alarm'); closeIpad(); closeCmd();
   const tm = Math.floor(G.time), surv = win ? W.waves : Math.max(0, W.phase === 'wave' ? W.wave - 1 : W.wave);
+  if (!G.awarded && win) { medal('shift'); if (!W.calledN) medal('nocall'); const bgs = OPS.filter(o => o.bodyguard); if (bgs.length && bgs.every(o => o.state !== 'ok')) medal('alone'); if (G.diff >= 4) medal('elitedir'); }
   const merit = awardMerit([['Waves survived × ' + surv, surv * 40], ['Intruders down × ' + W.kills, W.kills * 3], win && ['Shift complete', 150], win && !W.calledN && ['No backup needed', 60]]);
   showScreen(`<div class="card"><h2 style="color:${win ? '#3ddc84' : '#ff3b3b'}">${win ? 'SHIFT COMPLETE' : 'THE DIRECTOR IS DOWN'}</h2>
     <p class="sub">${win ? 'Dawn over Fort Irongate. Every wave is dead or running, and the Director walks out of the bunker in one piece.' : 'They got to you.'}<br>Difficulty: <span style="color:${TIERS[G.diff].color}">${TIERS[G.diff].name} ${'★'.repeat(TIERS[G.diff].stars)}</span></p>
@@ -5959,7 +6010,7 @@ function dirJam() {
 function dirTunnel(c) {
   const W = G.dir, to = c.to; if (!to) return;
   if (W.tunnelCd > G.time) { msg('The hatch is still cycling — ' + Math.ceil(W.tunnelCd - G.time) + 's', '#86907a'); sfx('deny'); return; }
-  W.tunnelCd = G.time + 20; W.tunnelN = (W.tunnelN || 0) + 1;
+  W.tunnelCd = G.time + 20; W.tunnelN = (W.tunnelN || 0) + 1; if (W.tunnelN >= 3) medal('tunnel');
   const office = to.end === 'office', dst = office ? tileC(41, 43) : tileC(9, 8);
   const SPOTS = office ? [[40, 43], [42, 43], [41, 42], [41, 44], [43, 42], [43, 44], [40, 41], [42, 41], [44, 43], [45, 41]] : [[10, 8], [9, 7], [9, 9], [11, 8], [10, 7], [10, 9], [11, 7], [11, 9], [12, 8], [7, 8]];
   const crew = OPS.filter(o => o.team === 'D' && o.state === 'ok' && Math.hypot(o.x - P.x, o.y - P.y) < 260); // whoever is right next to you comes along
@@ -6265,7 +6316,7 @@ function frame(t) {
   render();
   requestAnimationFrame(frame);
 }
-window.IRON = { G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel };
+window.IRON = { G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel, medal, MEDALS, meritOp, dirBackupArrive, buyUpgrade, hurtOp, upgradesScreen, winScreen, deathScreen };
 menu();
 requestAnimationFrame(frame);
 </script>
