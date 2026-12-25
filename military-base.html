@@ -3017,11 +3017,11 @@ function updateOp(o, dt) {
     if (c && !(guarding && Math.hypot(c.x - P.x, c.y - P.y) > 110)) { o.cov = { x: c.x, y: c.y, px: o.x, py: o.y, t: .8 + Math.random() * .7 + (o.hp < o.maxhp * .3 ? 1.5 : 0), phase: 'hide', from: t }; }
     else o.covCd = 1;
   }
-  let spd = T.speed * (o.crouch ? .62 : 1);
+  let spd = T.speed * (o.crouch ? .62 : 1) * (o.speedX || 1);
   if (o.cov) spd *= 1.25;
   if (anchor === P && !o.crouch && Math.hypot(P.x - o.x, P.y - o.y) > 200) spd *= 1.45;
   if (o.role === 'lead' && stealthy) spd *= .8;
-  if (o.rush) spd = T.speed * 1.1;
+  if (o.rush) spd = T.speed * 1.1 * (o.speedX || 1);
   if (o.drag && o.drag.carry) spd *= .55;
   if (mine && G.cmd.kind === 'retreat') spd *= 1.25;
   if (armyMode() && o.team === 'A' && G.spottedSq && !G.spottedSq[o.sq] && otherSqSpotted(o.sq)) spd *= 1.15; // the other squad has your attention: this one pushes the objective
@@ -3431,9 +3431,9 @@ function update(dt) {
   if (ALERTS[G.alert].lvl >= 2 && L.spawns.length && L.focus) {
     G.spawnT -= dt;
     if (G.spawnT <= 0) {
-      G.spawnT = G.alert === 'BLACK' ? 7 : 12;
+      G.spawnT = (G.alert === 'BLACK' ? 7 : 12) * (G.mode === 'dir' ? 1.4 : 1);
       const mobile = L.enemies.filter(e => !ETYPES[e.type].stat && e.type !== 'boss').length;
-      const cap = (L.mobile0 || 10) + (G.mode === 'op' ? 1 + G.diff : 3);
+      const cap = (L.mobile0 || 10) + (G.mode === 'op' ? 1 + G.diff : G.mode === 'dir' ? 0 : 3);
       const cands = L.spawns.filter(s => Math.hypot(s.x - L.focus.x, s.y - L.focus.y) > 300 && Math.hypot(s.x - L.focus.x, s.y - L.focus.y) < 1800 && !(Math.hypot(s.x - P.x, s.y - P.y) < 420 && los(s.x, s.y, P.x, P.y)));
       if (mobile < cap && cands.length) {
         const s = pick(cands), type = pick(['guard', 'guard', 'guard', 'dog', 'heavy', 'officer', 'spec']);
@@ -5554,11 +5554,12 @@ const DIR_WAVES = [
 const DIR_WAVE_COUNT = [0, 3, 4, 5, 6];
 // Director mode: every intruder is tougher than in the other modes, and HARD / ELITE bring more of them with plate carriers and night vision
 const DIR_BUFF = [null,
-  { hp: 1.12, dmg: 1.05, rate: 1.3,  armor: .02, extra: 0, from: 9, txt: 'intruders +12% health, +5% damage' },
-  { hp: 1.22, dmg: 1.1,  rate: 1.25, armor: .04, extra: 0, from: 9, txt: 'intruders +22% health, +10% damage, quicker on the trigger' },
-  { hp: 1.32, dmg: 1.15, rate: 1.18, armor: .07, extra: 1, from: 4, txt: 'intruders +32% health, +15% damage, body armour · from wave 4, +1 man in every squad' },
-  { hp: 1.45, dmg: 1.22, rate: 1.12, armor: .1,  extra: 1, from: 2, txt: 'intruders +45% health, +22% damage, heavy plate, night vision · from wave 2, +1 man in every squad' },
+  { hp: 1.22, dmg: 1.1,  rate: 1.25, armor: .04, speed: 1.06, extra: 1, from: 3, from2: 99, txt: 'intruders +22% health, +10% damage, faster on their feet · bigger squads from wave 3' },
+  { hp: 1.34, dmg: 1.16, rate: 1.2,  armor: .06, speed: 1.08, extra: 1, from: 2, from2: 99, txt: 'intruders +34% health, +16% damage, faster · +1 man in every squad from wave 2' },
+  { hp: 1.48, dmg: 1.24, rate: 1.12, armor: .1,  speed: 1.11, extra: 1, from: 1, from2: 5,  txt: 'intruders +48% health, +24% damage, body armour, faster · +1 man in every squad (+2 in the last wave)' },
+  { hp: 1.62, dmg: 1.3,  rate: 1.05, armor: .13, speed: 1.14, extra: 1, from: 1, from2: 4,  txt: 'intruders +62% health, +30% damage, heavy plate, night vision, 14% faster · +1 man in every squad, +2 from wave 4' },
 ];
+const dirExtra = (B, wave) => (wave >= B.from ? B.extra : 0) + (wave >= B.from2 ? 1 : 0);
 const dirBuff = () => DIR_BUFF[G.diff] || DIR_BUFF[2];
 const DIR_ENTRIES = [
   { name: 'WEST ROAD',      spawn: [2, 24],   cut: [[4, 23], [4, 24], [4, 25]] },
@@ -5662,6 +5663,7 @@ function startDir(diff) {
     if (d.type === 'B') { d.locked = false; d.perm = true; if (d.gate === 0 || d.gate === 3 || d.gate === 4 || d.gate === 5) d.blast = true; }
   }
   setGate(0, true, true); // the main gate starts shut
+  { let n = 0; L.enemies = L.enemies.filter(e => !(['guard', 'spec', 'officer', 'heavy'].includes(e.type) && !e.station && !e.route && n++ % 3 === 2)); L.mobile0 = L.enemies.filter(e => !ETYPES[e.type].stat && e.type !== 'boss').length; } // a thinner garrison tonight
   L.explored.fill(1);
   L.items = L.items.filter(it => !ITEMS[it.k].key); L.notes = []; // keycards and code notes don't matter on your own base
   // bunker stations (only the Director has use for them)
@@ -5699,7 +5701,7 @@ function makeIntruder(name, role, tier, x, y, sq) {
   const o = makeOp(name, 'A', role, clamp(tier, 0, 4), x, y, 'smgsd'), B = dirBuff(), lead = role === 'lead';
   o.sq = sq; o.maxhp = o.hp = Math.round(o.maxhp * (lead ? 2.3 : 1.12) * (G.diff <= 2 ? 1.1 : 1) * B.hp);
   o.dmgX = (lead ? 1.4 : 1) * B.dmg; o.rateX = B.rate; o.armorX = B.armor + (lead ? .06 : 0);
-  o.nvg = G.diff >= 3; o.plate = G.diff >= 4 && lead; // the look: night vision on HARD+, ELITE leaders in heavy plate
+  o.nvg = G.diff >= 3; o.plate = G.diff >= 4 && lead; o.speedX = B.speed; // the look: night vision on HARD+, ELITE leaders in heavy plate · and they move faster
   o.wave = G.dir.wave; collide(o); OPS.push(o); return o;
 }
 function dirSpawnWave() {
@@ -5709,7 +5711,7 @@ function dirSpawnWave() {
   SQ.orders = [{ kind: 'follow' }, { kind: 'follow' }, { kind: 'follow' }, SQ.orders[3] || { kind: 'follow' }];
   const pool = W.nextPool || DIR_ENTRIES.slice().sort(() => Math.random() - .5); W.nextPool = null; W.intelMarks = null; // leaked intel: the entries were picked in the break
   if (wv.loud && !pool.slice(0, 2).some(e => e.name === 'MAIN GATE')) pool.unshift(DIR_ENTRIES.find(e => e.name === 'MAIN GATE')); // the loud ones blow the main gate
-  const used = [], tierB = clamp(G.diff + wv.tier, 1, 4), B = dirBuff(), sizes = wv.squads.map(n => n + (W.wave >= B.from ? B.extra : 0));
+  const used = [], tierB = clamp(G.diff + wv.tier, 1, 4), B = dirBuff(), sizes = wv.squads.map(n => n + dirExtra(B, W.wave));
   sizes.forEach((n, sq) => {
     const ent = pool[sq % pool.length]; used.push(ent.name); if (ent.cut.length) cutFence(ent.cut);
     const base = tileC(...ent.spawn);
@@ -5843,12 +5845,12 @@ function dirUpdate(dt) {
     if (!gateShut(g)) { if (W.drill[g] && W.drill[g].prog < W.drill[g].need) delete W.drill[g]; continue; }
     const ds = gateDoors(g), near = army.filter(o => !(o.stun > 0) && ds.some(d => Math.abs((d.x + .5) * TS - o.x) < 64 && Math.abs((d.y + .5) * TS - o.y) < 64 && Math.hypot((d.x + .5) * TS - o.x, (d.y + .5) * TS - o.y) < 64));
     for (const o of near) { o.atGate = true; o.gateT = (o.gateT || 0) + dt; }
-    const drills = near.filter(o => o.driller).length, torches = near.filter(o => !o.driller && o.gateT > 6).length;
+    const drills = near.filter(o => o.driller).length, torches = near.filter(o => !o.driller && o.gateT > (G.diff >= 3 ? 4 : 6)).length, tq = [1, 1, 1, 1.3, 1.6][G.diff] || 1; // HARD / ELITE: they get the torches out sooner, and cut faster
     if (!drills && !torches) continue;
     const dr = W.drill[g] || (W.drill[g] = { prog: 0, need: (g === 3 ? 22 : g === 4 ? 18 : 30) * (1 + .3 * upLv('doors')), said: false });
     if (!dr.said) { dr.said = true; msg(drills ? 'THEY\'RE DRILLING THE ' + GATE_NAME[g] + '!' : 'THEY\'RE CUTTING THROUGH THE ' + GATE_NAME[g] + ' WITH A TORCH!', '#ff3b3b'); sfx('alarm'); dirLog((drills ? 'Drill' : 'Cutting torch') + ' on the ' + GATE_NAME[g].toLowerCase() + '!', '#ff3b3b'); ipadDirty(); }
     if (jam && drills) { if (!torches) continue; }
-    const rate = jam ? torches * .1 : (drills ? .35 : 0) + drills * .45 + torches * .1;
+    const rate = jam ? torches * .1 * tq : (drills ? .35 : 0) + drills * .45 + torches * .1 * tq;
     dr.prog += dt * Math.min(1.6, rate);
     const mid = ds[Math.floor(ds.length / 2)], mx = (mid.x + .5) * TS, my = (mid.y + .5) * TS;
     if (Math.random() < dt * 14) burst(mx + rand(-14, 14), my + rand(-10, 10), Math.random() < .5 ? '#ffd76a' : '#ff8a3d', 2, 160, .25, 2);
