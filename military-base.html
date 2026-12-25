@@ -91,6 +91,52 @@ body.scr #touch{visibility:hidden}
 @media (orientation:portrait){#ipad{left:max(6px,env(safe-area-inset-left,0px));right:max(6px,env(safe-area-inset-right,0px));top:auto;width:auto;height:min(56vh,560px);bottom:max(6px,env(safe-area-inset-bottom,0px));border-width:7px;border-radius:20px}}
 #sec{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + var(--secb,0px));z-index:21;font-family:'Share Tech Mono',ui-monospace,monospace;--sr:77,255,136;--sg:#4dff88;--sbg:#03160b;pointer-events:none}
 #sec.blue{--sr:96,200,255;--sg:#60c8ff;--sbg:#03101c}
+#scan{position:fixed;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+#scan[hidden]{display:none}
+#scan .scbox{pointer-events:auto;cursor:pointer;position:relative;width:min(940px,100%);height:min(590px,100%);display:flex;flex-direction:column;background:var(--sbg);border:2px solid var(--sg);border-radius:14px;color:var(--sg);text-shadow:0 0 6px rgba(var(--sr),.55);box-shadow:0 0 0 1px rgba(var(--sr),.2),0 0 46px rgba(var(--sr),.32),0 24px 70px rgba(0,0,0,.75);overflow:hidden;animation:scin .3s cubic-bezier(.2,.9,.25,1)}
+#scan .scbox::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+#scan.out .scbox{animation:scout .22s ease-in forwards}
+@keyframes scin{0%{transform:scale(.55);opacity:0;clip-path:inset(46% 0 46% 0 round 14px)}55%{opacity:1;clip-path:inset(0 0 0 0 round 14px)}100%{transform:none;opacity:1;clip-path:inset(0 0 0 0 round 14px)}}
+@keyframes scout{to{transform:scale(.92);opacity:0}}
+#scan .schd{display:flex;align-items:center;gap:10px;padding:10px 12px 9px 16px;font-size:16px;letter-spacing:2.5px;border-bottom:1px solid rgba(var(--sr),.3)}
+#scan .schd b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scan .scst{margin-left:auto;padding:3px 11px;border:1px solid currentColor;border-radius:11px;font-size:12px;letter-spacing:1.5px;white-space:nowrap}
+#scan .scst i{font-style:normal}
+#scan .scst.hot{color:#ff5c5c;text-shadow:0 0 7px rgba(255,60,60,.8);animation:ipblink .9s steps(2) infinite}
+#scan #scX{flex:none;width:32px;height:30px;border-radius:8px;border:1px solid rgba(var(--sr),.5);background:rgba(var(--sr),.08);color:inherit;font:inherit;font-size:15px;cursor:pointer}
+#scan .scpb{height:4px;flex:none;background:rgba(var(--sr),.14)}
+#scan .scpb i{display:block;height:100%;width:0;background:var(--sg);box-shadow:0 0 10px var(--sg)}
+#scan .scbody{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+#scan .scmap{position:relative;flex:1.55;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:#010703;border:1px solid rgba(var(--sr),.3);border-radius:8px;overflow:hidden}
+#scan .scmap canvas{display:block}
+#scan .scside{flex:1;min-width:0;min-height:0;display:grid;gap:8px;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+#scan .scside.g1{grid-template-rows:minmax(0,1fr)}
+#scan .scside.g2{grid-template-rows:repeat(2,minmax(0,1fr))}
+#scan .scside.g4{grid-template-rows:repeat(2,minmax(0,1fr));grid-template-columns:repeat(2,minmax(0,1fr))}
+#scan .scfeed{position:relative;min-height:0;aspect-ratio:16/10;border:1px solid rgba(var(--sr),.4);border-radius:6px;overflow:hidden;background:#000}
+#scan .scside.g1 .scfeed,#scan .scside.g2 .scfeed,#scan .scside.g4 .scfeed{aspect-ratio:auto}
+#scan .scfeed canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scan .scfeed b{position:absolute;left:5px;top:4px;right:5px;font-size:11px;font-weight:normal;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scan .scfeed b span{background:rgba(0,0,0,.62);padding:1px 5px;border-radius:4px}
+#scan .scfeed.hot{border-color:#ff4d4d;box-shadow:0 0 12px rgba(255,60,60,.45)}
+#scan .scfeed.hot b{color:#ff7070;text-shadow:0 0 6px rgba(255,60,60,.8)}
+#scan .sclog{min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:12px;line-height:1.45;border:1px solid rgba(var(--sr),.22);border-radius:6px;padding:5px 8px;background:rgba(0,0,0,.25)}
+#scan .sclog div{display:flex;gap:8px;white-space:nowrap}
+#scan .sclog div span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+#scan .sclog div b{font-weight:normal}
+#scan .sclog div.hot{color:#ff6b6b;text-shadow:0 0 6px rgba(255,60,60,.7)}
+#scan .scclr{grid-row:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;border:1px solid rgba(var(--sr),.3);border-radius:8px;padding:12px;background:rgba(var(--sr),.05)}
+#scan .scclr b{font-size:clamp(22px,4.2vw,38px);letter-spacing:4px}
+#scan .scclr span{font-size:13px;opacity:.85}
+#scan .scclr em{font-style:normal;font-size:13px;color:#ffb347;text-shadow:0 0 6px rgba(255,170,70,.6)}
+#scan .scclr.bad b{color:#ff5c5c;text-shadow:0 0 8px rgba(255,60,60,.8)}
+#scan .scft{display:flex;align-items:center;gap:12px;padding:8px 16px 10px;border-top:1px solid rgba(var(--sr),.3);font-size:13px;line-height:1.35}
+#scan .scft span{flex:1;min-width:0}
+#scan .scft i{font-style:normal;font-size:11px;opacity:.6;white-space:nowrap}
+@media (orientation:portrait){#scan .scbox{height:min(760px,100%)}#scan .scbody{flex-direction:column}#scan .scmap{flex:1.25}#scan .scside{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr))}#scan .scside .scfeed{aspect-ratio:auto}#scan .scside.g1{grid-template-columns:minmax(0,1fr)}#scan .scside.g2{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr))}#scan .scclr{grid-column:1/-1}#scan .schd{font-size:14px;letter-spacing:1.5px}#scan .scft{flex-wrap:wrap;row-gap:3px}#scan .scft span{flex:1 1 100%}#scan .scft i{margin-left:auto}}
+@media (max-width:520px){#scan .scsys{display:none}}
+@media (max-width:420px){#scan .scst i{display:none}#scan .schd{gap:8px;padding:8px 8px 7px 12px;font-size:13px;letter-spacing:1px}#scan .scst{letter-spacing:1px;padding:2px 8px;font-size:11px}#scan .scft{font-size:12px;padding:7px 12px 8px}}
+@media (max-height:460px){#scan .schd{padding:6px 10px 5px 12px;font-size:13px}#scan .scbody{padding:7px;gap:7px}#scan .scft{padding:5px 12px 6px;font-size:12px}#scan .sclog{font-size:11px;line-height:1.35}#scan .scclr b{font-size:24px}}
 #secLight{pointer-events:auto;display:flex;align-items:center;gap:7px;height:26px;padding:0 10px 0 8px;border-radius:13px;border:1px solid rgba(var(--sr),.45);background:rgba(2,10,6,.74);color:var(--sg);font:inherit;font-size:11px;letter-spacing:1.5px;cursor:pointer;box-shadow:0 0 10px rgba(var(--sr),.18);text-shadow:0 0 6px rgba(var(--sr),.6)}
 #sec.blue #secLight{background:rgba(2,8,14,.74)}
 #secLight i{width:8px;height:8px;border-radius:50%;background:var(--sg);box-shadow:0 0 8px var(--sg),0 0 16px rgba(var(--sr),.6);animation:secbr 3s ease-in-out infinite}
@@ -6006,7 +6052,7 @@ function cutFence(cells) {
     g.fillStyle = '#a0a89a'; for (let k = 0; k < 6; k++) g.fillRect(px + 6 + Math.random() * 20, py + 6 + Math.random() * 20, 2, 1);
     L.explored[i] = 1; paintMini(i);
   }
-  L.tacCache = null; L.flowT = 0; for (const o of OPS) { o.distKey = -1; o.sKey = -1; }
+  L.tacCache = null; L.scBake = null; L.flowT = 0; for (const o of OPS) { o.distKey = -1; o.sKey = -1; }
 }
 // --------- setup
 function startDir(diff) {
@@ -7072,14 +7118,14 @@ function ipadCamsTick() {
     tile.classList.toggle('on', !!(G.camView && G.camView.e === c));
   }
 }
-function drawCamThumb(cvs, cam) {
+function drawCamThumb(cvs, cam, fx, fy) {
   const g = cvs.getContext('2d'), W = cvs.width, H = cvs.height;
   g.fillStyle = '#05070a'; g.fillRect(0, 0, W, H);
   if (cam.off || !G.dir.power || !camAlive(cam)) {
     for (let k = 0; k < 90; k++) { const v = 40 + Math.random() * 120 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 4, 1); }
     g.fillStyle = '#ff6b6b'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillText(camAlive(cam) ? 'NO SIGNAL' : 'DESTROYED', W / 2, H / 2 + 4); return false;
   }
-  const rw = 15 * TS, rh = rw * H / W, sx = clamp(cam.x - rw / 2, 0, L.canvas.width - rw), sy = clamp(cam.y - rh / 2, 0, L.canvas.height - rh), k = W / rw;
+  const rw = 15 * TS, rh = rw * H / W, sx = clamp((fx == null ? cam.x : fx) - rw / 2, 0, L.canvas.width - rw), sy = clamp((fy == null ? cam.y : fy) - rh / 2, 0, L.canvas.height - rh), k = W / rw;
   g.imageSmoothingEnabled = true; g.drawImage(L.canvas, sx, sy, rw, rh, 0, 0, W, H);
   const und = L.under && underAt(cam.x, cam.y), hid = u => !!L.under && (und ? !ugVisAt(u.x, u.y) : underAt(u.x, u.y)); // a camera down in the bunker only sees the bunker (and the other way round)
   if (L.under && L.cover) { g.save(); g.setTransform(k, 0, 0, k, -sx * k, -sy * k); if (!und) g.drawImage(L.cover, L.coverX, L.coverY); else { g.fillStyle = '#0d0c0a'; g.beginPath(); g.rect(sx, sy, rw, rh); for (const r of L.ugRects) g.rect(r[0], r[1], r[2], r[3]); g.fill('evenodd'); } g.restore(); }
@@ -7764,7 +7810,7 @@ function secHello() {
 }
 function secChips() {
   const list = secDir() && G.state !== 'menu'
-    ? [['STATUS', 'status report'], ['📡 SCAN', '/scan'], ['THREATS', 'where are the intruders?'], ['🏰 FORTRESS', '/protocol fortress'], ['🎯 HUNT', '/protocol hunt'], ['🛡 SHIELD ME', '/protocol shield'], ['WHAT NOW?', 'what should I do right now?'], ['CAM DUTY', 'get 2 guards on the cameras'], ['★ TOP GUARDS', '/top'], ['/ COMMANDS', '/', 1]]
+    ? [['STATUS', 'status report'], ['📡 SCAN', '/scan'], ['THREATS', 'where are the intruders?'], ['WHAT NOW?', 'what should I do right now?'], ['CAM DUTY', 'get 2 guards on the cameras'], ['★ TOP GUARDS', '/top'], ['/ COMMANDS', '/', 1]]
     : [['PASSWORDS', 'how do I make a strong password?'], ['IS IT A SCAM?', 'is this a scam: ', 1], ['HOW DO I PLAY?', 'how does Director mode work?'], ['/ COMMANDS', '/', 1]];
   document.getElementById('secChips').replaceChildren(...list.map(([l, q, fill]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.dataset.q = q; if (fill) b.dataset.fill = '1'; return b; }));
   secChipFade();
@@ -7791,8 +7837,8 @@ function secBrief() {
 const SEC_PROMPT = `You are the CSO (Chief Security Officer) of Fort Irongate in the video game IRONGATE. You speak through SECURITY SYSTEM · SYSTEM.1, a small green terminal in the corner of the player's screen. The player is THE DIRECTOR.
 HOW TO TALK: like a calm, sharp security chief on a radio. Short and direct: 1 to 3 short lines, plain text, no markdown, no lists, no emoji, under 60 words unless they ask for detail. Call them Director.
 WHAT YOU KNOW: the LIVE STATUS block sent with each message. Use it (where intruders were seen, which cameras are down, who is fighting, doors, alert code). Only claim what it shows; if something isn't known, say so.
-ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "get 2 guards on the cameras", "everyone back to your posts"), then confirm in a few words what happened. show_camera puts a camera on their iPad. run_protocol runs a whole plan at once: fortress (CODE RED, blast doors shut, HQ sealed, guards to posts), hunt (free guards go after every intruder we can see), shield (6 guards and the bodyguards on the Director), allclear (back to posts, stand down). camera_scan sweeps every camera at once. set_alert_code sets the alert. launch_drone shows every intruder for 10 seconds (if they own it). Don't act on your own: suggest it and let them say yes.
-GAME BASICS: waves of intruders cut through the fence and hunt the Director. Guards on the camera monitors (operators, plus up to 4 guards in monitor chairs) watch the feeds, call in what they see and send teams. TAB (PAD on phones) opens the iPad: cameras, units (select guards, send them), PA, alert codes, calls. The office blast door (retina scan, west wall) leads down to the bunker: inner blast door, safe room, CODE BLACK (twice a shift, only when the breach team is close), red phone for backup, armory locker for ammo, med bay, generator (restores the cameras after a power cut). Breaks between waves are for restocking and calling backup. Guards earn veteran stars at 2, 5 and 9 kills (tougher, harder hitting, sharper aim) and patch themselves up out of combat. The Director can also type / commands here (/scan, /protocol fortress, /top, /radar).
+ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "get 2 guards on the cameras", "everyone back to your posts"), then confirm in a few words what happened. show_camera puts a camera on their iPad. camera_scan sweeps every camera at once and pops the scan up big in the middle of their screen. set_alert_code sets the alert. launch_drone shows every intruder for 10 seconds (if they own it). Don't act on your own: suggest it and let them say yes.
+GAME BASICS: waves of intruders cut through the fence and hunt the Director. Guards on the camera monitors (operators, plus up to 4 guards in monitor chairs) watch the feeds, call in what they see and send teams. TAB (PAD on phones) opens the iPad: cameras, units (select guards, send them), PA, alert codes, calls. The office blast door (retina scan, west wall) leads down to the bunker: inner blast door, safe room, CODE BLACK (twice a shift, only when the breach team is close), red phone for backup, armory locker for ammo, med bay, generator (restores the cameras after a power cut). Breaks between waves are for restocking and calling backup. Guards earn veteran stars at 2, 5 and 9 kills (tougher, harder hitting, sharper aim) and patch themselves up out of combat. The Director can also type / commands here (/scan, /top, /radar).
 REAL LIFE: you can also help with real-world security (passwords, scams, hacked accounts, staying safe online): practical, safe, defensive advice. Never ask for passwords or codes. If money, threats or someone pressuring them is involved, tell them to get a parent or another trusted adult. You're part of a game; be honest about that if asked.`;
 function secInput(text) { // memoryless: instructions + the conversation + this moment's status
   const live = 'LIVE STATUS:\n' + secBrief() + '\n\nTHE DIRECTOR SAYS: ' + text;
@@ -7813,9 +7859,6 @@ function secTools(lvR) {
     { name: 'show_camera', description: 'Put one camera feed on the Director\'s iPad. Cameras are numbered 1 to ' + dirCams().length + '.',
       inputSchema: { type: 'object', properties: { number: { type: 'integer', description: 'Camera number' } }, required: ['number'] },
       execute: input => live() ? secShowCam(+(input && input.number)) : 'The shift is over.' },
-    { name: 'run_protocol', description: 'Run one of the base protocols: "fortress" (CODE RED, blast doors shut, HQ sealed, guards to posts), "hunt" (free guards attack every intruder we can see), "shield" (6 guards and the bodyguards on the Director), "allclear" (back to posts, HQ unsealed, stand down). Returns what happened.',
-      inputSchema: { type: 'object', properties: { name: { type: 'string', enum: ['fortress', 'hunt', 'shield', 'allclear'] } }, required: ['name'] },
-      execute: input => { if (!live()) return 'The shift is over: nothing done.'; const r = secProtocol(String(input && input.name || '')); if (/^[A-Z ]+: /.test(r)) SEC.acted = r.replace(/\.$/, ''); return r; } },
     { name: 'camera_scan', description: 'Sweep every working camera at once: every intruder in view lights up on the Director\'s screens for 7 seconds. Recharges in 25 seconds.',
       inputSchema: { type: 'object', properties: {} },
       execute: () => { if (!live()) return 'The shift is over.'; const r = secScan(); if (/^SCAN: /.test(r)) SEC.acted = r.replace(/\.$/, ''); return r; } },
@@ -7898,19 +7941,16 @@ function secLocal(text) {
   if (/^(hi|hey|hello|yo|sup|hiya)\b/.test(t) && t.length < 14) return 'SYSTEM.1 here. Ask me "status", "where are they", "what now", or give me an order.';
   if (!order) for (const [re, tip] of SEC_TIPS) if (re.test(t)) return tip;
   if (has('how do i play', 'how does director', 'how to play', 'controls', 'what do i do in')) return 'Run the base and survive the waves. TAB (PAD) opens the iPad: cameras, guards, PA, codes, calls. Your bunker is behind the office blast door (retina scan): shut the blast doors, CODE BLACK when they\'re close, red phone for backup.';
-  if (has('help', 'what can you', 'commands')) return 'Ask: "status", "where are they", "cameras", "doors", "guards", "what now", "top guards". Orders: "send 4 guards to the hangar", "shut the blast doors", "code red", "scan", "fortress", "shield me". Type / for every command.';
+  if (has('help', 'what can you', 'commands')) return 'Ask: "status", "where are they", "cameras", "doors", "guards", "what now", "top guards". Orders: "send 4 guards to the hangar", "shut the blast doors", "code red", "scan". Type / for every command.';
   if (/\bradar\b/.test(t)) { secRadarToggle(/\boff\b|\bhide\b|\bclose\b/.test(t) ? false : /\bon\b|\bshow\b|\bopen\b/.test(t) ? true : undefined); return 'Radar ' + (SEC.radar ? 'on.' : 'off.'); }
   if (secCanSpeak && /\b(voice|speak|talk out loud|read (it |them |that )?out)\b/.test(t)) { secVoiceToggle(/\boff\b|\bstop\b|\bquiet\b|\bmute\b/.test(t) ? false : /\bon\b|\bstart\b/.test(t) ? true : undefined); return SEC.voice ? 'Voice on: I\'ll read my answers out loud.' : 'Voice off.'; }
   if (!secDir()) return order ? 'Orders work during a Director shift. Start THE DIRECTOR from the menu.' : 'No shift running. Start THE DIRECTOR and I\'ll watch the base with you. Ask me about passwords, scams or hacked accounts any time.';
   const cm = t.match(/\b(?:cam|camera)\s*#?\s*(\d{1,2})\b/);
   if (cm && has('show', 'open', 'switch', 'view', 'watch', 'put', 'see', 'look', 'pull up', 'go to')) return secShowCam(+cm[1]);
   const info = /\b(how does|how do|what does|what do|what is|what's|whats|what are|explain|mean|means|work|works)\b/.test(t);
-  if (info && /\b(protocols?|fortress|shield|hunt protocol|all ?clear)\b/.test(t)) return 'Protocols are several orders at once. FORTRESS: CODE RED, blast doors shut, HQ sealed, guards to their posts. HUNT: free guards go after every intruder we can see. SHIELD: 6 guards and your bodyguards on you. ALL CLEAR: back to posts, stand down. Type /protocol and the name.';
   if (info && /\bscan\b/.test(t)) return 'A scan sweeps every working camera at once: anyone in view lights up on your screens and the radar for 7 seconds. It needs power and recharges in 25s. Type /scan.';
   if (info && /\b(veterans?|stars?|promot\w*|ranks?)\b/.test(t)) return 'A guard earns a star at 2, 5 and 9 kills: every star is +15% health, +12% damage and sharper aim, and a new rank. Guards out of the fight for 6 seconds patch themselves up. /top shows your best.';
   if (/\bscan\b/.test(t) && !/\bretina|\beye\b|\bscam/.test(t) && !info) return secScan();
-  const proto = info ? '' : /\bfortress\b/.test(t) ? 'fortress' : /\bshield\b/.test(t) ? 'shield' : /\bhunt (protocol|them all|them down|everyone|everything|all of them)\b|\bprotocol hunt\b/.test(t) ? 'hunt' : !ask && /\ball ?clear\b/.test(t) ? 'allclear' : (t.match(/\bprotocol (fortress|hunt|shield|all ?clear)\b/) || [])[1];
-  if (proto) return secProtocol(proto.replace(' ', ''));
   if (/\b(best|top|veterans?|vets?|most kills|mvp|stars?)\b/.test(t) && /\b(guards?|soldiers?|vets?|veterans?|kills?|who|stars?)\b/.test(t)) return secTopLine();
   if (/\bdrone\b/.test(t)) return info ? 'The recon drone (a base upgrade in the menu) shows every intruder on your screens for 10 seconds. ' + (upLv('drone') ? 'You have it: /drone.' : 'You don\'t have it yet.') : secDrone();
   const ipm = t.match(/\b(?:open|show|pull up|go to|switch to)\b.*\b(cams|cameras|units|codes|calls)\b/);
@@ -7994,10 +8034,9 @@ function secTick() {
   }
   if (live && G.state === 'play' && n - (SEC.wT || 0) > 500) { SEC.wT = n; secWatch(); }
 }
-// ---- SYSTEM.1 upgrades: slash commands, protocols, camera scan, radar, voice, contact warnings
+// ---- SYSTEM.1 upgrades: slash commands, camera scan, radar, voice, contact warnings
 const SEC_CMDS = [
   ['/help', 'every command'], ['/status', 'status report'], ['/threats', 'where the intruders are'], ['/scan', 'sweep every camera for intruders'], ['/radar', 'radar on / off'],
-  ['/protocol fortress', 'CODE RED, blast doors shut, HQ sealed'], ['/protocol hunt', 'free guards hunt every intruder we can see'], ['/protocol shield', '6 guards and your bodyguards on you'], ['/protocol allclear', 'back to posts, stand down'],
   ['/code red', 'alarm + reinforcements'], ['/code yellow', 'guards search'], ['/code green', 'all quiet'],
   ['/top', 'your best guards'], ['/guards', 'guard report'], ['/cams', 'camera report'], ['/cam ', 'a camera on the iPad: /cam 5'], ['/camduty', '2 guards on the monitors'],
   ['/doors', 'door report'], ['/drone', 'launch the recon drone'], ['/ipad ', 'open an iPad app: /ipad codes'], ['/voice', 'read answers out loud: on / off'], ['/clear', 'clear the screen'],
@@ -8031,8 +8070,6 @@ function secSlash(text) {
     case '/threats': case '/threat': case '/where': return need() || secThreatLine();
     case '/scan': return secScan();
     case '/radar': secRadarToggle(); return 'Radar ' + (SEC.radar ? 'on. Dots: your guards (gold = veterans). Red blips: intruders we can see.' : 'off.');
-    case '/protocol': case '/p': return secProtocol(arg);
-    case '/fortress': case '/hunt': case '/shield': case '/allclear': return secProtocol(cmd.slice(1));
     case '/code': return secCode(arg);
     case '/top': case '/vets': case '/veterans': case '/best': return need() || secTopLine();
     case '/guards': return need() || secGuardLine();
@@ -8081,50 +8118,189 @@ function secIpad(a) {
 function secScan() {
   if (!secDir() || G.state !== 'play') return 'Scans run during a Director shift (unpaused).';
   const W = G.dir;
-  if (!W.power) return 'SCAN FAILED: the power is cut and every camera is dark. Restart the generator in the bunker.';
+  if (!W.power) { const r = 'SCAN FAILED: the power is cut and every camera is dark. Restart the generator in the bunker.'; scanShow({ fail: true, text: r, cams: [], per: [], hit: [], at: [], army: 0 }); return r; }
   if ((W.scanCd || 0) > G.time) return 'Scanner recharging: ' + Math.ceil(W.scanCd - G.time) + 's.';
   W.scanCd = G.time + 25;
   const cams = dirCams().filter(c => camAlive(c) && !c.off), range = ALERTS[G.alert].sight * ETYPES.camera.sight * 1.35 * (L.camX || 1), cone = ETYPES.camera.cone * 1.5;
-  const army = secArmy(), hit = army.filter(o => cams.some(c => guardSees(c, o, range, cone)));
+  const army = secArmy(), per = cams.map(c => army.filter(o => guardSees(c, o, range, cone))), hit = army.filter(o => per.some(l => l.includes(o)));
   for (const o of hit) { o.spottedT = G.time + 3; fxPing(o.x, o.y, '#ff3b3b'); }
   SEC.scanT = performance.now(); sfx('beep', .6); ipadDirty(true);
   const r = hit.length ? 'SCAN: ' + secPl(hit.length, 'contact') + ' on camera: ' + secCount(hit.map(secWhere)).map(([k, n]) => n + ' at ' + k).join(', ') + '. On your screens for 7s.' : 'SCAN: nobody on ' + secPl(cams.length, 'working camera') + '.' + (army.length ? ' ' + secPl(army.length, 'intruder') + ' out of camera view.' : '');
   msg('📡 SYSTEM.1 ' + r, '#4dff88');
+  scanShow({ cams, per, hit, at: hit.map(o => ({ x: o.x, y: o.y })), army: army.length - hit.length, range, cone, text: r });
   return r;
 }
-// protocols: several orders at once
-const secFree = posts => L.enemies.filter(e => dirUnit(e) && e.type !== 'secop' && !ETYPES[e.type].post && !e.bodyguard && !e.camSeat && !e.gatePost && (posts || !e.station) && e.state !== 'combat' && !e.sleep);
-function secProtocol(name) {
-  if (!secDir() || G.state !== 'play') return 'Protocols run during a Director shift (unpaused).';
-  const W = G.dir, n = String(name || '').toLowerCase().replace(/[^a-z]/g, ''), byD = (list, x, y) => list.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
-  let out = '';
-  if (n === 'fortress' || n === 'lockdown') {
-    const did = [];
-    if (!W.blackOn && G.alert !== 'RED' && G.alert !== 'BLACK') { dirSetCode('RED'); if (G.alert === 'RED') did.push('CODE RED'); }
-    const shut = [0, 3, 4].filter(g => gateDoors(g).length && !gateShut(g) && setGate(g, true, true)); if (shut.length) { did.push(shut.map(g => GATE_NAME[g].toLowerCase()).join(' + ') + ' shut'); sfx('gate'); }
-    if (!W.hqLock) { hqLockdown(true); if (W.hqLock) did.push('HQ sealed'); }
-    const back = L.enemies.filter(e => dirUnit(e) && e.dirOrder && e.dirOrder.kind !== 'escort' && !e.camSeat); if (back.length) { dirOrder(back, { kind: 'post' }); did.push(secPl(back.length, 'guard') + ' back to posts'); }
-    out = 'FORTRESS: ' + (did.join(', ') || 'already locked down tight') + '.';
-  } else if (n === 'hunt') {
-    const known = secArmy().filter(o => dirSees(o) || G.time - (o.spottedT || -99) < 20);
-    if (!known.length) return 'HUNT: no contacts to hunt. Try /scan first.';
-    const pool = secFree().filter(e => !e.dirOrder), used = new Set(); let sent = 0;
-    for (const o of known) { dirMark(o, true); if (used.size >= 24) continue; const team = byD(pool.filter(e => !used.has(e) && Math.hypot(e.x - o.x, e.y - o.y) < 2400), o.x, o.y).slice(0, 3); team.forEach(e => used.add(e)); if (team.length) sent += dirOrder(team, { kind: 'hunt', t: o }); }
-    out = 'HUNT: ' + secPl(known.length, 'contact') + ' marked, ' + secPl(sent, 'guard') + ' going after them.';
-  } else if (n === 'shield' || n === 'protect' || n === 'escort') {
-    const team = byD(secFree(true).filter(e => e.type !== 'handler' && e.type !== 'dog' && !(e.dirOrder && e.dirOrder.kind === 'escort')), P.x, P.y).slice(0, 6);
-    const k = team.length ? dirOrder(team, { kind: 'escort' }) : 0, bgs = OPS.some(o => o.team !== 'A' && o.bodyguard && o.state === 'ok');
-    if (bgs) giveOrder({ kind: 'follow' });
-    out = 'SHIELD: ' + (k ? secPl(k, 'guard') + ' coming to you' : 'no free guards close by') + (bgs ? ', bodyguards on you' : '') + '.';
-  } else if (n === 'allclear' || n === 'standdown' || n === 'clear') {
-    const back = L.enemies.filter(e => dirUnit(e) && e.dirOrder && !e.camSeat); if (back.length) dirOrder(back, { kind: 'post' });
-    const did = [secPl(back.length, 'guard') + ' back to posts'];
-    if (W.hqLock) { hqLockdown(false); did.push('HQ unsealed'); }
-    if (!W.blackOn && !L.enemies.some(e => e.state === 'combat')) { if (!secArmy().length && G.alert !== 'GREEN') { dirSetCode('GREEN'); did.push('CODE GREEN'); } else if (G.alert === 'RED') { dirSetCode('YELLOW'); did.push('CODE YELLOW'); } }
-    out = 'ALL CLEAR: ' + did.join(', ') + '.';
-  } else return 'Protocols: fortress, hunt, shield, allclear. Example: /protocol fortress';
-  msg('📟 SYSTEM.1 · ' + out, '#4dff88'); dirLog('SYSTEM.1: ' + out, '#4dff88'); ipadDirty(true); sfx('radio');
-  return out;
+// ---- the big SCAN screen: pops up in the middle of the screen while a camera scan runs
+const SC = { open: false, el: null, d: null, t0: 0, shut: 0, mk: '', u: 1, res: false, cur: -1, logged: 0, feeds: [], cvs: [], fc: [] };
+const SC_SWEEP = 2600, SC_HOLD = 5600, SC_FAIL = 3600;
+addEventListener('resize', () => { SC.mk = ''; });
+const scanCamName = c => 'CAM ' + String(camNo(c)).padStart(2, '0') + ' · ' + (roomNameAt(c.x, c.y) || 'GROUNDS');
+const scanPl = (n, w) => n + ' ' + w + (n === 1 ? '' : 'S');
+function scanEl() {
+  if (SC.el) return SC.el;
+  const el = document.createElement('div'); el.id = 'scan'; el.hidden = true;
+  el.innerHTML = '<div class="scbox" role="dialog" aria-label="Camera scan"><div class="schd"><b>📡 <span class="scsys">SYSTEM.1 · </span>CAMERA SCAN</b><span class="scst" id="scSt"></span><button type="button" id="scX" aria-label="Close the scan">✕</button></div><div class="scpb"><i id="scPb"></i></div><div class="scbody"><div class="scmap"><canvas id="scMap" width="16" height="16"></canvas></div><div class="scside" id="scSide"></div></div><div class="scft"><span id="scFt" aria-live="polite"></span><i id="scHint"></i></div></div>';
+  secEl.appendChild(el);
+  const box = el.firstElementChild, shut = e => { e.preventDefault(); e.stopPropagation(); scanClose(); };
+  box.addEventListener('mousedown', e => e.preventDefault()); // keep the terminal's typing box focused
+  box.addEventListener('touchstart', shut, { passive: false });
+  box.addEventListener('click', shut);
+  return SC.el = el;
+}
+function scanShow(d) {
+  const el = scanEl(), mw = L.w * TS;
+  d.ti = d.cams.map(c => clamp(c.x / mw, 0, 1) * SC_SWEEP); // when the sweep line reaches each camera
+  d.order = d.cams.map((c, i) => i).sort((a, b) => d.ti[a] - d.ti[b]);
+  d.rev = d.hit.map(o => { const i = d.order.find(i => d.per[i].includes(o)); return i === undefined ? -1 : i; }); // the first camera the sweep reaches that sees him
+  d.dark = dirCams().filter(c => !d.cams.includes(c)); d.snd = 0;
+  Object.assign(SC, { d, t0: performance.now(), shut: 0, mk: '', res: false, cur: -1, logged: 0, feeds: [], cvs: [], fc: [], open: true });
+  el.hidden = false; el.classList.remove('out');
+  const box = el.firstElementChild; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; // pop in again
+  const side = document.getElementById('scSide'); side.className = 'scside';
+  side.innerHTML = d.fail ? '<div class="scclr bad"><b>NO SIGNAL</b><span>Every camera on the base is dark.</span><em>Restart the generator in the bunker.</em></div>'
+    : '<div class="scfeed" id="scLive"><canvas width="224" height="140"></canvas><b><span>STANDBY</span></b></div><div class="sclog" id="scLog"></div>';
+  SC.cvs = [...side.querySelectorAll('canvas')];
+  scanTick();
+}
+function scanClose(now) {
+  if (!SC.el || SC.el.hidden) return;
+  SC.open = false; SC.d = null;
+  if (now) { SC.shut = 0; SC.el.hidden = true; SC.el.classList.remove('out'); return; }
+  if (!SC.shut) { SC.el.classList.add('out'); SC.shut = performance.now() + 220; }
+}
+function scanTick() { // every frame while it's up
+  if (!SC.el || SC.el.hidden) return;
+  const now = performance.now();
+  if (!SC.open) { if (now >= SC.shut) scanClose(true); return; }
+  if (G.state !== 'play' || G.mode !== 'dir' || !G.dir) { scanClose(true); return; }
+  const d = SC.d, t = now - SC.t0, life = d.fail ? SC_FAIL : SC_SWEEP + SC_HOLD;
+  if (t >= life) { scanClose(); return; }
+  const done = d.fail || t >= SC_SWEEP, p = d.fail ? 1 : Math.min(1, t / SC_SWEEP), n = d.order.filter(i => d.ti[i] <= t).length;
+  const set = (id, v) => { const e = document.getElementById(id); if (e.textContent !== v) e.textContent = v; return e; };
+  const st = document.getElementById('scSt'), sk = d.fail ? 'NO POWER' : !done ? '<i>SCANNING </i>' + n + '/' + d.cams.length : d.hit.length ? scanPl(d.hit.length, 'CONTACT') : 'ALL CLEAR'; // the word SCANNING drops off on a narrow phone
+  if (st.dataset.k !== sk) { st.dataset.k = sk; st.innerHTML = sk; }
+  st.classList.toggle('hot', d.fail || done && d.hit.length > 0);
+  document.getElementById('scPb').style.width = (p * 100).toFixed(1) + '%';
+  set('scFt', done ? d.text : 'Sweeping ' + secPl(d.cams.length, 'working camera') + (d.dark.length ? ' (' + d.dark.length + ' down)' : '') + '…');
+  set('scHint', (touch.on ? 'tap' : 'click or Esc') + ' to close' + (done ? ' · ' + Math.ceil((life - t) / 1000) + 's' : ''));
+  scanMapDraw(d, t, p, done, now);
+  if (d.fail) return;
+  if (!done) { // the camera the sweep just passed, and a line in the log for each one
+    let cur = -1;
+    while (SC.logged < d.order.length && d.ti[d.order[SC.logged]] <= t) { cur = d.order[SC.logged++]; scanLog(d, cur); }
+    if (cur >= 0) { SC.cur = cur; const lv = document.getElementById('scLive'), k = d.per[cur].length; lv.classList.toggle('hot', k > 0); lv.querySelector('span').textContent = scanCamName(d.cams[cur]) + (k ? ' · ' + scanPl(k, 'CONTACT') : ''); }
+    if (SC.cur >= 0) { const o = d.per[SC.cur].find(o => o.state === 'ok'), fx = o ? o.x : null, fy = o ? o.y : null; drawCamThumb(SC.cvs[0], d.cams[SC.cur], fx, fy); scanBrackets(SC.cvs[0], d.cams[SC.cur], d.per[SC.cur], d, fx, fy); } else scanNoise(SC.cvs[0]);
+  } else { // then the cameras that caught someone
+    if (!SC.res) scanResults(d);
+    SC.cvs.forEach((cv, j) => {
+      const i = SC.feeds[j], c = d.cams[i], o = d.per[i].find(o => o.state === 'ok'), f = SC.fc[j] || (SC.fc[j] = { x: o ? o.x : c.x, y: o ? o.y : c.y });
+      if (o) { f.x += (o.x - f.x) * .25; f.y += (o.y - f.y) * .25; }
+      drawCamThumb(cv, c, f.x, f.y); scanBrackets(cv, c, d.per[i], d, f.x, f.y);
+    });
+  }
+}
+function scanLog(d, i) {
+  const log = document.getElementById('scLog'), k = d.per[i].length; if (!log) return;
+  const row = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b');
+  a.textContent = scanCamName(d.cams[i]); b.textContent = k ? scanPl(k, 'CONTACT') : 'CLEAR';
+  if (k) { row.className = 'hot'; if (d.snd < 3) { d.snd++; sfx('spot', .45); } }
+  row.append(a, b); log.append(row); while (log.children.length > 30) log.firstChild.remove();
+}
+function scanResults(d) {
+  SC.res = true;
+  const side = document.getElementById('scSide');
+  if (!d.hit.length) {
+    side.className = 'scside g1'; SC.cvs = []; SC.feeds = [];
+    side.innerHTML = '<div class="scclr"><b>ALL CLEAR</b><span>Nobody on ' + secPl(d.cams.length, 'working camera') + '.</span>' + (d.army ? '<em>' + secPl(d.army, 'intruder') + ' somewhere out of camera view.</em>' : '') + (d.dark.length ? '<span>' + secPl(d.dark.length, 'camera') + ' down.</span>' : '') + '</div>';
+    sfx('ok', .5); return;
+  }
+  const pick = [], left = new Set(d.hit); // the fewest cameras that show everyone (4 at most)
+  while (left.size && pick.length < 4) {
+    let bi = -1, bn = 0;
+    d.per.forEach((l, i) => { const k = pick.includes(i) ? 0 : l.filter(o => left.has(o)).length; if (k > bn) { bn = k; bi = i; } });
+    if (bi < 0) break; pick.push(bi); for (const o of d.per[bi]) left.delete(o);
+  }
+  SC.feeds = pick;
+  side.className = 'scside ' + (pick.length === 1 ? 'g1' : pick.length === 2 ? 'g2' : 'g4');
+  side.innerHTML = pick.map(i => '<div class="scfeed hot"><canvas width="224" height="140"></canvas><b><span>' + esc(scanCamName(d.cams[i])) + ' · ' + scanPl(d.per[i].length, 'CONTACT') + '</span></b></div>').join('');
+  SC.cvs = [...side.querySelectorAll('canvas')];
+}
+function scanBrackets(cv, cam, list, d, fx, fy) { // red target brackets on the intruders in a feed
+  if (!list.length || cam.off || !G.dir.power || !camAlive(cam)) return;
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, rw = 15 * TS, rh = rw * H / W, sx = clamp((fx == null ? cam.x : fx) - rw / 2, 0, L.canvas.width - rw), sy = clamp((fy == null ? cam.y : fy) - rh / 2, 0, L.canvas.height - rh), k = W / rw, r = 9, q = 4;
+  g.strokeStyle = '#ff4040'; g.lineWidth = 1.5; g.fillStyle = '#ff7a7a'; g.font = 'bold 10px monospace'; g.textAlign = 'left';
+  for (const o of list) {
+    if (o.state !== 'ok') continue;
+    const x = (o.x - sx) * k, y = (o.y - sy) * k; if (x < -r || y < -r || x > W + r || y > H + r) continue;
+    g.beginPath();
+    for (const [ax, ay] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const cx = x + ax * r, cy = y + ay * r; g.moveTo(cx, cy - ay * q); g.lineTo(cx, cy); g.lineTo(cx - ax * q, cy); }
+    g.stroke(); g.fillText(String(d.hit.indexOf(o) + 1), x + r + 2, y - r + 7);
+  }
+}
+function scanNoise(cv) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.fillStyle = '#020604'; g.fillRect(0, 0, W, H);
+  for (let k = 0; k < 70; k++) { const v = 30 + Math.random() * 90 | 0; g.fillStyle = `rgb(${v},${v + 20},${v})`; g.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 5, 1); }
+}
+function scanBake() { // the whole base, night-vision green, baked once
+  const b = L.scBake; if (b && b.src === L.canvas && b.blue === !!SEC.blue) return b.c;
+  const px = 6, c = document.createElement('canvas'), col = SEC.blue ? '96,200,255' : '77,255,136'; c.width = L.w * px; c.height = L.h * px;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.drawImage(L.canvas, 0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'color'; g.fillStyle = SEC.blue ? '#4fb8ff' : '#3dff7e'; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(0,0,0,.42)'; g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = 'rgba(' + col + ',.12)'; g.lineWidth = 1; g.beginPath();
+  for (let x = 0; x <= L.w; x += 10) { g.moveTo(x * px + .5, 0); g.lineTo(x * px + .5, c.height); }
+  for (let y = 0; y <= L.h; y += 10) { g.moveTo(0, y * px + .5); g.lineTo(c.width, y * px + .5); }
+  g.stroke();
+  if (L.ugRects && L.ugRects.length) { // the bunker is underground: a dashed outline
+    const s = px / TS, x0 = Math.min(...L.ugRects.map(r => r[0])) * s, y0 = Math.min(...L.ugRects.map(r => r[1])) * s, x1 = Math.max(...L.ugRects.map(r => r[0] + r[2])) * s, y1 = Math.max(...L.ugRects.map(r => r[1] + r[3])) * s;
+    g.setLineDash([5, 4]); g.strokeStyle = 'rgba(200,160,255,.8)'; g.lineWidth = 1.5; g.strokeRect(x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6); g.setLineDash([]);
+    g.fillStyle = 'rgba(214,180,255,.95)'; g.font = 'bold 11px monospace'; g.textAlign = 'left'; g.fillText('BUNKER (BELOW)', x0, y0 - 7);
+  }
+  L.scBake = { c, src: L.canvas, blue: !!SEC.blue };
+  return c;
+}
+function scanMapDraw(d, t, p, done, now) {
+  const cv = document.getElementById('scMap'), dpr = Math.min(2, DPR || 1);
+  if (!SC.mk) { // fit the base into the box
+    const host = cv.parentElement, aw = Math.max(60, host.clientWidth - 10), ah = Math.max(60, host.clientHeight - 10), s = Math.min(aw / L.w, ah / L.h), w = Math.floor(L.w * s), h = Math.floor(L.h * s);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); SC.mk = 'ok'; SC.u = dpr * clamp(w / 560, .8, 1.35);
+  }
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, k = W / (L.w * TS), u = SC.u, col = SEC.blue ? '96,200,255' : '77,255,136', rgb = a => 'rgba(' + col + ',' + a + ')', font = n => 'bold ' + Math.round(n * u) + 'px "Share Tech Mono",monospace';
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(scanBake(), 0, 0, W, H);
+  if (d.fail) { // the power is out: static
+    g.fillStyle = 'rgba(0,0,0,.62)'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 260; i++) { const v = 40 + Math.random() * 120 | 0; g.fillStyle = `rgba(${v},${v},${v},.55)`; g.fillRect(Math.random() * W, Math.random() * H, (2 + Math.random() * 7) * u, u); }
+    g.fillStyle = '#ff5c5c'; g.font = font(24); g.textAlign = 'center'; g.fillText('NO POWER', W / 2, H / 2 + 8 * u);
+    return;
+  }
+  if (!done) { // the sweep line and its glow
+    const bx = p * W, tw = W * .2, gr = g.createLinearGradient(bx - tw, 0, bx, 0);
+    gr.addColorStop(0, rgb(0)); gr.addColorStop(1, rgb(.3)); g.fillStyle = gr; g.fillRect(bx - tw, 0, tw, H);
+    g.fillStyle = rgb(.95); g.fillRect(bx - 1.5 * u, 0, 3 * u, H);
+  }
+  g.strokeStyle = 'rgba(255,90,90,.75)'; g.lineWidth = 1.5 * u; // cameras that are down
+  for (const c of d.dark) { const x = c.x * k, y = c.y * k, r = 3.5 * u; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }
+  const range = d.range * k;
+  for (let i = 0; i < d.cams.length; i++) { // the working ones light up as the sweep reaches them
+    const c = d.cams[i], x = c.x * k, y = c.y * k, on = t >= d.ti[i], fl = on ? Math.max(0, 1 - (t - d.ti[i]) / 600) : 0, hot = d.per[i].length > 0;
+    if (on) { g.fillStyle = hot ? 'rgba(255,70,70,' + (.14 + .3 * fl) + ')' : rgb(.07 + .3 * fl); g.beginPath(); g.moveTo(x, y); g.arc(x, y, range, c.angle - d.cone, c.angle + d.cone); g.closePath(); g.fill(); }
+    g.fillStyle = !on ? rgb(.35) : hot ? '#ff5050' : rgb(1); g.beginPath(); g.arc(x, y, (2.6 + 2.4 * fl) * u, 0, TAU); g.fill();
+  }
+  g.textAlign = 'left'; g.font = font(11);
+  for (let j = 0; j < d.hit.length; j++) { // the contacts: the camera locks on, then a blip that follows him
+    const ci = d.rev[j]; if (ci < 0 || t < d.ti[ci]) continue;
+    const o = d.hit[j], c = d.cams[ci], since = t - d.ti[ci], alive = o.state === 'ok', x = (alive ? o.x : d.at[j].x) * k, y = (alive ? o.y : d.at[j].y) * k;
+    if (since < 900) { g.strokeStyle = 'rgba(255,80,80,' + (1 - since / 900).toFixed(2) + ')'; g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(c.x * k, c.y * k); g.lineTo(x, y); g.stroke(); }
+    if (alive) {
+      const ph = (now / 1100 + j * .27) % 1;
+      g.strokeStyle = 'rgba(255,70,70,' + (1 - ph).toFixed(2) + ')'; g.lineWidth = 2 * u; g.beginPath(); g.arc(x, y, (4 + 16 * ph) * u, 0, TAU); g.stroke();
+      g.fillStyle = '#ff3b3b'; g.beginPath(); g.arc(x, y, 4 * u, 0, TAU); g.fill();
+      g.fillStyle = '#ffd0d0'; g.fillText(String(j + 1), x + 7 * u, y - 6 * u);
+    } else { const r = 4 * u; g.strokeStyle = 'rgba(180,180,180,.8)'; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }
+  }
+  if (!P.dead) { const x = P.x * k, y = P.y * k; g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(x, y, 4 * u, 0, TAU); g.fill(); g.fillText('YOU', x + 7 * u, y + 4 * u); }
 }
 // the radar: you in the middle, north up, about 47 m out
 function secRadarToggle(on) {
@@ -8225,6 +8401,7 @@ addEventListener('keydown', e => {
   const tg = e.target, inSec = tg === secIn, typing = !inSec && tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA');
   if (typing) return;
   if ((e.key === '`' || e.code === 'Backquote') && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); secToggle(); return; }
+  if (e.key === 'Escape' && SC.open) { e.preventDefault(); e.stopImmediatePropagation(); scanClose(); return; }
   if (e.key === 'Escape' && SEC.open && (inSec || G.state === 'play')) { e.preventDefault(); e.stopImmediatePropagation(); if (!secAcEl.hidden) secAcHide(); else secClose(); }
 }, true);
 addEventListener('keyup', e => {
@@ -8280,11 +8457,12 @@ function frame(t) {
   }
   if (IP.open) ipadTick(dt);
   secTick();
+  scanTick();
   updateSiren();
   render();
   requestAnimationFrame(frame);
 }
-window.IRON = { vetKill, vetName, dirKillCredit, dirGuardTick, dirSoak, dirDmgX, dirAccX, DIR_GUARD, IP_TABS, secScan, secProtocol, secSlash, secAcList, secRadarDraw, secRadarText, secWatch, secSpeak, secCode, secRadarToggle, secVoiceToggle, guardSees, sightLine, roomNameAt, dirFeed, dirCams, camNo, camWatchers, camSeats, camSeatsFree, camPool, dirCamDuty, camTick, dirCamSpot, SEC, secSend, secLocal, secBrief, secOrder, secToggle, secOpen, secClose, secShowCam, G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, paParse, paPlaces, paApply, paHear, paRun, PA_AI, paFromClaude, startRetina, retinaTick, nearInteractable, BLAST_LOOK, doorSVG, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel, medal, MEDALS, meritOp, dirBackupArrive, buyUpgrade, hurtOp, upgradesScreen, winScreen, deathScreen };
+window.IRON = { vetKill, vetName, dirKillCredit, dirGuardTick, dirSoak, dirDmgX, dirAccX, DIR_GUARD, IP_TABS, secScan, SC, scanShow, scanClose, scanTick, secSlash, secAcList, secRadarDraw, secRadarText, secWatch, secSpeak, secCode, secRadarToggle, secVoiceToggle, guardSees, sightLine, roomNameAt, dirFeed, dirCams, camNo, camWatchers, camSeats, camSeatsFree, camPool, dirCamDuty, camTick, dirCamSpot, SEC, secSend, secLocal, secBrief, secOrder, secToggle, secOpen, secClose, secShowCam, G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, paParse, paPlaces, paApply, paHear, paRun, PA_AI, paFromClaude, startRetina, retinaTick, nearInteractable, BLAST_LOOK, doorSVG, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel, medal, MEDALS, meritOp, dirBackupArrive, buyUpgrade, hurtOp, upgradesScreen, winScreen, deathScreen };
 menu();
 requestAnimationFrame(frame);
 </script>
