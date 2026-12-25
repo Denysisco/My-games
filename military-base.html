@@ -3999,6 +3999,10 @@ function drawTrooper(x, y, a, opt, now) {
   ctx.fillStyle = opt.flash ? '#fff' : opt.head; ctx.beginPath(); ctx.arc(0, 0, opt.big ? 7.5 : 6.3, 0, TAU); ctx.fill();
   if (opt.beret) { ctx.fillStyle = opt.beret; ctx.beginPath(); ctx.arc(-1, -1, 5, 0, TAU); ctx.fill(); }
   if (opt.visor) { ctx.fillStyle = opt.visor; ctx.fillRect(2, -3, 4, 6); }
+  if (opt.nvg) { // four-tube night vision, glowing green
+    ctx.fillStyle = '#0b0c0d'; ctx.fillRect(2, -5, 5, 10);
+    ctx.fillStyle = '#5dff7a'; ctx.globalAlpha = .75 + .25 * Math.sin((now || 0) * 3 + x * .01); for (const yy of [-3.6, -1.2, 1.2, 3.6]) { ctx.beginPath(); ctx.arc(7, yy, 1.1, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1;
+  }
   ctx.restore();
 }
 function drawGuard(e, now) {
@@ -4083,7 +4087,7 @@ function opLook(o) {
   if (o.backup && BACKUP[o.backup]) return BACKUP[o.backup].look;
   if (o.team === 'D') return { body: '#8f8a5c', head: '#6d6a45', vest: '#77724a', ring: null, edge: '#d6d0a0' };
   if (G.mode === 'op') return o.cmdr ? { body: '#3d5a2a', head: '#16200f', vest: '#2e4520', edge: '#b8e07a', visor: '#d8ff9a' } : { body: '#2c5a56', head: '#151a1a', vest: '#1f403d', edge: '#7fe0d0', visor: '#4fd8ff' };
-  return { body: '#23262a', head: '#121314', vest: '#2e2a26', edge: o.role === 'lead' ? '#ff8a3d' : '#5a4a3a', visor: '#ff8a3d' };
+  return { body: '#23262a', head: '#121314', vest: o.plate ? '#3a3632' : '#2e2a26', edge: o.role === 'lead' ? '#ff8a3d' : '#5a4a3a', visor: o.nvg ? null : '#ff8a3d', nvg: o.nvg, big: o.plate };
 }
 function drawOp(o, now) {
   const look = opLook(o);
@@ -5548,6 +5552,14 @@ const DIR_WAVES = [
   { name: 'NO SURRENDER',  sub: 'elite hit squads, three at once',        squads: [5, 5, 5], tier: 1, heavy: 3, loud: true },
 ];
 const DIR_WAVE_COUNT = [0, 3, 4, 5, 6];
+// Director mode: every intruder is tougher than in the other modes, and HARD / ELITE bring more of them with plate carriers and night vision
+const DIR_BUFF = [null,
+  { hp: 1.12, dmg: 1.05, rate: 1.3,  armor: .02, extra: 0, from: 9, txt: 'intruders +12% health, +5% damage' },
+  { hp: 1.22, dmg: 1.1,  rate: 1.25, armor: .04, extra: 0, from: 9, txt: 'intruders +22% health, +10% damage, quicker on the trigger' },
+  { hp: 1.32, dmg: 1.15, rate: 1.18, armor: .07, extra: 1, from: 4, txt: 'intruders +32% health, +15% damage, body armour · from wave 4, +1 man in every squad' },
+  { hp: 1.45, dmg: 1.22, rate: 1.12, armor: .1,  extra: 1, from: 2, txt: 'intruders +45% health, +22% damage, heavy plate, night vision · from wave 2, +1 man in every squad' },
+];
+const dirBuff = () => DIR_BUFF[G.diff] || DIR_BUFF[2];
 const DIR_ENTRIES = [
   { name: 'WEST ROAD',      spawn: [2, 24],   cut: [[4, 23], [4, 24], [4, 25]] },
   { name: 'EAST ROAD',      spawn: [117, 60], cut: [[115, 59], [115, 60], [115, 61]] },
@@ -5684,8 +5696,10 @@ function startDir(diff) {
 }
 function dirLog(text, c) { const W = G.dir; if (!W) return; W.log.unshift({ t: G.time, text, c: c || '#c8d0d8' }); if (W.log.length > 40) W.log.length = 40; ipadDirty(); }
 function makeIntruder(name, role, tier, x, y, sq) {
-  const o = makeOp(name, 'A', role, clamp(tier, 0, 4), x, y, 'smgsd');
-  o.sq = sq; o.maxhp = o.hp = Math.round(o.maxhp * (role === 'lead' ? 2.3 : 1.12) * (G.diff <= 2 ? 1.1 : 1)); if (role === 'lead') o.dmgX = 1.4; o.rateX = 1.35;
+  const o = makeOp(name, 'A', role, clamp(tier, 0, 4), x, y, 'smgsd'), B = dirBuff(), lead = role === 'lead';
+  o.sq = sq; o.maxhp = o.hp = Math.round(o.maxhp * (lead ? 2.3 : 1.12) * (G.diff <= 2 ? 1.1 : 1) * B.hp);
+  o.dmgX = (lead ? 1.4 : 1) * B.dmg; o.rateX = B.rate; o.armorX = B.armor + (lead ? .06 : 0);
+  o.nvg = G.diff >= 3; o.plate = G.diff >= 4 && lead; // the look: night vision on HARD+, ELITE leaders in heavy plate
   o.wave = G.dir.wave; collide(o); OPS.push(o); return o;
 }
 function dirSpawnWave() {
@@ -5695,20 +5709,20 @@ function dirSpawnWave() {
   SQ.orders = [{ kind: 'follow' }, { kind: 'follow' }, { kind: 'follow' }, SQ.orders[3] || { kind: 'follow' }];
   const pool = W.nextPool || DIR_ENTRIES.slice().sort(() => Math.random() - .5); W.nextPool = null; W.intelMarks = null; // leaked intel: the entries were picked in the break
   if (wv.loud && !pool.slice(0, 2).some(e => e.name === 'MAIN GATE')) pool.unshift(DIR_ENTRIES.find(e => e.name === 'MAIN GATE')); // the loud ones blow the main gate
-  const used = [], tierB = clamp(G.diff + wv.tier, 1, 4);
-  wv.squads.forEach((n, sq) => {
+  const used = [], tierB = clamp(G.diff + wv.tier, 1, 4), B = dirBuff(), sizes = wv.squads.map(n => n + (W.wave >= B.from ? B.extra : 0));
+  sizes.forEach((n, sq) => {
     const ent = pool[sq % pool.length]; used.push(ent.name); if (ent.cut.length) cutFence(ent.cut);
     const base = tileC(...ent.spawn);
     for (let k = 0; k < n; k++) {
       const a = k / n * TAU, p = nearFloor(base.x + Math.cos(a) * (k ? 34 : 0), base.y + Math.sin(a) * (k ? 34 : 0), 3);
       const lead = k === 0, o = makeIntruder(lead ? DIR_LEADS[W.leads++ % DIR_LEADS.length] : DIR_TROOPS[W.names++ % DIR_TROOPS.length], lead ? 'lead' : 'follow', lead ? tierB : tierB - 1, p.x, p.y, sq);
-      if (!lead && k <= (wv.heavy || 0) && k > 0) { o.weapon = 'lmg'; o.fixedGun = true; o.heavy = true; o.maxhp = o.hp = Math.round(o.maxhp * 1.7); o.armorX = .15; o.rateX = .95; }
+      if (!lead && k <= (wv.heavy || 0) && k > 0) { o.weapon = 'lmg'; o.fixedGun = true; o.heavy = true; o.maxhp = o.hp = Math.round(o.maxhp * 1.7); o.armorX = .15 + B.armor; o.rateX = .95; }
     }
   });
   W.entries = used;
   for (const o of OPS) if (o.role === 'lead' && o.team === 'A' && o.state === 'ok') planIntruder(o);
   L.focus = OPS.find(o => o.team === 'A' && o.role === 'lead' && o.state === 'ok') || null;
-  const total = wv.squads.reduce((a, b) => a + b, 0);
+  const total = sizes.reduce((a, b) => a + b, 0);
   banner('WAVE ' + W.wave + ' / ' + W.waves + ' — ' + wv.name, total + ' INTRUDERS · ' + wv.sub.toUpperCase() + ' · IN AT: ' + used.join(' + '), '#ff8a3d', 3.6);
   sfx('alarm'); dirLog('WAVE ' + W.wave + ': ' + wv.name + ' — ' + total + ' intruders, in at ' + used.join(' + '), '#ff8a3d');
   if (used.includes('MAIN GATE') && gateShut(0)) msg('They\'re setting charges on the MAIN GATE', '#ff3b3b');
@@ -5717,6 +5731,20 @@ function dirSpawnWave() {
   if (W.wave === 1) cine({ key: 'w1', focus: base0(used[0]), title: 'CONTACT', sub: 'Wave 1 is cutting through the ' + used[0].toLowerCase(), color: '#ff8a3d', dur: 2, zoom: 1, slow: .6, gap: 0 });
 }
 const base0 = name => { const e = DIR_ENTRIES.find(x => x.name === name); return e ? tileC(...e.spawn) : { x: P.x, y: P.y }; };
+function dirRepairDoors() { // between waves the base engineers weld the wrecked blast doors and the main gate back together
+  const W = G.dir, fixed = [];
+  for (const g of [0, 3, 4, 5]) {
+    const ds = gateDoors(g); if (!ds.length || !ds.some(d => d.broken)) continue;
+    for (const d of ds) { d.broken = false; d.breach = null; d.locked = false; d.perm = true; }
+    delete W.drill[g]; fixed.push(g);
+    if (g === 0) setGate(0, true, true); // the main gate goes back to shut
+  }
+  if (!fixed.length) return;
+  const bunker = fixed.some(g => g), names = fixed.map(g => GATE_NAME[g]);
+  dirLog('Engineers welded the ' + names.join(' + ').toLowerCase() + ' back together' + (bunker ? ' — the bunker doors are OPEN: shut them before the next wave' : ''), '#ffd23f');
+  setTimeout(() => G.dir === W && G.state === 'play' && msg('🔧 ENGINEERS FIXED THE ' + names.join(' + ') + (bunker ? ' — they\'re OPEN: shut them (' + (touch.on ? 'USE' : 'E') + ' next to one, or iPad → CODES)' : ''), '#ffd23f'), 3400);
+  ipadDirty();
+}
 function powerCut() {
   const W = G.dir; W.power = false; L.camsOff = true;
   for (const e of L.enemies) if (ETYPES[e.type].cam) { e.off = true; e.sus = 0; }
@@ -5755,6 +5783,7 @@ function dirUpdate(dt) {
       W.evNow = null; dirStormEnd(); dirEventRoll();
     }
   }
+  if (W.phase === 'break' && !army.length) dirRepairDoors(); // once the last of them (breach team included) is dead, the engineers come out
   // a squad that lost its leader promotes the toughest man left
   for (const sq of [0, 1, 2, 3]) {
     const mem = army.filter(o => o.sq === sq); if (!mem.length || mem.some(o => o.role === 'lead')) continue;
@@ -5896,7 +5925,7 @@ function dirDrillTeam() {
   for (let k = 0; k < n; k++) {
     const a = k / n * TAU, p = nearFloor(spot.x + Math.cos(a) * (k ? 30 : 0), spot.y + Math.sin(a) * (k ? 30 : 0), 3);
     const o = makeIntruder(k ? DIR_TROOPS[W.names++ % DIR_TROOPS.length] : DIR_LEADS[W.leads++ % DIR_LEADS.length], k ? 'follow' : 'lead', k ? tierB - 1 : tierB, p.x, p.y, 3);
-    o.drillTeam = true; o.armorX = .2; o.maxhp = o.hp = Math.round(o.maxhp * (k < 2 ? 1.8 : 1.35)); if (k < 2) o.driller = true;
+    o.drillTeam = true; o.armorX = .2 + dirBuff().armor * .5; o.maxhp = o.hp = Math.round(o.maxhp * (k < 2 ? 1.8 : 1.35) / Math.sqrt(dirBuff().hp)); if (k < 2) o.driller = true; // already heavy: they keep only part of the buff
     if (k === 2) { o.weapon = 'lmg'; o.fixedGun = true; o.heavy = true; o.rateX = .95; }
     o.planT = 0;
   }
@@ -6674,7 +6703,7 @@ function dirMenu() {
     You have <b>${bgWord()}</b>, every guard, dog handler and camera on the base, and an <b style="color:#4fd8ff">iPad</b> (TAB / PAD): watch any camera, tap guards to select them and send them anywhere, <b>mark</b> intruders, release the dogs, make <b>PA announcements</b>, change the alert code and shut the blast doors.<br>
     You start in your <b>office</b>. When it goes bad, go through the <b>blast door</b> in its west wall, down the stairs into the <b>BUNKER</b>: shut the blast doors, go <b style="color:#c070ff">CODE BLACK</b> (twice per shift, only once they're close) and pick up the red phone — the <b style="color:#7fb2ff">Secret Service</b>, the <b style="color:#ffd23f">FBI</b>, the <b style="color:#d8d8d8">CIA</b>, <b style="color:#9bd36a">the Governor</b> and <b style="color:#e0b070">the General</b> each send different help. It takes a while to get there. And the intruders bring drills. The bunker's <b>safe room</b> has a heavy weapons rack, a panic button and a secret <b>escape tunnel</b> to your office. And every break between waves, something happens — <b>supply drops, storms, leaked intel, a friendly convoy</b>…</p>
     <div class="lbl">DIFFICULTY</div><div>${diffButtons(d, 'xdiff')}</div>
-    <div style="margin:8px 0;font-size:12px;color:#9aa58e">${DIR_WAVE_COUNT[d]} waves · intruder leaders <span style="color:${TIERS[d].color}">${TIERS[d].name}</span> · their troops one level lower</div>
+    <div style="margin:8px 0;font-size:12px;color:#9aa58e">${DIR_WAVE_COUNT[d]} waves · intruder leaders <span style="color:${TIERS[d].color}">${TIERS[d].name}</span> · their troops one level lower<br><span style="color:#ff8a3d">⚠ ${DIR_BUFF[d].txt}</span></div>
     ${dirUpLine()}<button class="btn" data-act="dirstart">★ Start the shift</button>${upBtn('dir')}<button class="btn alt" data-act="menu">Back</button></div>`, ACTIONS.dirstart);
 }
 // phones: a quick tap on the live view (with the iPad open) is an order, a drag on the left side still walks you
