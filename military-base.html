@@ -4012,9 +4012,10 @@ function camera(noShake) {
   if (G.camView) { cx = G.camView.x; cy = G.camView.y; } // the Director looking through a camera
   if (G.cine) { const f = cineFocus(), e = cineEase(); if (f) { cx += (f.x - cx) * e; cy += (f.y - cy) * e; } }
   const fx = cx, fy = cy; // what the view is looking at (above or below ground)
-  if (IP.open) { const ins = ipadInset(); cx += ins.x / 2 / ZOOM; cy += ins.y / 2 / ZOOM; } // keep the subject in the part of the screen the iPad leaves free
+  let ix = 0, iy = 0;
+  if (IP.open) { const ins = ipadInset(); ix = ins.x / ZOOM; iy = ins.y / ZOOM; cx += ix / 2; cy += iy / 2; } // keep the subject in the part of the screen the iPad leaves free
   let x = cx - vw / 2, y = cy - vh / 2;
-  if (L) { const mw = L.w * TS, mh = L.h * TS; x = mw > vw ? clamp(x, 0, mw - vw) : (mw - vw) / 2; y = mh > vh ? clamp(y, 0, mh - vh) : (mh - vh) / 2; } // never show the void past the map edge
+  if (L) { const mw = L.w * TS, mh = L.h * TS; x = mw > vw ? clamp(x, 0, mw - vw + ix) : (mw - vw) / 2; y = mh > vh ? clamp(y, 0, mh - vh + iy) : (mh - vh) / 2; } // never show the void past the map edge (only where the iPad covers it)
   if (!noShake && G.shake > 0) { x += rand(-G.shake, G.shake) / ZOOM * .5; y += rand(-G.shake, G.shake) / ZOOM * .5; }
   return { x, y, w: vw, h: vh, fx, fy };
 }
@@ -6143,8 +6144,9 @@ function groundZones() { // every numbered ground: its open tiles (no room name 
     if (!z.tiles.length) continue;
     z.rect = [z.x0, z.y0, z.x1 - z.x0 + 1, z.y1 - z.y0 + 1];
     let cx = 0, cy = 0; for (const i of z.tiles) { cx += i % L.w; cy += (i / L.w) | 0; } cx /= z.tiles.length; cy /= z.tiles.length;
-    let best = -1, bi = z.tiles[0];
-    for (const i of z.tiles) { const x = i % L.w, y = (i / L.w) | 0; let k = 0; for (let oy = -3; oy <= 3; oy++) for (let ox = -3; ox <= 3; ox++) { const j = (y + oy) * L.w + x + ox; if (j >= 0 && j < zoneOf.length && zoneOf[j] === z.n) k++; } const sc = k * 10 - Math.hypot(x - cx, y - cy); if (sc > best) { best = sc; bi = i; } }
+    let best = -1e9, bi = z.tiles[0];
+    const names = mapLabels(L.def).filter(l => !isPassage(l.text)), onName = (x, y) => names.some(l => Math.abs(x + .5 - l.x) < 4.7 + l.text.length * .36 && Math.abs(y + .5 - l.y) < 2.3); // the tag would cover a room's name on the map
+    for (const i of z.tiles) { const x = i % L.w, y = (i / L.w) | 0; let k = 0; for (let oy = -3; oy <= 3; oy++) for (let ox = -3; ox <= 3; ox++) { const j = (y + oy) * L.w + x + ox; if (j >= 0 && j < zoneOf.length && zoneOf[j] === z.n) k++; } const sc = k * 10 - Math.hypot(x - cx, y - cy) - (onName(x, y) ? 1000 : 0); if (sc > best) { best = sc; bi = i; } }
     z.lx = bi % L.w; z.ly = (bi / L.w) | 0;
   }
   return L._gz = Z;
@@ -6189,10 +6191,19 @@ function drawTacMap(W, H, now) {
     ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillText(l.text, 1, 4); ctx.fillStyle = pass ? 'rgba(170,185,150,.55)' : '#dfe8cf'; ctx.fillText(l.text, 0, 3);
     ctx.restore(); ctx.globalAlpha = 1;
   }
-  if (G.mode === 'dir' && L.def === LEVELS[0]) for (const z of groundZones()) { // the numbered grounds
+  if (G.mode === 'dir' && L.def === LEVELS[0]) for (const z of groundZones()) { // the numbered grounds: a gold tag you can read off when you call for help
     if (!z.rect) continue;
-    ctx.save(); ctx.translate(x0 + (z.lx + .5) * sc, y0 + (z.ly + .5) * sc); ctx.font = 'bold ' + Math.round(fs * .78) + 'px "Share Tech Mono",monospace';
-    ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillText(z.name, 1, 4); ctx.fillStyle = 'rgba(214,169,60,.85)'; ctx.fillText(z.name, 0, 3); ctx.restore();
+    const gs = Math.round(clamp(sc * .72, 9, 15));
+    ctx.save(); ctx.translate(x0 + (z.lx + .5) * sc, y0 + (z.ly + .5) * sc); ctx.font = 'bold ' + gs + 'px "Share Tech Mono",monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(z.name).width + 10, h = gs + 6;
+    ctx.fillStyle = 'rgba(12,14,9,.86)'; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.strokeStyle = 'rgba(214,169,60,.95)'; ctx.lineWidth = 1; ctx.strokeRect(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1);
+    ctx.fillStyle = '#ffd36a'; ctx.fillText(z.name, 0, 1); ctx.restore();
+  }
+  if (G.mode === 'dir' && L.sideGates) for (const sg of L.sideGates) { // ...and the side gates, just inside the fence
+    const steel = sg.ds.some(d => d.steel), wreck = sg.ds.every(d => d.broken), gs = Math.round(clamp(sc * .62, 8, 13));
+    const px = x0 + (sg.cx / TS - sg.out[0] * 1.3) * sc, py = y0 + (sg.cy / TS - sg.out[1] * 1.3) * sc, t = 'SIDE GATE ' + sg.n + (steel ? ' · STEEL' : wreck ? ' · BLOWN' : '');
+    ctx.save(); ctx.font = 'bold ' + gs + 'px "Share Tech Mono",monospace'; ctx.textAlign = sg.out[0] > 0 ? 'right' : sg.out[0] < 0 ? 'left' : 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillText(t, px + 1, py + 1); ctx.fillStyle = steel ? '#c8d6e4' : wreck ? '#ff6b6b' : '#ff9a4d'; ctx.fillText(t, px, py); ctx.restore();
   }
   // objectives
   const ex = Math.floor(L.exit.x / TS), ey = Math.floor(L.exit.y / TS);
@@ -7547,6 +7558,7 @@ function paPreset(k, text) { // reuse a PA button's effect from inside a typed a
 }
 const paKnown = () => OPS.filter(o => o.team === 'A' && o.state === 'ok' && (o.markT > G.time || G.time - (o.spottedT || -99) < 20));
 const PA_N = { goto: 6, search: 5, patrol: 3, attack: 10, escort: 4 };
+const theP = n => (/\s(\d+|[A-Z])$/.test(n) ? '' : 'the ') + n; // numbered places need no "the": GROUND 7, SIDE GATE 3, DORM A
 function paRun(c, text) { // one understood order → { label, fx, reply, unit, intercept }
   const W = G.dir, pl = c.place, at = pl ? { x: pl.cx * TS, y: pl.cy * TS } : null, who = c.who || '';
   const pool = ['goto', 'search', 'patrol', 'attack', 'escort', 'hold', 'posts'].includes(c.act) ? paPool(who, c.act, c.act === 'escort' ? P : at || P) : [];
@@ -7564,25 +7576,25 @@ function paRun(c, text) { // one understood order → { label, fx, reply, unit, 
     }
     case 'goto': {
       if (who === 'bodyguards') { giveOrder({ kind: 'cover' }); return { label: 'BODYGUARDS → ' + pl.name, fx: 'your bodyguards stay on you (they don\'t leave your side)', main: 1 }; }
-      if (!units.length) return { label: 'GO → ' + pl.name, fx: 'nobody free to send to the ' + pl.name };
+      if (!units.length) return { label: 'GO → ' + pl.name, fx: 'nobody free to send to ' + theP(pl.name) };
       const sp = paSpots(pl, units.length); units.forEach((e, k) => dirOrder([e], { kind: 'move', x: sp[k].x, y: sp[k].y }));
-      return { label: 'GO ▸ ' + grp + ' → ' + pl.name, fx: grp + ' moving to the ' + pl.name + shut, main: 1, unit: units[0], reply: R('Copy, moving to the ' + pl.name + '.', 'On our way to the ' + pl.name + '.', 'Roger — ' + units.length + ' of us heading to the ' + pl.name + '.', pl.name + '. Moving now, Director.') };
+      return { label: 'GO ▸ ' + grp + ' → ' + pl.name, fx: grp + ' moving to ' + theP(pl.name) + shut, main: 1, unit: units[0], reply: R('Copy, moving to ' + theP(pl.name) + '.', 'On our way to ' + theP(pl.name) + '.', 'Roger — ' + units.length + ' of us heading to ' + theP(pl.name) + '.', pl.name + '. Moving now, Director.') };
     }
     case 'search': case 'patrol': {
       if (!units.length) return { label: (c.act === 'search' ? 'SEARCH ' : 'PATROL ') + pl.name, fx: 'nobody free to send' };
       if (c.act === 'search') {
         const sp = paSpots(pl, units.length);
         units.forEach((e, k) => { if (!e.post) e.post = { hx: e.hx, hy: e.hy, route: e.route, rover: e.rover, station: e.station, baseA: e.baseA }; e.dirOrder = null; e.sleep = false; e.station = false; e.state = 'search'; e.searchT = 0; e.sus = 1; e.invX = sp[k].x; e.invY = sp[k].y; guardPathTo(e, sp[k].x, sp[k].y); });
-        return { label: 'SEARCH ▸ ' + grp + ' sweep the ' + pl.name, fx: grp + ' sweeping the ' + pl.name + shut, main: 1, unit: units[0], reply: R('Sweeping the ' + pl.name + '.', 'Copy, checking the ' + pl.name + ' now.', 'We\'ll comb every corner of the ' + pl.name + '.') };
+        return { label: 'SEARCH ▸ ' + grp + ' sweep ' + theP(pl.name), fx: grp + ' sweeping ' + theP(pl.name) + shut, main: 1, unit: units[0], reply: R('Sweeping ' + theP(pl.name) + '.', 'Copy, checking ' + theP(pl.name) + ' now.', 'We\'ll comb every corner of ' + theP(pl.name) + '.') };
       }
       const [rx, ry, rw, rh] = pl.rect, pts = [[rx + 1, ry + 1], [rx + rw - 2, ry + 1], [rx + rw - 2, ry + rh - 2], [rx + 1, ry + rh - 2]].map(([x, y]) => nearFloor((x + .5) * TS, (y + .5) * TS, 3));
       units.forEach((e, k) => { dirOrder([e], { kind: 'hold' }); e.station = false; e.rover = false; e.route = pts.slice(k % 4).concat(pts.slice(0, k % 4)); e.wp = 0; e.routeDone = false; });
-      return { label: 'PATROL ▸ ' + grp + ' around the ' + pl.name, fx: grp + ' patrolling the ' + pl.name + shut, main: 1, unit: units[0], reply: R('Patrolling the ' + pl.name + '.', 'Copy — we\'ll walk the ' + pl.name + '.') };
+      return { label: 'PATROL ▸ ' + grp + ' around ' + theP(pl.name), fx: grp + ' patrolling ' + theP(pl.name) + shut, main: 1, unit: units[0], reply: R('Patrolling ' + theP(pl.name) + '.', 'Copy — we\'ll walk ' + theP(pl.name) + '.') };
     }
     case 'attack': {
       const known = paKnown(), there = pl ? known.filter(o => paIn(pl, o, 4)) : known;
       if (!there.length) {
-        if (pl && units.length) { const sp = paSpots(pl, Math.min(units.length, 6)); units.slice(0, 6).forEach((e, k) => { if (!e.post) e.post = { hx: e.hx, hy: e.hy, route: e.route, rover: e.rover, station: e.station, baseA: e.baseA }; e.dirOrder = null; e.station = false; e.state = 'search'; e.searchT = 0; e.sus = 1; e.invX = sp[k].x; e.invY = sp[k].y; guardPathTo(e, sp[k].x, sp[k].y); }); return { label: 'ATTACK ▸ the ' + pl.name, fx: 'no eyes on them there yet — ' + paWhoName(units.slice(0, 6)) + ' sweeping the ' + pl.name, main: 1, unit: units[0], reply: R('Moving in on the ' + pl.name + '. Weapons hot.', 'Copy — clearing the ' + pl.name + '.') }; }
+        if (pl && units.length) { const sp = paSpots(pl, Math.min(units.length, 6)); units.slice(0, 6).forEach((e, k) => { if (!e.post) e.post = { hx: e.hx, hy: e.hy, route: e.route, rover: e.rover, station: e.station, baseA: e.baseA }; e.dirOrder = null; e.station = false; e.state = 'search'; e.searchT = 0; e.sus = 1; e.invX = sp[k].x; e.invY = sp[k].y; guardPathTo(e, sp[k].x, sp[k].y); }); return { label: 'ATTACK ▸ ' + theP(pl.name), fx: 'no eyes on them there yet — ' + paWhoName(units.slice(0, 6)) + ' sweeping ' + theP(pl.name), main: 1, unit: units[0], reply: R('Moving in on ' + theP(pl.name) + '. Weapons hot.', 'Copy — clearing ' + theP(pl.name) + '.') }; }
         return { label: 'ATTACK', fx: 'nobody has eyes on an intruder — mark one on the cameras, or name a place' };
       }
       const ts = there.slice(0, 4), per = Math.max(1, Math.min(4, Math.ceil(want / ts.length))); let n = 0; const sent = new Set();
@@ -7613,7 +7625,7 @@ function paRun(c, text) { // one understood order → { label, fx, reply, unit, 
       return { label: on ? (base ? 'LOCKDOWN' : 'HQ LOCKDOWN') : 'LIFT LOCKDOWN', fx: fx.join(' · '), main: 1, reply: on ? (base ? R('Lockdown. Steel on the fence, main gate only.', 'Locking it down: steel coming down on the fence.') : R('HQ is sealed tight.', 'HQ doors are sealed.')) : 'Lockdown lifted.' };
     }
     case 'dogs': {
-      if (!paKnown().length && pl) { const hs = L.enemies.filter(e => e.type === 'handler' && dirUnit(e) && e.state !== 'combat').sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y)).slice(0, 3); const sp = paSpots(pl, hs.length); hs.forEach((e, k) => dirOrder([e], { kind: 'move', x: sp[k].x, y: sp[k].y })); return { label: 'K9 → ' + pl.name, fx: hs.length ? hs.length + ' K9 team' + (hs.length > 1 ? 's' : '') + ' heading to the ' + pl.name : 'no K9 team free', main: 1, unit: hs[0], reply: 'K9 moving to the ' + pl.name + '. The dogs will sniff them out.' }; }
+      if (!paKnown().length && pl) { const hs = L.enemies.filter(e => e.type === 'handler' && dirUnit(e) && e.state !== 'combat').sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y)).slice(0, 3); const sp = paSpots(pl, hs.length); hs.forEach((e, k) => dirOrder([e], { kind: 'move', x: sp[k].x, y: sp[k].y })); return { label: 'K9 → ' + pl.name, fx: hs.length ? hs.length + ' K9 team' + (hs.length > 1 ? 's' : '') + ' heading to ' + theP(pl.name) : 'no K9 team free', main: 1, unit: hs[0], reply: 'K9 moving to ' + theP(pl.name) + '. The dogs will sniff them out.' }; }
       return { label: 'RELEASE THE DOGS', fx: paPreset('dogs', text), main: 1, reply: R('Dogs are loose!', 'Releasing the hounds!') };
     }
     case 'calm': return { label: 'STAND DOWN', fx: paPreset('calm', text), main: 1, reply: 'Copy, standing down.' };
@@ -7638,7 +7650,7 @@ function paRun(c, text) { // one understood order → { label, fx, reply, unit, 
       const s = nearFloor(pl.cx * TS, pl.cy * TS, 5);
       W.decoyCd = G.time + 70; W.decoyT = G.time + 25; W.intel = { x: s.x, y: s.y, t: G.time, decoy: true }; W.pingT = Math.max(W.pingT, 26);
       for (const o of OPS) if (o.team === 'A' && o.role === 'lead') o.planT = 0;
-      return { label: '🎭 BLUFF ▸ you\'re at the ' + pl.name, fx: 'the intruders took the bait — they\'re heading for the ' + pl.name, main: 1, intercept: ld ? [ld.name, R('The Director\'s at the ' + pl.name + '. Move!', 'Target is heading to the ' + pl.name + ' — cut him off.', 'You heard it. The ' + pl.name + '. Go.')] : null };
+      return { label: '🎭 BLUFF ▸ you\'re at ' + theP(pl.name), fx: 'the intruders took the bait — they\'re heading for ' + theP(pl.name), main: 1, intercept: ld ? [ld.name, R('The Director\'s at ' + theP(pl.name) + '. Move!', 'Target is heading to ' + theP(pl.name) + ' — cut him off.', 'You heard it. The ' + pl.name + '. Go.')] : null };
     }
     case 'morale': W.moraleT = Math.max(W.moraleT || 0, G.time + 40); return { label: c.pep ? 'PEP TALK' : 'MORALE', fx: 'morale up — your guards hit 15% harder for 40s', main: !c.pep ? 0 : 1, reply: R('Hooah!', 'For the base!', 'We won\'t let you down, Director.', 'Oorah!') };
     case 'taunt': {
@@ -9210,7 +9222,10 @@ function huntParse(text) { // "send 4 guards after SHADOW", "get 3 on contact 2"
   if (!tgt) for (const o of army) { const nm = String(o.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '[^a-z0-9]?'); if (nm.length > 1 && new RegExp('(^|[^a-z0-9])' + nm + '([^a-z0-9]|$)').test(t)) { tgt = o; break; } }
   if (!tgt && /\b(him|that guy|this guy|that one|this one|the target|that target|the one i picked|selected|picked)\b/.test(t) && SC.open && SC.sel && SC.sel.state === 'ok') tgt = SC.sel;
   if (!tgt && /\b(the|their) (leader|boss)\b/.test(t)) tgt = army.find(o => o.role === 'lead' && (paKnown().includes(o) || (d && d.hit.includes(o)))) || null;
-  if (!tgt) return null;
+  if (!tgt) { // a name we know, but he's already down
+    for (const o of OPS) { if (o.team !== 'A' || o.state === 'ok') continue; const nm = String(o.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '[^a-z0-9]?'); if (nm.length > 1 && new RegExp('(^|[^a-z0-9])' + nm + '([^a-z0-9]|$)').test(t)) return { t: o, n: 0, known: true, dead: true }; }
+    return null;
+  }
   const known = tgt === SC.sel || !!(d && !d.fail && d.hit.includes(tgt)) || paKnown().includes(tgt) || dirSees(tgt);
   const rest = cm ? t.replace(cm[0], ' ') : t; let n = 0;
   const dm = rest.match(/\b(\d{1,2})\b(?!\s*(m|metres|meters|s|sec|seconds)\b)/); if (dm) n = +dm[1];
@@ -9219,6 +9234,7 @@ function huntParse(text) { // "send 4 guards after SHADOW", "get 3 on contact 2"
   return { t: tgt, n: n || 4, known };
 }
 function huntRun(h, how) {
+  if (h.dead) return { ok: false, hunt: true, did: (h.t.name || 'he') + ' is already down: pick a live one on the scan' };
   if (!h.known) return { ok: false, hunt: true, did: 'no eyes on ' + (h.t.name || 'him') + ' right now: run a scan or find him on the cameras first' };
   const r = huntSend(h.t, h.n, how); return { ok: r.n > 0, hunt: true, did: r.text };
 }
