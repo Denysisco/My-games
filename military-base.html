@@ -159,11 +159,6 @@ body.scr #touch{visibility:hidden}
 #scan .scdo{flex:none;font-size:11px;letter-spacing:1px}
 #scan .scrank{flex:none;font-weight:normal;font-size:10px;letter-spacing:1px;color:#140c0c;border-radius:3px;padding:0 4px;text-shadow:none;line-height:1.5}
 #scan .scarm{flex:none;font-size:10px;letter-spacing:.5px;opacity:.8}
-#scan .scbk{flex:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 10px 8px;padding:6px 10px;border:1px solid var(--bk,#9fd8ff);border-left-width:4px;border-radius:7px;background:rgba(0,0,0,.35);color:#e6f0ff;font-size:12px;line-height:1.4;text-shadow:none}
-#scan .scbk[hidden]{display:none}
-#scan .scbk b{color:var(--bk,#9fd8ff);letter-spacing:1px}
-#scan .scbk i{font-style:normal;opacity:.65;font-size:11px}
-#scan .scbk em{font-style:normal;flex:1 1 100%;opacity:.85}
 #scan .scside.clr{grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
 #scan .scside.clr .scclr{grid-row:auto;padding:10px;gap:5px}
 #scan .scside.clr .scfeed{aspect-ratio:auto}
@@ -172,8 +167,8 @@ body.scr #touch{visibility:hidden}
 #scan .scft i{font-style:normal;font-size:11px;opacity:.6;white-space:nowrap}
 @media (orientation:portrait){#scan .scbox{height:min(760px,100%)}#scan .scbody{flex-direction:column}#scan .scmap{flex:1.25}#scan .scside{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr))}#scan .scside .scfeed{aspect-ratio:auto}#scan .scside.g1{grid-template-columns:minmax(0,1fr)}#scan .scside.g2{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr))}#scan .scclr{grid-column:1/-1}#scan .schd{font-size:14px;letter-spacing:1.5px}#scan .scft{flex-wrap:wrap;row-gap:3px}#scan .scft span{flex:1 1 100%}#scan .scft i{margin-left:auto}#scan .sccards{grid-template-columns:repeat(2,minmax(0,1fr))}#scan .sccr2{flex-wrap:wrap;row-gap:1px}#scan .scwhere{order:3;flex:1 1 100%}#scan .scdo{margin-left:auto}#scan .scside.clr{grid-template-columns:repeat(2,minmax(0,1fr))}#scan .scside.clr .scclr{grid-column:1/-1}}
 @media (max-width:520px){#scan .scsys{display:none}}
-@media (max-width:420px){#scan .sccard .scwpn{display:none}#scan .scarm{display:none}#scan .scbk{margin:0 7px 6px;padding:4px 8px;font-size:11px}#scan .sccard{padding:4px 6px}#scan .sccr1,#scan .sccr2{gap:5px}#scan .scst i{display:none}#scan .schd{gap:8px;padding:8px 8px 7px 12px;font-size:13px;letter-spacing:1px}#scan .scst{letter-spacing:1px;padding:2px 8px;font-size:11px}#scan .scft{font-size:12px;padding:7px 12px 8px}}
-@media (max-height:460px){#scan .schd{padding:6px 10px 5px 12px;font-size:13px}#scan .scbody{padding:7px;gap:7px}#scan .scft{padding:5px 12px 6px;font-size:12px}#scan .sclog{font-size:11px;line-height:1.35}#scan .scclr b{font-size:24px}#scan .sccards{padding:0 7px 6px;gap:6px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}#scan .sccard{padding:3px 7px;font-size:11px;line-height:1.35}#scan .sccard .scwpn{display:none}#scan .scbk{margin:0 7px 5px;padding:3px 8px;font-size:11px}#scan .scbk em{flex:1 1 auto}#scan .scdo{font-size:10px}}
+@media (max-width:420px){#scan .sccard .scwpn{display:none}#scan .scarm{display:none}#scan .sccard{padding:4px 6px}#scan .sccr1,#scan .sccr2{gap:5px}#scan .scst i{display:none}#scan .schd{gap:8px;padding:8px 8px 7px 12px;font-size:13px;letter-spacing:1px}#scan .scst{letter-spacing:1px;padding:2px 8px;font-size:11px}#scan .scft{font-size:12px;padding:7px 12px 8px}}
+@media (max-height:460px){#scan .schd{padding:6px 10px 5px 12px;font-size:13px}#scan .scbody{padding:7px;gap:7px}#scan .scft{padding:5px 12px 6px;font-size:12px}#scan .sclog{font-size:11px;line-height:1.35}#scan .scclr b{font-size:24px}#scan .sccards{padding:0 7px 6px;gap:6px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}#scan .sccard{padding:3px 7px;font-size:11px;line-height:1.35}#scan .sccard .scwpn{display:none}#scan .scdo{font-size:10px}}
 #secLight{pointer-events:auto;display:flex;align-items:center;gap:7px;height:26px;padding:0 10px 0 8px;border-radius:13px;border:1px solid rgba(var(--sr),.45);background:rgba(2,10,6,.74);color:var(--sg);font:inherit;font-size:11px;letter-spacing:1.5px;cursor:pointer;box-shadow:0 0 10px rgba(var(--sr),.18);text-shadow:0 0 6px rgba(var(--sr),.6)}
 #sec.blue #secLight{background:rgba(2,8,14,.74)}
 #secLight i{width:8px;height:8px;border-radius:50%;background:var(--sg);box-shadow:0 0 8px var(--sg),0 0 16px rgba(var(--sr),.6);animation:secbr 3s ease-in-out infinite}
@@ -2164,6 +2159,16 @@ function damageEnemy(e, dmg, src, silent) {
     if (bg && Math.random() < (ward ? .45 : .65)) { floater(bg.x, bg.y - bg.r - 16, 'TOOK THE BULLET', '#ff8a3d'); damageEnemy(bg, dmg, src, silent); return; }
   }
   if (e.type === 'boss' && e.pat === 'charge') dmg *= .6;
+  if (ETYPES[e.type].cam && G.mode === 'dir') { // armoured housing: sparks and a ping, hardly a scratch
+    const v = shotVol(e.x, e.y), fresh = G.time - (e.pingT || -9);
+    e.pings = (e.pings || 0) + 1; e.hp -= dmg * CAM_ARMOR; e.flash = .05; e.lastHitT = G.time;
+    burst(e.x, e.y, '#ffd27a', 4, 170, .18, 2);
+    if (fresh > .07 && v > .1) tone(2400 + rand(-350, 350), .05, 'triangle', .05 * v, -900);
+    if (e.pings <= CAM_GIVEUP && fresh > .6) floater(e.x, e.y - e.r - 12, 'ARMOURED', '#9fd8ff'); // the first few hits only, not every stray round
+    e.pingT = G.time;
+    if (e.hp <= 0) killEnemy(e, src);
+    return;
+  }
   if (ETYPES[e.type].armor) { // armour: soaks part of each hit but cracks as it takes damage
     if (e.plate === undefined) e.plate = 1;
     const raw = dmg; dmg *= 1 - ETYPES[e.type].armor * e.plate;
@@ -2850,6 +2855,7 @@ function opScan(o, stealth) {
   const T = TIERS[o.tier];
   let best = null, bs = 1e9;
   for (const h of hostilesOf(o.team)) {
+    if (camHard(h)) continue; // Director mode: an armoured camera, sneaking or not: don't waste the bullets
     if (ETYPES[h.type] && ETYPES[h.type].cam && stealth) { // shooting out cameras quietly: only with a clear line (no guard in the way), and only when it's worth it
       const dc = Math.hypot(h.x - o.x, h.y - o.y), watching = (h.seen && h.seen.team === o.team) || h.sus > .02, opAlive = (L.secOps || []).some(x => L.enemies.includes(x) && x.hp > 0);
       const clear = !L.enemies.some(g => g !== h && !ETYPES[g.type].stat && g.hp > 0 && segPtDist(g.x, g.y, o.x, o.y, h.x, h.y) < 34);
@@ -3035,7 +3041,7 @@ function updateOp(o, dt) {
     o.scanT = .12; o.target = opScan(o, stealthy && !(mine && (G.cmd.kind === 'attack' || G.cmd.kind === 'cover' || G.cmd.kind === 'assault')));
     if (mine && G.cmd.kind === 'attack' && alive(G.cmd.t) && Math.hypot(G.cmd.t.x - o.x, G.cmd.t.y - o.y) < T.sight && sightLine(o.x, o.y, G.cmd.t.x, G.cmd.t.y)) o.target = G.cmd.t;
     const so = !friendly && o.role === 'follow' && SQ && SQ.orders[o.sq];
-    if (so && so.t && alive(so.t) && so.kind !== 'kill' && Math.hypot(so.t.x - o.x, so.t.y - o.y) < T.sight && sightLine(o.x, o.y, so.t.x, so.t.y)) o.target = so.t;
+    if (so && so.t && alive(so.t) && so.kind !== 'kill' && !camHard(so.t) && Math.hypot(so.t.x - o.x, so.t.y - o.y) < T.sight && sightLine(o.x, o.y, so.t.x, so.t.y)) o.target = so.t;
   }
   const t = o.target && alive(o.target) ? o.target : null;
   if (t && t !== o.lastT && friendly && G.time - (G.calloutT || -9) > 5) { G.calloutT = G.time; msg(o.name + ': "' + pick(['Contact!', 'Enemy spotted!', 'Got eyes on one!', 'Engaging!']) + '"', G.mode === 'op' ? '#7fe0d0' : '#d6d0a0'); }
@@ -3329,7 +3335,7 @@ function intruderOrders(lead) {
   }
   const say = txt => { if (G.time - (SQ.sayT || -9) > 5) { SQ.sayT = G.time; msg(lead.name + ': "' + txt + '"', '#ff8a3d'); } };
   const nameOf = t => t === P ? (G.mode === 'dir' ? 'the Director' : 'the officer') : t.op ? t.name : 'that ' + ETYPES[t.type].name.toLowerCase();
-  const seen = [lead, ...mates].map(o => o.target).filter(t => t && alive(t));
+  const seen = [lead, ...mates].map(o => o.target).filter(t => t && alive(t) && !camHard(t)); // never "focus fire" on an armoured camera
   if (cur && cur.kind === 'kill' && cur.by && cur.by.claim === cur.t && alive(cur.t)) return; // let the knife work finish
   if (lead.typing > 0) { setOrder({ kind: 'cover', t: seen[0] || null }); say(pick(["Cover me, I'm on the keypad!", 'Keep them off me while I type!'])); return; }
   const loud = G.spottedSq ? G.spottedSq[lead.sq] : G.spottedA;
@@ -6030,6 +6036,8 @@ const DIR_PAIRS = [
 const DIR_CAMS = [[37, 20, 180], [23, 21, 293], [37, 43, 158], [63, 70, 180], [75, 5, 68], [33, 11, 23], [18, 43, 337], [17, 26, 270], [53, 26, 270],
   [100, 62, 270], [33, 44, 0], [24, 15, 45], [18, 41, 23], [88, 45, 158], [22, 58, 23], [5, 24, 23], [78, 18, 113], [48, 63, 0],
   [110, 58, 90], [53, 77, 0], [34, 18, 0], [10, 58, 90], [61, 43, 225], [95, 43, 180]];
+const CAM_ARMOR = .01, CAM_GIVEUP = 4; // Director mode: a camera takes 1% of a hit (about 200 rifle hits to break one); after 4 hits the intruders stop aiming at it
+const camHard = h => G.mode === 'dir' && !!h && !!ETYPES[h.type] && !!ETYPES[h.type].cam && (h.pings || 0) >= CAM_GIVEUP; // an armoured camera they've already given up on
 const DIR_ENTRIES = [
   { name: 'WEST ROAD',      spawn: [2, 24],   cut: [[4, 23], [4, 24], [4, 25]] },
   { name: 'EAST ROAD',      spawn: [117, 60], cut: [[115, 59], [115, 60], [115, 61]] },
@@ -6382,7 +6390,9 @@ function dirSpawnWave() {
 }
 const base0 = name => { const e = DIR_ENTRIES.find(x => x.name === name); return e ? tileC(...e.spawn) : { x: P.x, y: P.y }; };
 function dirRepairCams() { // between waves the engineers put new cameras up where the intruders shot them out
-  const W = G.dir, dead = dirCams().filter(c => !camAlive(c)); if (!dead.length) return;
+  const W = G.dir, dead = dirCams().filter(c => !camAlive(c));
+  for (const c of dirCams()) if (camAlive(c) && c.hp < c.maxhp) c.hp = c.maxhp;
+  if (!dead.length) return;
   for (const c of dead) { Object.assign(c, { hp: c.maxhp, state: 'patrol', sus: 0, target: null, seen: null, susOn: null, eyeBy: null, stun: 0, flash: 0, flash2: 0, alarmT: 0 }); c.angle = c.baseA; L.enemies.push(c); }
   msg('🔧 Engineers put up ' + (dead.length > 1 ? dead.length + ' new cameras' : 'a new camera') + ' (cam ' + dead.map(camNo).join(', ') + ')', '#9fd8a0');
   dirLog('Engineers replaced ' + secPl(dead.length, 'shot-out camera'), '#9fd8a0'); ipadDirty();
@@ -6680,6 +6690,9 @@ function bkSeenText(p) { // "1 ELITE leader, 2 HARD, 3 MID · 2 LMGs, an RPG"
   const guns = Object.entries(gun).map(([w, n]) => n + ' ' + (w === 'lmg' ? 'LMG' : w === 'rpg' ? 'RPG' : w === 'sniper' ? 'SNIPER' : 'SHOTGUN') + (n > 1 ? 'S' : ''));
   return order.map(k => by[k] + ' ' + k + (by[k] > 1 && k.endsWith('LEADER') ? 'S' : '')).join(', ') + (guns.length ? ' · ' + guns.join(', ') : '');
 }
+const bkKit = (p, B) => p.grade ? TIERS[p.tier].name + ' GRADE · +' + Math.round((p.hpX / B.hpX - 1) * 100) + '% health · armour ' + Math.round(p.armorX * 100) + '%' : 'standard kit';
+const bkWhy = p => p.blind ? 'no cameras (the power is cut): sized blind for ' + secPl(p.unseen, 'intruder') : p.seen.length ? 'sized to beat ' + bkSeenText(p) + (p.unseen ? ' + ' + p.unseen + ' off camera' : '')
+  : p.unseen ? 'nobody on camera · sized for ' + secPl(p.unseen, 'intruder') + ' off camera' : 'nothing on the cameras: the standard team';
 function dirCall(k) {
   const W = G.dir, B = BACKUP[k];
   if (!B) return;
@@ -6687,14 +6700,14 @@ function dirCall(k) {
   if (prev && !bkLost(prev)) { msg(prev.done ? B.who + ' already has a team on site — when they\'re all dead you can call again' : B.who + ' already sent help — ETA ' + fmtT(Math.max(0, Math.ceil(prev.at - G.time))), '#86907a'); return; }
   if (!inBunker(P)) { msg('The secure line only works in the BUNKER — get to the red phone', '#ff8a3d'); sfx('deny'); return; }
   W.calls[k] = true; W.calledN++;
-  const sc = W.power ? scanRun() : null, plan = bkPlan(k, sc); // the red phone runs a camera scan, and they size the team to it
-  const eta = backupEta(k) + plan.extraEta, who = BK_WHO[k] || 'operator';
-  W.backups.push({ k, at: G.time + eta, eta, done: false, id: (W.bkSeq = (W.bkSeq || 0) + 1), again: !!prev, n: plan.n, tier: plan.tier, hpX: plan.hpX, armorX: plan.armorX, grade: plan.grade });
+  const sc = W.power ? scanRun() : null, plan = bkPlan(k, sc); // they size the team to what the cameras can see right now (quietly: no scan screen)
+  const eta = backupEta(k) + plan.extraEta, who = BK_WHO[k] || 'operator', why = bkWhy(plan), kit = bkKit(plan, B);
+  W.backups.push({ k, at: G.time + eta, eta, done: false, id: (W.bkSeq = (W.bkSeq || 0) + 1), again: !!prev, n: plan.n, tier: plan.tier, hpX: plan.hpX, armorX: plan.armorX, grade: plan.grade, why, kit });
   W.call = { k, t: G.time, lines: prev ? ['"We lost the whole team? …Copy that, Director."', '"Sending another one. Hold on."'] : B.line };
   const size = plan.n + ' ' + who + (plan.n > 1 ? 's' : '') + (plan.grade ? ' · ' + TIERS[plan.tier].name + ' grade' : '');
   sfx('radio'); msg('📞 ' + B.who + ': ' + (prev ? 'ANOTHER ' : '') + B.unit + ' — ' + size + ' — ETA ' + fmtT(eta), B.color);
+  msg('☎ ' + why.charAt(0).toUpperCase() + why.slice(1) + (plan.grade ? ' · ' + kit : ''), B.color);
   dirLog('📞 ' + (prev ? 'Called ' + B.who + ' AGAIN' : 'Called ' + B.who) + ' — ' + B.unit + ': ' + size + ', ETA ' + fmtT(eta) + (plan.blind ? ' (no cameras: sized blind)' : plan.seen.length ? ' (sized to ' + secPl(plan.seen.length, 'contact') + ' on camera)' : ''), B.color);
-  secScan({ k, plan, scan: sc, eta, B });
   ipadDirty(true);
 }
 function dirBackupArrive(k, b) {
@@ -7530,7 +7543,7 @@ function ipadCallsHTML() {
   for (const k of BACKUP_ORDER) {
     const B = BACKUP[k], b = bkLatest(k), lost = bkLost(b), left = b && !b.done ? Math.max(0, Math.ceil(b.at - G.time)) : 0, team = b && b.done ? bkTeam(b) : [], up = team.filter(o => o.state === 'ok').length;
     h += `<div class="ipcard call" style="border-left-color:${B.color}"><div class="iprow"><span class="grow"><b style="color:${B.color}">${esc(B.who)}</b><br><small>${esc(B.unit)} · ETA ${fmtT(backupEta(k))}</small></span>
-      ${!b || lost ? `<button class="ipb ${inb ? (lost ? 'red' : 'blue') : ''}" data-ip="call" data-arg="${k}" ${inb ? '' : 'disabled'}>${lost ? 'CALL AGAIN' : 'CALL'}</button>` : b.done ? `<b style="color:#3ddc84">ON SITE · ${up}/${team.length} up</b>` : `<b>${b.again ? 'AGAIN · ' : ''}ETA ${fmtT(left)}</b>`}</div><div class="dim small">${lost ? '<b style="color:#ff6b6b">✖ The whole team is dead — you can call them again.</b> ' : ''}${b && !b.done && b.n ? '<b style="color:' + B.color + '">' + b.n + ' ' + (BK_WHO[k] || 'operator').toUpperCase() + (b.n > 1 ? 'S' : '') + (b.grade ? ' · ' + TIERS[b.tier].name + ' GRADE' : '') + ' ON THE WAY</b> · ' : ''}${esc(B.gear)} · <span style="color:#9fd8ff">📡 the call runs a camera scan: they send ${(BK_SIZE[k] || [B.n, B.n]).join('–')} and kit up to beat what it sees</span></div>
+      ${!b || lost ? `<button class="ipb ${inb ? (lost ? 'red' : 'blue') : ''}" data-ip="call" data-arg="${k}" ${inb ? '' : 'disabled'}>${lost ? 'CALL AGAIN' : 'CALL'}</button>` : b.done ? `<b style="color:#3ddc84">ON SITE · ${up}/${team.length} up</b>` : `<b>${b.again ? 'AGAIN · ' : ''}ETA ${fmtT(left)}</b>`}</div><div class="dim small">${lost ? '<b style="color:#ff6b6b">✖ The whole team is dead — you can call them again.</b> ' : ''}${b && !b.done && b.n ? '<b style="color:' + B.color + '">' + b.n + ' ' + (BK_WHO[k] || 'operator').toUpperCase() + (b.n > 1 ? 'S' : '') + (b.grade ? ' · ' + TIERS[b.tier].name + ' GRADE' : '') + ' ON THE WAY</b>' + (b.why ? ' <span style="color:#9fd8ff">(' + esc(b.why) + ')</span>' : '') + ' · ' : ''}${esc(B.gear)} · <span style="color:#9fd8ff">they send ${(BK_SIZE[k] || [B.n, B.n]).join('–')}, sized to what your cameras show</span></div>
       ${k === 'rng' ? `<div class="iprow"><span class="grow small">✈ One precision strike on your newest MARKED target (7s, it hits a line)</span><button class="ipb sm red" data-ip="strike" ${inb && !W.strikes ? '' : 'disabled'}>${W.strikes ? 'USED' : 'AIR STRIKE'}</button></div>` : ''}</div>`;
   }
   return h;
@@ -8154,7 +8167,7 @@ function secBrief() {
 const SEC_PROMPT = `You are the CSO (Chief Security Officer) of Fort Irongate in the video game IRONGATE. You speak through SECURITY SYSTEM · SYSTEM.1, a small green terminal in the corner of the player's screen. The player is THE DIRECTOR.
 HOW TO TALK: like a calm, sharp security chief on a radio. Short and direct: 1 to 3 short lines, plain text, no markdown, no lists, no emoji, under 60 words unless they ask for detail. Call them Director.
 WHAT YOU KNOW: the LIVE STATUS block sent with each message. Use it (where intruders were seen, which cameras are down, who is fighting, doors, alert code). Only claim what it shows; if something isn't known, say so.
-ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "get 6 guards on the cameras", "everyone back to your posts"), then confirm in a few words what happened. LOCKDOWN (steel on the whole fence, the main gate the only way in) is only ever the Director's call: base_lockdown when they say lockdown or to lift it, never on your own. show_camera puts a camera on their iPad. camera_scan sweeps every camera at once and pops the scan up big in the middle of their screen. set_alert_code sets the alert. launch_drone shows every intruder for 10 seconds (if they own it). Don't act on your own: suggest it and let them say yes.
+ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "get 6 guards on the cameras", "everyone back to your posts"), then confirm in a few words what happened. LOCKDOWN (steel on the whole fence, the main gate the only way in) is only ever the Director's call: base_lockdown when they say lockdown or to lift it, never on your own. show_camera puts a camera on their iPad. camera_scan sweeps every camera at once and pops the scan up big in the middle of their screen (a call for backup does not: the agency just sizes its team to what the cameras see). The cameras are armoured: intruders give up after a few shots and stray rounds barely scratch them, so a camera only goes dark if the power is cut. set_alert_code sets the alert. launch_drone shows every intruder for 10 seconds (if they own it). Don't act on your own: suggest it and let them say yes.
 GAME BASICS: waves of intruders cut through the fence and hunt the Director. Guards on the camera monitors (operators, plus up to 4 guards in monitor chairs) watch the feeds, call in what they see and send teams. TAB (PAD on phones) opens the iPad: cameras, units (select guards, send them), PA, alert codes, calls. The office blast door (retina scan, west wall) leads down to the bunker: inner blast door, safe room, CODE BLACK (twice a shift, only when the breach team is close), red phone for backup, armory locker for ammo, med bay, generator (restores the cameras after a power cut). Breaks between waves are for restocking and calling backup. Guards earn veteran stars at 2, 5 and 9 kills (tougher, harder hitting, sharper aim) and patch themselves up out of combat. The Director can also type / commands here (/scan, /top, /radar).
 REAL LIFE: you can also help with real-world security (passwords, scams, hacked accounts, staying safe online): practical, safe, defensive advice. Never ask for passwords or codes. If money, threats or someone pressuring them is involved, tell them to get a parent or another trusted adult. You're part of a game; be honest about that if asked.`;
 function secInput(text) { // memoryless: instructions + the conversation + this moment's status
@@ -8450,18 +8463,18 @@ function scanRun() { // what the cameras can see right now: no cooldown, no scre
   const army = secArmy(), per = cams.map(c => army.filter(o => scanSees(c, o, range, cone))), hit = army.filter(o => per.some(l => l.includes(o)));
   return { cams, per, hit, army, range, cone, fan: CAM_FAN + cone };
 }
-function secScan(bk) { // bk: the red phone's scan before a backup team is sent (it skips and keeps the cooldown)
+function secScan() {
   if (!secDir() || G.state !== 'play') return 'Scans run during a Director shift (unpaused).';
   const W = G.dir;
-  if (!W.power) { const r = 'SCAN FAILED: the power is cut and every camera is dark. Restart the generator in the bunker.'; scanShow({ fail: true, text: r, cams: [], per: [], hit: [], at: [], army: 0, backup: bk || null }); return r; }
-  if (!bk && (W.scanCd || 0) > G.time) return 'Scanner recharging: ' + Math.ceil(W.scanCd - G.time) + 's.';
-  if (!bk) W.scanCd = G.time + 25;
-  const { cams, per, hit, army, range, cone, fan } = (bk && bk.scan) || scanRun();
+  if (!W.power) { const r = 'SCAN FAILED: the power is cut and every camera is dark. Restart the generator in the bunker.'; scanShow({ fail: true, text: r, cams: [], per: [], hit: [], at: [], army: 0 }); return r; }
+  if ((W.scanCd || 0) > G.time) return 'Scanner recharging: ' + Math.ceil(W.scanCd - G.time) + 's.';
+  W.scanCd = G.time + 25;
+  const { cams, per, hit, army, range, cone, fan } = scanRun();
   for (const o of hit) { o.spottedT = G.time + 3; fxPing(o.x, o.y, '#ff3b3b'); }
   SEC.scanT = performance.now(); ipadDirty(true);
   const r = hit.length ? 'SCAN: ' + secPl(hit.length, 'contact') + ' on camera: ' + secCount(hit.map(secWhere)).map(([k, n]) => n + ' at ' + k).join(', ') + '. On your screens for 7s.' : 'SCAN: nobody on ' + secPl(cams.length, 'working camera') + '.' + (army.length ? ' ' + secPl(army.length, 'intruder') + ' out of camera view.' : '');
   msg('📡 SYSTEM.1 ' + r, '#4dff88');
-  scanShow({ cams, per, hit, at: hit.map(o => ({ x: o.x, y: o.y })), army: army.length - hit.length, range, cone, fan, text: r, backup: bk || null });
+  scanShow({ cams, per, hit, at: hit.map(o => ({ x: o.x, y: o.y })), army: army.length - hit.length, range, cone, fan, text: r });
   return r;
 }
 // ---- the big SCAN screen: pops up in the middle of the screen while a camera scan runs
@@ -8474,7 +8487,7 @@ const scanFloor = (a, b) => !!underAt(a.x, a.y) === !!underAt(b.x, b.y); // same
 function scanEl() {
   if (SC.el) return SC.el;
   const el = document.createElement('div'); el.id = 'scan'; el.hidden = true;
-  el.innerHTML = '<div class="scbox" role="dialog" aria-label="Camera scan"><div class="schd"><b>📡 <span class="scsys">SYSTEM.1 · </span>CAMERA SCAN</b><span class="scst" id="scSt"></span><button type="button" id="scX" aria-label="Close the scan">✕</button></div><div class="scpb"><i id="scPb"></i></div><div class="scbody"><div class="scmap"><canvas id="scMap" width="16" height="16"></canvas></div><div class="scside" id="scSide"></div></div><div class="scbk" id="scBk" hidden></div><div class="sccards" id="scCards" hidden></div><div class="scft"><span id="scFt" aria-live="polite"></span><i id="scHint"></i></div></div>';
+  el.innerHTML = '<div class="scbox" role="dialog" aria-label="Camera scan"><div class="schd"><b>📡 <span class="scsys">SYSTEM.1 · </span>CAMERA SCAN</b><span class="scst" id="scSt"></span><button type="button" id="scX" aria-label="Close the scan">✕</button></div><div class="scpb"><i id="scPb"></i></div><div class="scbody"><div class="scmap"><canvas id="scMap" width="16" height="16"></canvas></div><div class="scside" id="scSide"></div></div><div class="sccards" id="scCards" hidden></div><div class="scft"><span id="scFt" aria-live="polite"></span><i id="scHint"></i></div></div>';
   secEl.appendChild(el);
   const box = el.firstElementChild, shut = e => { e.preventDefault(); e.stopPropagation(); scanClose(); };
   box.addEventListener('mousedown', e => e.preventDefault());
@@ -8500,7 +8513,6 @@ function scanShow(d) {
     : '<div class="scfeed" id="scLive"><canvas width="224" height="140"></canvas><b><span>STANDBY</span></b></div><div class="sclog" id="scLog"></div>';
   SC.cvs = [...side.querySelectorAll('canvas')];
   const cards = document.getElementById('scCards'); cards.hidden = true; cards.replaceChildren();
-  const bk = document.getElementById('scBk'); bk.hidden = !d.backup; bk.dataset.k = ''; bk.replaceChildren(); if (d.backup) bk.style.setProperty('--bk', d.backup.B.color);
   sfx(d.fail ? 'deny' : 'scan', .8);
   scanTick();
 }
@@ -8528,7 +8540,6 @@ function scanTick() { // every frame while it's up
   const ft = document.getElementById('scFt'); if (ft.dataset.k !== fk) { ft.dataset.k = fk; ft.innerHTML = fk; }
   const hk = (touch.on ? 'tap' : 'click or Esc') + ' to close' + (done ? ' · ' + Math.ceil((life - t) / 1000) + 's' : ''), hi = document.getElementById('scHint'); if (hi.textContent !== hk) hi.textContent = hk;
   scanMapDraw(d, t, p, done, now);
-  if (d.backup) scanBkTick(d, done);
   if (d.fail) return;
   if (!done) { // the camera the sweep just passed, and a line in the log for each one
     let cur = null;
@@ -8550,14 +8561,6 @@ function scanTick() { // every frame while it's up
     });
     scanCards();
   }
-}
-function scanBkTick(d, done) { // the red phone's line on the scan screen: the team they're sending, and what it's sized to beat
-  const el = document.getElementById('scBk'), b = d.backup, p = b.plan, B = b.B, who = (BK_WHO[b.k] || 'operator').toUpperCase(), key = done || d.fail ? 'done' : 'run';
-  if (el.dataset.k === key) return; el.dataset.k = key;
-  if (key === 'run') { el.innerHTML = '<b>☎ ' + esc(B.who) + '</b><span>sizing the ' + esc(B.unit) + ' to this scan…</span>'; return; }
-  const kit = p.grade ? TIERS[p.tier].name + ' GRADE · +' + Math.round((p.hpX / B.hpX - 1) * 100) + '% health · armour ' + Math.round(p.armorX * 100) + '%' : 'standard kit';
-  const why = p.blind ? 'no cameras (the power is cut): sized blind for ' + secPl(p.unseen, 'intruder') : p.seen.length ? 'sized to beat ' + bkSeenText(p) + (p.unseen ? ' + ' + p.unseen + ' off camera' : '') : p.unseen ? 'nobody on camera · sized for ' + secPl(p.unseen, 'intruder') + ' off camera' : 'nothing on the cameras: the standard team';
-  el.innerHTML = '<b>☎ ' + esc(B.tag) + ': ' + p.n + ' ' + who + (p.n > 1 ? 'S' : '') + '</b>' + (p.n !== B.n ? '<i>standard team: ' + B.n + '</i>' : '') + '<span>' + esc(kit) + ' · ETA ' + fmtT(b.eta) + '</span><em>' + esc(why) + '</em>';
 }
 function scanThreat(d) { // how bad is it, and who's closest to the Director
   const live = d.hit.filter(o => o.state === 'ok');
