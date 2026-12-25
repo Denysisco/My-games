@@ -582,6 +582,7 @@ function makeEnemy(type, x, y, extra, gd) {
   else if (extra && typeof extra === 'object') { e.angle = (extra.a || 0) * Math.PI / 180; if (extra.station) e.station = true; } // a post that is held even at CODE RED
   else if (extra === 'genguard') { e.bodyguard = true; e.ward = 'boss'; e.angle = Math.PI / 2; e.hp = e.maxhp = e.maxhp * 1.15; e.dmgMul = 1.15; } // the General's own bodyguards
   else if (extra === 'bodyguard') { e.bodyguard = true; e.angle = Math.PI / 2; e.hp = e.maxhp = e.maxhp * 1.15; e.dmgMul = 1.15; } // a bit tougher than a regular Spec-Op // the patrol director plans this one's routes
+  if (G.mode === 'dir' && !T.stat) { e.hp = e.maxhp = e.maxhp * DIR_GUARD.hp; e.dmgMul = (e.dmgMul || 1) * DIR_GUARD.dmg; e.accMul = DIR_GUARD.acc; } // Director mode: your own people are the best the army has
   e.baseA = e.angle;
   if (T.cam) e.sweep = Math.random() * TAU;
   return e;
@@ -2158,7 +2159,7 @@ function guardFire(e, t) {
   const T = ETYPES[e.type], D = gd();
   const d = Math.hypot(t.x - e.x, t.y - e.y), tt = d / T.bspeed;
   const a = Math.atan2(t.y + (t.vy || 0) * tt * .5 - e.y, t.x + (t.vx || 0) * tt * .5 - e.x);
-  const inacc = (T.sniper ? .012 : e.type === 'spec' ? .06 : e.type === 'drone' ? .13 : e.type === 'heavy' ? .13 : .085) * D.acc;
+  const inacc = (T.sniper ? .012 : e.type === 'spec' ? .06 : e.type === 'drone' ? .13 : e.type === 'heavy' ? .13 : .085) * D.acc * (e.accMul || 1);
   const dmg = T.dmg * (e.dmgMul || 1) * (G.mode === 'op' ? D.dmg : 1) * (G.alert === 'RED' || G.alert === 'BLACK' ? 1.1 : 1);
   enemyFire(e, a + rand(-inacc, inacc), T.bspeed, dmg, T.sniper ? '#ffe9a0' : e.type === 'drone' ? '#5cc8ff' : '#ff6b3d', T.sniper ? 3 : e.type === 'drone' ? 3 : 4, T.sniper ? { life: 1.2 } : null);
   e.flash2 = .06; flashLight(e.x, e.y, T.sniper ? 160 : 90, .5);
@@ -5561,6 +5562,7 @@ const DIR_BUFF = [null,
 ];
 const dirExtra = (B, wave) => (wave >= B.from ? B.extra : 0) + (wave >= B.from2 ? 1 : 0);
 const dirBuff = () => DIR_BUFF[G.diff] || DIR_BUFF[2];
+const DIR_GUARD = { hp: 1.45, dmg: 1.3, acc: .78, bg: 1.25, txt: 'your guards: +45% health, +30% damage, sharper aim' }; // fewer of them on your base, but every one is a veteran
 const DIR_ENTRIES = [
   { name: 'WEST ROAD',      spawn: [2, 24],   cut: [[4, 23], [4, 24], [4, 25]] },
   { name: 'EAST ROAD',      spawn: [117, 60], cut: [[115, 59], [115, 60], [115, 61]] },
@@ -5679,7 +5681,7 @@ function startDir(diff) {
   const ar = upLv('armory'); if (ar >= 1) { P.weapons.rifle = true; P.ammo.rifle = 210; P.weapon = 'rifle'; } if (ar >= 2) { P.weapons.lmg = true; P.ammo.rifle = 360; }
   applyUpgrades();
   const bgs = bgNames(), dt2 = upLv('detail') >= 2;
-  bgs.forEach((n, k) => { const s = slotFor(P, k, bgs.length, 0); const o = makeOp(n, 'D', 'escort', 3, s.x, s.y, 'rifle'); o.maxhp = o.hp = Math.round(o.maxhp * 1.45 * (dt2 ? 1.25 : 1)); o.armorX = dt2 ? .22 : .15; o.bodyguard = true; collide(o); OPS.push(o); });
+  bgs.forEach((n, k) => { const s = slotFor(P, k, bgs.length, 0); const o = makeOp(n, 'D', 'escort', 3, s.x, s.y, 'rifle'); o.maxhp = o.hp = Math.round(o.maxhp * 1.45 * DIR_GUARD.bg * (dt2 ? 1.25 : 1)); o.armorX = dt2 ? .22 : .15; o.dmgX = (o.dmgX || 1) * 1.2; o.bodyguard = true; collide(o); OPS.push(o); });
   G.dir = { wave: 0, waves: DIR_WAVE_COUNT[diff] || 4, phase: 'prep', t: 30, black: 2, blackOn: false, drillTeam: false, intel: { x: P.x, y: P.y, t: 0 }, intelT: 0, pingT: 30, decoyT: 0,
     calls: {}, backups: [], helis: [], paCd: 0, paT: 0, pa: null, sel: [], log: [], power: true, coffeeT: 0, medT: -99, lockerWave: -1, jamT: 0, jamCd: 0, drill: {},
     hqLock: false, lostT: 0, names: 0, leads: 0, moraleT: 0, strikes: 0, kills: 0, calledN: 0, blackUsed: 0, entries: [], sirenOn: false, strikeT: 0, strike: null, start: performance.now() };
@@ -5786,6 +5788,30 @@ function dirUpdate(dt) {
     }
   }
   if (W.phase === 'break' && !army.length) dirRepairDoors(); // once the last of them (breach team included) is dead, the engineers come out
+  // a wave can never stall for good: nothing happening for 75s → they triangulate your phone and come straight for you; for 200s → whoever's left pulls out
+  if (W.phase === 'wave') {
+    let dp = 0; for (const g in W.drill) dp += W.drill[g].prog || 0;
+    const sig = W.kills + '|' + (G.lost || 0) + '|' + Math.round(P.hp) + '|' + Math.round(P.armor || 0) + '|' + Math.round(dp * 2) + '|' + army.length;
+    if (sig !== W.progSig) { W.progSig = sig; W.progT = G.time; W.triT = 0; }
+    const idle = G.time - (W.progT || G.time);
+    if (idle > 75 && !W.triT && army.length && !P.dead) {
+      W.triT = G.time; W.triT2 = 8; W.decoyT = 0; W.intel = { x: P.x, y: P.y, t: G.time, seen: true };
+      for (const o of army) { o.planT = 0; o.cov = null; }
+      msg('⚠ THEY TRIANGULATED YOUR PHONE — they know exactly where you are now', '#ff3b3b'); sfx('beep');
+      dirLog('The intruders triangulated the Director\'s phone.', '#ff8a3d');
+    }
+    if (W.triT && !P.dead && (W.triT2 -= dt) <= 0) { W.triT2 = 8; W.intel = { x: P.x, y: P.y, t: G.time, seen: true }; } // and they stay on you
+    if (idle > 200) {
+      const gone = army.filter(o => !o.drillTeam);
+      if (gone.length) {
+        for (const o of gone) { o.state = 'dead'; o.pulled = true; o.x = o.y = -99999; o.target = null; }
+        for (const e of L.enemies) if (gone.includes(e.target)) e.target = null;
+        banner('THEY PULLED OUT', 'what was left of wave ' + W.wave + ' gave up and slipped away', '#86907a', 3);
+        dirLog('The rest of wave ' + W.wave + ' (' + gone.length + ') gave up and pulled out.', '#86907a'); ipadDirty();
+      }
+      W.progT = G.time;
+    }
+  }
   // a squad that lost its leader promotes the toughest man left
   for (const sq of [0, 1, 2, 3]) {
     const mem = army.filter(o => o.sq === sq); if (!mem.length || mem.some(o => o.role === 'lead')) continue;
@@ -5805,7 +5831,9 @@ function dirUpdate(dt) {
   if (W.phase === 'wave' && (W.pingT -= dt) <= 0) {
     W.pingT = rand(24, 32);
     if (!(W.decoyT > G.time) && !P.dead) {
-      const p = nearFloor(P.x + rand(-110, 110), P.y + rand(-110, 110), 5);
+      let p = null;
+      for (let i = 0; i < 8 && !p; i++) { const q = nearFloor(P.x + rand(-110, 110), P.y + rand(-110, 110), 5); if (!!inBunker(q) === !!inBunker(P)) p = q; } // same side of the bunker wall as you
+      if (!p) p = { x: P.x, y: P.y };
       W.intel = { x: p.x, y: p.y, t: G.time, ping: true };
       msg('⚠ ENEMY DRONE PINGED YOUR PHONE — they know roughly where you are', '#ff8a3d'); sfx('beep');
       W.pingFx = { x: P.x, y: P.y, t: G.time };
@@ -5872,7 +5900,12 @@ function dirUpdate(dt) {
   }
   if (W.blackOn && !W.drillTeam && G.time >= W.drillAt) dirDrillTeam();
   // backup on the way
-  for (const b of W.backups) if (!b.done && G.time >= b.at) { b.done = true; dirBackupArrive(b.k); }
+  for (const b of W.backups) if (!b.done && G.time >= b.at) { b.done = true; dirBackupArrive(b.k, b); }
+  for (const b of W.backups) if (b.done && !b.lost && bkLost(b) && b === bkLatest(b.k)) { // the whole team is dead: the line is open again
+    b.lost = true; const B = BACKUP[b.k];
+    msg('☎ ' + B.unit + ' WIPED OUT — the red phone can call ' + B.who + ' again', '#ff8a3d'); sfx('radio');
+    dirLog('✖ ' + B.unit + ' wiped out — ' + B.who + ' can be called again.', '#ff8a3d'); ipadDirty(true);
+  }
   for (let i = W.helis.length - 1; i >= 0; i--) { const h = W.helis[i]; h.t += dt; if (h.t > 9) W.helis.splice(i, 1); }
   if (W.strike) dirStrikeTick(dt);
   // the CIA in their radios: every intruder stays marked
@@ -5946,20 +5979,25 @@ function dirGoal(o) { // the intruder leaders' objective in Director mode
   return { x: L.exit.x, y: L.exit.y, exit: true };
 }
 // --------- the red phone
+// the newest call to an agency, and whether that whole team is dead (then you can call them again)
+function bkLatest(k) { const W = G.dir; if (!W) return null; for (let i = W.backups.length - 1; i >= 0; i--) if (W.backups[i].k === k) return W.backups[i]; return null; }
+const bkTeam = b => b ? OPS.filter(o => o.bkId === b.id) : [];
+const bkLost = b => !!b && b.done && !bkTeam(b).some(o => o.state === 'ok' || o.state === 'down');
 function dirCall(k) {
   const W = G.dir, B = BACKUP[k];
   if (!B) return;
-  if (W.calls[k]) { msg(B.who + ' already sent help', '#86907a'); return; }
+  const prev = bkLatest(k);
+  if (prev && !bkLost(prev)) { msg(prev.done ? B.who + ' already has a team on site — when they\'re all dead you can call again' : B.who + ' already sent help — ETA ' + fmtT(Math.max(0, Math.ceil(prev.at - G.time))), '#86907a'); return; }
   if (!inBunker(P)) { msg('The secure line only works in the BUNKER — get to the red phone', '#ff8a3d'); sfx('deny'); return; }
   W.calls[k] = true; W.calledN++;
   const eta = backupEta(k);
-  W.backups.push({ k, at: G.time + eta, eta, done: false });
-  W.call = { k, t: G.time, lines: B.line };
-  sfx('radio'); msg('📞 ' + B.who + ': ' + B.unit + ' dispatched — ETA ' + fmtT(eta), B.color);
-  dirLog('📞 Called ' + B.who + ' — ' + B.unit + ', ETA ' + fmtT(eta), B.color);
+  W.backups.push({ k, at: G.time + eta, eta, done: false, id: (W.bkSeq = (W.bkSeq || 0) + 1), again: !!prev });
+  W.call = { k, t: G.time, lines: prev ? ['"We lost the whole team? …Copy that, Director."', '"Sending another one. Hold on."'] : B.line };
+  sfx('radio'); msg('📞 ' + B.who + ': ' + (prev ? 'ANOTHER ' : '') + B.unit + ' dispatched — ETA ' + fmtT(eta), B.color);
+  dirLog('📞 ' + (prev ? 'Called ' + B.who + ' AGAIN' : 'Called ' + B.who) + ' — ' + B.unit + ', ETA ' + fmtT(eta), B.color);
   ipadDirty(true);
 }
-function dirBackupArrive(k) {
+function dirBackupArrive(k, b) {
   const W = G.dir, B = BACKUP[k];
   W.arrived = W.arrived || {}; W.arrived[k] = 1; if (Object.keys(W.arrived).length >= 3) medal('house');
   const at = B.arrive === 'heli' ? tileC(57, 16) : tileC(60, 77);
@@ -5968,7 +6006,7 @@ function dirBackupArrive(k) {
   for (let i = 0; i < n; i++) {
     const a = i / n * TAU, p = nearFloor(at.x + Math.cos(a) * 46, at.y + Math.sin(a) * 46, 3);
     const o = makeOp(B.names[i % B.names.length], 'D', 'escort', B.tier, p.x, p.y, B.kit[i % B.kit.length]);
-    o.backup = k; o.maxhp = o.hp = Math.round(o.maxhp * B.hpX); o.armorX = B.armorX; o.freeHunt = !B.guard;
+    o.backup = k; o.bkId = b ? b.id : 0; o.maxhp = o.hp = Math.round(o.maxhp * B.hpX); o.armorX = B.armorX; o.freeHunt = !B.guard;
     if (o.weapon === 'sniper') { o.dmgX = 4.2; o.rateX = 9; }
     if (o.weapon === 'shotgun') { o.pellets = 5; o.rateX = 4.5; o.dmgX = 1; }
     if (o.weapon === 'lmg') o.rateX = .65;
@@ -5976,7 +6014,7 @@ function dirBackupArrive(k) {
     collide(o); OPS.push(o); burst(o.x, o.y, B.color, 10, 120, .5, 3);
   }
   if (B.intel) { W.ciaT = G.time + 45; msg('CIA: "We\'re in their radios. Every one of them is on your screen for 45 seconds."', B.color); }
-  banner(B.unit + ' ON SITE', B.arrive === 'heli' ? 'LANDED ON THE NORTH HELIPAD' : 'CONVOY THROUGH THE MAIN GATE', B.color, 3); sfx('ok');
+  banner((b && b.again ? 'MORE ' : '') + B.unit + ' ON SITE', B.arrive === 'heli' ? 'LANDED ON THE NORTH HELIPAD' : 'CONVOY THROUGH THE MAIN GATE', B.color, 3); sfx('ok');
   dirLog(B.unit + ' arrived (' + (B.arrive === 'heli' ? 'helipad' : 'main gate') + ').', B.color);
   cine({ key: 'bk' + k, focus: at, title: B.tag + ' ON SITE', sub: B.unit + ' — ' + n + (n > 1 ? ' operators' : ' operator'), color: B.color, dur: 2, zoom: 1.2, slow: .6, gap: 0, tag: '◆ BACKUP' });
   ipadDirty();
@@ -6012,7 +6050,7 @@ function dirEnd(win) {
   const merit = awardMerit([['Waves survived × ' + surv, surv * 40], ['Intruders down × ' + W.kills, W.kills * 3], win && ['Shift complete', 150], win && !W.calledN && ['No backup needed', 60]]);
   showScreen(`<div class="card"><h2 style="color:${win ? '#3ddc84' : '#ff3b3b'}">${win ? 'SHIFT COMPLETE' : 'THE DIRECTOR IS DOWN'}</h2>
     <p class="sub">${win ? 'Dawn over Fort Irongate. Every wave is dead or running, and the Director walks out of the bunker in one piece.' : 'They got to you.'}<br>Difficulty: <span style="color:${TIERS[G.diff].color}">${TIERS[G.diff].name} ${'★'.repeat(TIERS[G.diff].stars)}</span></p>
-    <div class="stats"><span>WAVES SURVIVED</span><b>${surv} / ${W.waves}</b><span>TIME</span><b>${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}</b><span>INTRUDERS DOWN</span><b>${G.dir.kills}</b><span>BASE PERSONNEL LOST</span><b>${G.lost || 0}</b><span>BACKUP CALLED</span><b>${W.calledN} / 5</b><span>CODE BLACK USED</span><b>${W.blackUsed} / 2</b></div>${merit}
+    <div class="stats"><span>WAVES SURVIVED</span><b>${surv} / ${W.waves}</b><span>TIME</span><b>${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}</b><span>INTRUDERS DOWN</span><b>${G.dir.kills}</b><span>BASE PERSONNEL LOST</span><b>${G.lost || 0}</b><span>BACKUP CALLED</span><b>${Object.keys(W.calls).filter(k => W.calls[k]).length} / 5${W.calledN > Object.keys(W.calls).filter(k => W.calls[k]).length ? ' (+' + (W.calledN - Object.keys(W.calls).filter(k => W.calls[k]).length) + ' again)' : ''}</b><span>CODE BLACK USED</span><b>${W.blackUsed} / 2</b></div>${merit}
     <button class="btn" data-act="dirstart">Play Again</button>${upBtn('dir')}<button class="btn alt" data-act="dirmenu">Change Difficulty</button><button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.dirstart);
 }
 
@@ -6315,8 +6353,8 @@ function ipadUnitsHTML() {
   const bgs = OPS.filter(o => o.team === 'D' && o.bodyguard);
   h += `<div class="ipcard"><div class="iph">YOUR BODYGUARDS</div>${bgs.map(o => `<div class="iprow"><span class="grow">${esc(o.name)} · ${o.state === 'ok' ? hpw(o) : o.state === 'down' ? '<b style="color:#ff8a3d">DOWN ' + Math.ceil(o.downT) + 's — revive with ' + (touch.on ? 'USE' : 'E') + '</b>' : '<span class="dim">KIA</span>'}</span></div>`).join('')}
     <div class="btns"><button class="ipb" data-ip="bg" data-arg="follow">FOLLOW ME</button><button class="ipb" data-ip="bg" data-arg="cover">COVER ME</button><button class="ipb" data-ip="bg" data-arg="hold">HOLD</button><button class="ipb" data-ip="bg" data-arg="assault">GO HUNT</button></div><div class="iphint">${touch.on ? 'SQUAD' : 'R'} opens the full bodyguard order menu.</div></div>`;
-  const bk = BACKUP_ORDER.filter(k => OPS.some(o => o.backup === k));
-  if (bk.length) h += `<div class="ipcard"><div class="iph">BACKUP ON SITE</div>${bk.map(k => { const m = OPS.filter(o => o.backup === k), up = m.filter(o => o.state === 'ok').length; return `<div class="iprow"><span class="grow"><b style="color:${BACKUP[k].color}">${BACKUP[k].tag}</b> · ${BACKUP[k].unit} · ${up}/${m.length} up · ${BACKUP[k].guard ? 'on you' : 'hunting'}</span></div>`; }).join('')}</div>`;
+  const bk = BACKUP_ORDER.filter(k => { const b = bkLatest(k); return b && b.done && !bkLost(b); });
+  if (bk.length) h += `<div class="ipcard"><div class="iph">BACKUP ON SITE</div>${bk.map(k => { const m = bkTeam(bkLatest(k)), up = m.filter(o => o.state === 'ok').length; return `<div class="iprow"><span class="grow"><b style="color:${BACKUP[k].color}">${BACKUP[k].tag}</b> · ${BACKUP[k].unit} · ${up}/${m.length} up · ${BACKUP[k].guard ? 'on you' : 'hunting'}</span></div>`; }).join('')}</div>`;
   return h;
 }
 // --- PA
@@ -6350,9 +6388,9 @@ function ipadCallsHTML() {
   let h = `<div class="ipcard callhdr ${inb ? 'ok' : 'bad'}">☎ SECURE LINE · ${inb ? 'CONNECTED — bunker red phone' : 'NO SIGNAL — only inside the BUNKER (through the blast door in your office)'}</div>`;
   if (W.call && G.time - W.call.t < 7) { const B = BACKUP[W.call.k], n = Math.min(W.call.lines.length, 1 + Math.floor((G.time - W.call.t) / 2.2)); h += `<div class="ipcard calling" style="border-color:${B.color}"><b style="color:${B.color}">📞 ${esc(B.who)}</b>${W.call.lines.slice(0, n).map(l => `<div>${esc(l)}</div>`).join('')}</div>`; }
   for (const k of BACKUP_ORDER) {
-    const B = BACKUP[k], b = W.backups.find(x => x.k === k), left = b && !b.done ? Math.max(0, Math.ceil(b.at - G.time)) : 0;
+    const B = BACKUP[k], b = bkLatest(k), lost = bkLost(b), left = b && !b.done ? Math.max(0, Math.ceil(b.at - G.time)) : 0, team = b && b.done ? bkTeam(b) : [], up = team.filter(o => o.state === 'ok').length;
     h += `<div class="ipcard call" style="border-left-color:${B.color}"><div class="iprow"><span class="grow"><b style="color:${B.color}">${esc(B.who)}</b><br><small>${esc(B.unit)} · ETA ${fmtT(backupEta(k))}</small></span>
-      ${!b ? `<button class="ipb ${inb ? 'blue' : ''}" data-ip="call" data-arg="${k}" ${inb ? '' : 'disabled'}>CALL</button>` : b.done ? `<b style="color:#3ddc84">ON SITE</b>` : `<b>ETA ${fmtT(left)}</b>`}</div><div class="dim small">${esc(B.gear)}</div>
+      ${!b || lost ? `<button class="ipb ${inb ? (lost ? 'red' : 'blue') : ''}" data-ip="call" data-arg="${k}" ${inb ? '' : 'disabled'}>${lost ? 'CALL AGAIN' : 'CALL'}</button>` : b.done ? `<b style="color:#3ddc84">ON SITE · ${up}/${team.length} up</b>` : `<b>${b.again ? 'AGAIN · ' : ''}ETA ${fmtT(left)}</b>`}</div><div class="dim small">${lost ? '<b style="color:#ff6b6b">✖ The whole team is dead — you can call them again.</b> ' : ''}${esc(B.gear)}</div>
       ${k === 'rng' ? `<div class="iprow"><span class="grow small">✈ One precision strike on your newest MARKED target (7s, it hits a line)</span><button class="ipb sm red" data-ip="strike" ${inb && !W.strikes ? '' : 'disabled'}>${W.strikes ? 'USED' : 'AIR STRIKE'}</button></div>` : ''}</div>`;
   }
   return h;
@@ -6705,7 +6743,7 @@ function dirMenu() {
     You have <b>${bgWord()}</b>, every guard, dog handler and camera on the base, and an <b style="color:#4fd8ff">iPad</b> (TAB / PAD): watch any camera, tap guards to select them and send them anywhere, <b>mark</b> intruders, release the dogs, make <b>PA announcements</b>, change the alert code and shut the blast doors.<br>
     You start in your <b>office</b>. When it goes bad, go through the <b>blast door</b> in its west wall, down the stairs into the <b>BUNKER</b>: shut the blast doors, go <b style="color:#c070ff">CODE BLACK</b> (twice per shift, only once they're close) and pick up the red phone — the <b style="color:#7fb2ff">Secret Service</b>, the <b style="color:#ffd23f">FBI</b>, the <b style="color:#d8d8d8">CIA</b>, <b style="color:#9bd36a">the Governor</b> and <b style="color:#e0b070">the General</b> each send different help. It takes a while to get there. And the intruders bring drills. The bunker's <b>safe room</b> has a heavy weapons rack, a panic button and a secret <b>escape tunnel</b> to your office. And every break between waves, something happens — <b>supply drops, storms, leaked intel, a friendly convoy</b>…</p>
     <div class="lbl">DIFFICULTY</div><div>${diffButtons(d, 'xdiff')}</div>
-    <div style="margin:8px 0;font-size:12px;color:#9aa58e">${DIR_WAVE_COUNT[d]} waves · intruder leaders <span style="color:${TIERS[d].color}">${TIERS[d].name}</span> · their troops one level lower<br><span style="color:#ff8a3d">⚠ ${DIR_BUFF[d].txt}</span></div>
+    <div style="margin:8px 0;font-size:12px;color:#9aa58e">${DIR_WAVE_COUNT[d]} waves · intruder leaders <span style="color:${TIERS[d].color}">${TIERS[d].name}</span> · their troops one level lower<br><span style="color:#ff8a3d">⚠ ${DIR_BUFF[d].txt}</span><br><span style="color:#7fd0ff">🛡 ${DIR_GUARD.txt}</span></div>
     ${dirUpLine()}<button class="btn" data-act="dirstart">★ Start the shift</button>${upBtn('dir')}<button class="btn alt" data-act="menu">Back</button></div>`, ACTIONS.dirstart);
 }
 // phones: a quick tap on the live view (with the iPad open) is an order, a drag on the left side still walks you
