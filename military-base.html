@@ -51,7 +51,7 @@ h2{font-family:'Black Ops One',Impact,sans-serif;font-size:clamp(28px,8vw,54px);
 .data .e{border-left:2px solid #3d5a2a;padding:4px 10px;margin-bottom:10px;font-size:13px;line-height:1.5}
 .data .e b{color:#fff;font-weight:normal;letter-spacing:2px;font-size:11px;display:block}
 .data .c{color:var(--yellow);letter-spacing:2px}
-#cmd{position:fixed;left:50%;bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 70px));transform:translateX(-50%);z-index:12;background:rgba(8,12,8,.92);border:2px solid var(--acc);padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:min(96vw,760px);cursor:default}
+#cmd{position:fixed;left:50%;bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 70px));transform:translateX(-50%);z-index:12;width:max-content;max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain;background:rgba(8,12,8,.92);border:2px solid var(--acc);padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:min(96vw,760px);cursor:default}
 #cmd h4{width:100%;text-align:center;font-weight:normal;letter-spacing:3px;font-size:12px;color:var(--acc);margin-bottom:2px}
 #cmd button{font:inherit;font-size:13px;letter-spacing:1px;color:#fff;background:#141a10;border:1px solid #4a5a2a;padding:8px 10px;cursor:pointer}
 #cmd button:hover,#cmd button:active{background:var(--acc);color:#000}
@@ -91,6 +91,8 @@ body.scr #touch{visibility:hidden}
 @media (orientation:portrait){#ipad{left:max(6px,env(safe-area-inset-left,0px));right:max(6px,env(safe-area-inset-right,0px));top:auto;width:auto;height:min(56vh,560px);bottom:max(6px,env(safe-area-inset-bottom,0px));border-width:7px;border-radius:20px}}
 #sec{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + var(--secb,0px));z-index:21;font-family:'Share Tech Mono',ui-monospace,monospace;--sr:77,255,136;--sg:#4dff88;--sbg:#03160b;pointer-events:none}
 #sec.blue{--sr:96,200,255;--sg:#60c8ff;--sbg:#03101c}
+body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec:not(.open) #secLight{display:none} /* pause / end screens: the terminal is put away; the big scan (it lives inside #sec): just the chip */
+@media (max-width:760px),(max-height:500px){body.scrmenu #secLight{width:30px;height:30px;padding:0;justify-content:center;border-radius:15px}body.scrmenu #secLight span,body.scrmenu #secLight kbd{display:none}} /* menus on small screens: just the light, clear of the buttons */
 #scan{position:fixed;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 #scan[hidden]{display:none}
 #scan .scbox{pointer-events:auto;cursor:default;position:relative;width:min(940px,100%);height:min(590px,100%);display:flex;flex-direction:column;background:var(--sbg);border:2px solid var(--sg);border-radius:14px;color:var(--sg);text-shadow:0 0 6px rgba(var(--sr),.55);box-shadow:0 0 0 1px rgba(var(--sr),.2),0 0 46px rgba(var(--sr),.32),0 24px 70px rgba(0,0,0,.75);overflow:hidden;animation:scin .3s cubic-bezier(.2,.9,.25,1)}
@@ -256,7 +258,7 @@ body.scr #touch{visibility:hidden}
 #secIn::placeholder{color:rgba(var(--sr),.45)}
 #sec button:focus-visible{outline:1px solid var(--sg);outline-offset:2px}
 #secForm:focus-within{border-top-color:rgba(var(--sr),.7)}
-@media (pointer:coarse){#secIn{font-size:16px}#secLight kbd{display:none}}
+@media (pointer:coarse){#secIn{font-size:16px}#secLight kbd{display:none}.sech button{width:32px;height:32px}#ipad .pachips .ipb.chip{padding:7px 10px}#cmd button.dogchip{padding:7px 10px}#ipad .ipb[data-ip="prev"],#ipad .ipb[data-ip="next"]{min-width:40px;min-height:36px}}
 @media (prefers-reduced-motion:reduce){#secScr,#sec.open #secScr{transition:none}#sec.zip #secScr::after,#secLight i{animation:none}}
 #ipad .ipbar{display:flex;justify-content:space-between;padding:3px 12px 2px;font-size:10px;color:#9fb0bf;background:#04060a}
 #ipad .iphead{display:flex;align-items:center;gap:9px;padding:6px 8px 6px 12px;background:#0d1319;border-bottom:1px solid #24303b;font-size:11px;letter-spacing:1px;white-space:nowrap;overflow:hidden}
@@ -1464,11 +1466,14 @@ function sightLine(x0, y0, x1, y1) { return los(x0, y0, x1, y1) && !smokeBlocks(
 /* ---------------- PATHING ---------------- */
 const BFSQ = new Int32Array(160 * 120); // big enough for the whole base
 function bfs(startIdx, pass, out, lim = 4000) {
-  out.fill(65535); if (startIdx < 0 || startIdx >= out.length) return; out[startIdx] = 0; let qh = 0, qt = 0; BFSQ[qt++] = startIdx; const w = L.w;
+  out.fill(65535); if (startIdx < 0 || startIdx >= out.length) return; out[startIdx] = 0; let qh = 0, qt = 0; BFSQ[qt++] = startIdx; const w = L.w, N = out.length;
   while (qh < qt) {
     const i = BFSQ[qh++], d = out[i] + 1, x = i % w; if (d > lim) continue;
-    const nb = [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w];
-    for (const n of nb) if (n >= 0 && n < out.length && out[n] > d && pass(n)) { out[n] = d; BFSQ[qt++] = n; }
+    let n; // left, right, up, down
+    if (x > 0) { n = i - 1; if (out[n] > d && pass(n)) { out[n] = d; BFSQ[qt++] = n; } }
+    if (x < w - 1) { n = i + 1; if (out[n] > d && pass(n)) { out[n] = d; BFSQ[qt++] = n; } }
+    n = i - w; if (n >= 0 && out[n] > d && pass(n)) { out[n] = d; BFSQ[qt++] = n; }
+    n = i + w; if (n < N && out[n] > d && pass(n)) { out[n] = d; BFSQ[qt++] = n; }
   }
 }
 const tileIdx = o => clamp(Math.floor(o.y / TS), 0, L.h - 1) * L.w + clamp(Math.floor(o.x / TS), 0, L.w - 1);
@@ -1743,7 +1748,9 @@ const padKey = () => touch.on ? 'PAD' : 'TAB'; // what opens the Director's iPad
 function banner(title, sub, color, dur = 3.2) { G.banner = { title, sub, color, life: dur, max: dur }; }
 function shake(m) { G.shake = Math.max(G.shake, m); }
 function floater(x, y, text, color) { floaters.push({ x, y, text, color, life: 1.1 }); }
+const PART_MAX = 1500; // big fire-fights: past this, new sparks are skipped until old ones fade (they live under a second)
 function burst(x, y, color, n, spd = 160, life = .5, size = 3) {
+  n = Math.min(n, PART_MAX - particles.length);
   for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = rand(.2, 1) * spd; particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(.5, 1) * life, max: life, color, size: rand(.5, 1) * size }); }
 }
 function flashLight(x, y, r, i, life = .06) { lights.push({ x, y, r, i, life, max: life }); }
@@ -3312,7 +3319,7 @@ function updateOp(o, dt) {
     else {
       const tx = o.cov.phase === 'hide' ? o.cov.x : o.cov.px, ty = o.cov.phase === 'hide' ? o.cov.y : o.cov.py, d = Math.hypot(tx - o.x, ty - o.y);
       if (d > 8) { mvx = (tx - o.x) / d; mvy = (ty - o.y) / d; } else { mvx = mvy = 0; }
-      if (o.cov.t <= 0) { if (o.cov.phase === 'hide') { o.cov.phase = 'peek'; o.cov.t = 1.2 + Math.random() * .7; if (o.hp > o.maxhp * .3 || !friendly) o.cov.px = o.cov.px; } else { o.cov = null; o.covCd = 2.2; } }
+      if (o.cov.t <= 0) { if (o.cov.phase === 'hide') { o.cov.phase = 'peek'; o.cov.t = 1.2 + Math.random() * .7; } else { o.cov = null; o.covCd = 2.2; } }
     }
   } else if (t && !stealthy && !drillG && o.seenT > .25 && (o.lastHit < .4 || o.hp < o.maxhp * .5) && o.covCd <= 0 && !o.claim && !(friendly && G.cmd.kind === 'hold')) {
     const c = findCover(o, t);
@@ -3426,7 +3433,7 @@ function intruderOrders(lead) {
     }
   }
   const say = txt => { if (G.time - (SQ.sayT || -9) > 5) { SQ.sayT = G.time; msg(lead.name + ': "' + txt + '"', '#ff8a3d'); } };
-  const nameOf = t => t === P ? (G.mode === 'dir' ? 'the Director' : 'the officer') : t.op ? t.name : 'that ' + ETYPES[t.type].name.toLowerCase();
+  const nameOf = t => t === P ? (G.mode === 'dir' ? 'the Director' : 'the officer') : t.k9 ? 'the dog' : t.op ? t.name : 'that ' + (ETYPES[t.type] ? ETYPES[t.type].name.toLowerCase() : 'one');
   const seen = [lead, ...mates].map(o => o.target).filter(t => t && alive(t) && !camHard(t)); // never "focus fire" on an armoured camera
   if (cur && cur.kind === 'kill' && cur.by && cur.by.claim === cur.t && alive(cur.t)) return; // let the knife work finish
   if (lead.typing > 0) { setOrder({ kind: 'cover', t: seen[0] || null }); say(pick(["Cover me, I'm on the keypad!", 'Keep them off me while I type!'])); return; }
@@ -3763,8 +3770,13 @@ function update(dt) {
   else if (defChecks()) return;
   fxTick(dt);
 }
+function stepParticles(dt) { // move and age the sparks; the dead ones are packed out in one pass
+  let j = 0;
+  for (let i = 0; i < particles.length; i++) { const p = particles[i]; p.life -= dt; if (p.life <= 0) continue; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .92; p.vy *= .92; particles[j++] = p; }
+  particles.length = j;
+}
 function fxTick(dt) {
-  for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .92; p.vy *= .92; if (p.life <= 0) particles.splice(i, 1); }
+  stepParticles(dt);
   for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i]; f.life -= dt; f.y -= 30 * dt; if (f.life <= 0) floaters.splice(i, 1); }
   for (let i = lights.length - 1; i >= 0; i--) { lights[i].life -= dt; if (lights[i].life <= 0) lights.splice(i, 1); }
   if (!G.cine) for (let i = G.msgs.length - 1; i >= 0; i--) { G.msgs[i].life -= dt; if (G.msgs[i].life <= 0) G.msgs.splice(i, 1); }
@@ -3995,7 +4007,7 @@ function defChecks() {
 }
 function defEnd(win, reason) {
   G.state = win ? 'dwin' : 'dlose'; stopSiren(); sfx(win ? 'ok' : 'alarm');
-  const T = TIERS[G.diff], tm = Math.floor((performance.now() - (G.defStart || performance.now())) / 1000);
+  const T = TIERS[G.diff], tm = Math.floor(G.stats.time || 0); // game time: pauses and menus don't count
   const down = OPS.filter(o => o.team === 'A' && o.state !== 'ok').length;
   if (!G.awarded) { if (win) medal('hold'); const all = OPS.filter(o => o.team === 'A').length; if (all && down >= all) medal('sweep'); }
   showScreen(`<div class="card"><h2 style="color:${win ? '#3ddc84' : '#ff3b3b'}">${win ? 'BASE DEFENDED' : 'THEY GOT AWAY'}</h2>
@@ -4092,7 +4104,8 @@ function render() {
     if (b.who === P || (b.who && b.who.op)) { ctx.strokeStyle = b.silenced ? 'rgba(200,230,255,.55)' : (b.kind === 'sniper' ? '#ffffff' : '#fff3b0'); ctx.lineWidth = b.kind === 'sniper' ? 3 : 2; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - b.vx * .022, b.y - b.vy * .022); ctx.stroke(); }
     else { ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * .45, 0, TAU); ctx.fill(); }
   }
-  for (const p of particles) { ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.color; ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); }
+  { const x0 = cam.x - 8, y0 = cam.y - 8, x1 = cam.x + cam.w + 8, y1 = cam.y + cam.h + 8; // only the sparks on screen
+    for (const p of particles) { if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue; ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.color; ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); } }
   ctx.globalAlpha = 1;
   if (L.under) drawUnderLayer(cam, now); // the bunker's earth mound from up here, or solid rock from down there
   drawDarkness(cam, now);
@@ -4923,6 +4936,15 @@ function drawDarkness(cam, now) {
 }
 
 /* ---------------- HUD ---------------- */
+let secBoxC = null, secBoxT = -1;
+function secChipBox() { // where the SECURITY chip is on screen (CSS px), re-measured 4× a second; null while it's hidden
+  const now = performance.now();
+  if (now - secBoxT > 250 || now < secBoxT) {
+    secBoxT = now; const el = document.getElementById('secLight'), r = el && el.getBoundingClientRect();
+    secBoxC = r && r.width > 0 && r.height > 0 ? { right: r.right, top: r.top } : null;
+  }
+  return secBoxC;
+}
 function fitText(t, w) { if (ctx.measureText(t).width <= w) return t; while (t.length > 3 && ctx.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
 function hbar(x, y, w, v, max, c, label) {
   ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(x, y, w, 18);
@@ -4990,16 +5012,20 @@ function drawHUD(now) {
   }
   // --- top centre
   ctx.textAlign = 'center';
-  let boss = null;
+  let boss = null, hudLift = 0; // hudLift: how far the bottom lines had to rise to clear the SECURITY chip
+  const chB = secChipBox(), chX = chB ? (chB.right - SAFE.l) / u + 8 : -1e9, chY = chB ? (chB.top - SAFE.t) / u - 4 : 1e9; // the chip's top-right corner in HUD units (none: far away)
   G.hudPy = py;
   if (G.mode === 'def') drawIntruderPanel(now, W, H, small);
-  else if (G.mode === 'dir') { if (!compact) drawDirPanel(now, W, H, small); drawCCTVLabel(now, W, H, small); }
+  else if (G.mode === 'dir') { if (!compact) drawDirPanel(now, W, H, small); drawCCTVLabel(now, W, H, small, chX, chY); }
   else {
     const obj = objective();
     ctx.fillStyle = '#7d8a76'; ctx.font = '11px "Share Tech Mono",monospace';
-    ctx.fillText(L.def.name + ' // ' + ({ op: 'INFILTRATION', def: 'DEFENSE', dir: 'DIRECTOR' }[G.mode] || '') + ' · ' + TIERS[G.diff].name, W / 2, small || short ? H - 10 : 22);
+    { let nt = L.def.name + ' // ' + ({ op: 'INFILTRATION', def: 'DEFENSE', dir: 'DIRECTOR' }[G.mode] || '') + ' · ' + TIERS[G.diff].name, nx = W / 2; const ny = small || short ? H - 10 : 22;
+      if (ny > chY) { const nw = ctx.measureText(nt).width; if (nx - nw / 2 < chX) { nx = chX + nw / 2; if (nx + nw / 2 > W - 6) { nt = fitText(nt, W - 6 - chX); nx = (chX + W - 6) / 2; } } } // phones: slide it right of the chip
+      ctx.fillText(nt, nx, ny); }
     ctx.font = 'bold 13px "Share Tech Mono",monospace';
-    const ow = Math.min(W - 24, ctx.measureText(obj).width + 24), objY = small || short ? H - 50 : 32;
+    let ow = Math.min(W - 24, ctx.measureText(obj).width + 24), objY = small || short ? H - 50 : 32;
+    if (objY + 22 > chY && W / 2 - ow / 2 < chX) { if (W - 2 * chX >= .75 * ow) ow = W - 2 * chX; else { hudLift = objY + 22 - chY; objY -= hudLift; } } // phones: narrower, or just above the chip
     ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(W / 2 - ow / 2, objY, ow, 22);
     ctx.fillStyle = '#e9eee0'; ctx.fillText(fitText(obj, ow - 12), W / 2, objY + 15);
     if (G.alert === 'BLACK') {
@@ -5010,7 +5036,7 @@ function drawHUD(now) {
     }
     boss = L.boss && L.boss.state === 'combat' ? L.boss : null;
     if (boss) {
-      const bw = Math.min(W - 40, 520), by = small ? 300 : H - 60;
+      const bw = Math.min(W - 40, 520), by = small ? 300 : (short ? H - 86 : H - 60) - hudLift;
       ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(W / 2 - bw / 2 - 4, by - 18, bw + 8, 34);
       ctx.fillStyle = '#c8a24a'; ctx.font = 'bold 12px "Share Tech Mono",monospace'; ctx.fillText('GENERAL VOSS — BASE COMMANDER', W / 2, by - 5);
       ctx.fillStyle = '#330'; ctx.fillRect(W / 2 - bw / 2, by, bw, 10);
@@ -5020,11 +5046,19 @@ function drawHUD(now) {
   if (P.dead && G.mode === 'def') { ctx.font = 'bold 30px "Black Ops One",Impact,sans-serif'; ctx.fillStyle = '#d6a93c'; ctx.fillText('BACK IN ' + Math.ceil(P.respawn), W / 2, H * .55); }
   // messages
   ctx.textAlign = 'center'; ctx.font = 'bold 13px "Share Tech Mono",monospace';
-  const my0 = small || short ? H - 64 : H - 30;
+  let my0 = (small || short ? H - 64 : H - 30) - hudLift, mw = W - 30; const bossUp = boss && !small ? 54 : 0;
   const cineHide = G.cine ? 1 - cineEase() : 1;
+  { const ch = G.msgs.length ? secChipBox() : null; // the SECURITY chip sits in the bottom-left corner: keep the messages off it
+    if (ch) {
+      const cx1 = (ch.right - SAFE.l) / u + 14, cy0 = (ch.top - SAFE.t) / u - 4, base = my0 - bossUp;
+      if (base + 5 > cy0) { // the bottom line would be level with the chip
+        if (W - 2 * cx1 >= .75 * mw) mw = W - 2 * cx1; // wide screen: long lines stop short of the corner
+        else my0 -= base + 5 - cy0; // narrow screen: the stack sits just above the chip
+      }
+    } }
   G.msgs.slice().reverse().forEach((m, i) => {
     ctx.globalAlpha = clamp(m.life, 0, 1) * cineHide;
-    const t = fitText(m.text, W - 30), tw = ctx.measureText(t).width + 16, yy = my0 - i * 22 - (boss && !small ? 50 : 0);
+    const t = fitText(m.text, mw), tw = ctx.measureText(t).width + 16, yy = my0 - i * 22 - bossUp;
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(W / 2 - tw / 2, yy - 15, tw, 20);
     ctx.fillStyle = m.color; ctx.fillText(t, W / 2, yy);
   });
@@ -5260,9 +5294,11 @@ let screenKey = null;
 function showScreen(html, primary) {
   const key = (html.match(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/) || [])[1] || html.slice(0, 80), same = key === screenKey; screenKey = key; // a new screen starts at the top; the same screen redrawn (a difficulty or class tap) keeps its scroll
   screen.innerHTML = html; screen.classList.remove('hidden'); if (!same) screen.scrollTop = 0; screenPrimary = primary || null; document.body.classList.add('scr'); // menus: no touch buttons ghosting through
+  const menuUp = G.state === 'menu'; document.body.classList.toggle('scrmenu', menuUp); secBoxT = -1; // the SECURITY chip: a small light on the menus, gone on pause and end screens
+  if (!menuUp) { try { if (SEC.open) secClose(); } catch (e) {} }
   screen.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { audioInit(); ACTIONS[b.dataset.act](b.dataset.arg); }));
 }
-function hideScreen() { screen.classList.add('hidden'); screenPrimary = null; screenKey = null; document.body.classList.remove('scr'); }
+function hideScreen() { screen.classList.add('hidden'); screenPrimary = null; screenKey = null; document.body.classList.remove('scr', 'scrmenu'); secBoxT = -1; }
 
 const ACTIONS = {
   opmenu: () => opMenu(),
@@ -8244,11 +8280,15 @@ function drawCCTV(now) {
   for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) { ctx.beginPath(); ctx.moveTo(x, y + sy * l); ctx.lineTo(x, y); ctx.lineTo(x + sx * l, y); ctx.stroke(); }
 }
 // the camera feed's label, drawn with the HUD so it never sits under a panel
-function drawCCTVLabel(now, W, H, small) {
+function drawCCTVLabel(now, W, H, small, chX = -1e9, chY = 1e9) {
   const cv0 = G.camView; if (!cv0) return;
-  const idx = camNo(cv0.e), { by, cx } = panelBox(W, small, 500), y = small || G.hudShort || IP.open && VH < 500 ? H - 14 : by + 96;
-  const t = 'REC · CAM ' + String(Math.max(idx, 0)).padStart(2, '0') + ' · ' + (roomNameAt(cv0.x, cv0.y) || 'GROUNDS') + (cv0.e.eyeBy ? ' · 👁 ' + camWho(cv0.e.eyeBy) : '') + ' · ' + ipClock() + ':' + String(Math.floor(G.time * 7) % 60).padStart(2, '0');
-  ctx.font = 'bold 12px "Share Tech Mono",monospace'; ctx.textAlign = 'center'; const tw = ctx.measureText(t).width;
+  const idx = camNo(cv0.e), pb = panelBox(W, small, 500), y = small || G.hudShort || IP.open && VH < 500 ? H - 14 : pb.by + 96;
+  let cx = pb.cx, t = 'REC · CAM ' + String(Math.max(idx, 0)).padStart(2, '0') + ' · ' + (roomNameAt(cv0.x, cv0.y) || 'GROUNDS') + (cv0.e.eyeBy ? ' · 👁 ' + camWho(cv0.e.eyeBy) : '') + ' · ' + ipClock() + ':' + String(Math.floor(G.time * 7) % 60).padStart(2, '0');
+  ctx.font = 'bold 12px "Share Tech Mono",monospace'; ctx.textAlign = 'center'; let tw = ctx.measureText(t).width;
+  if (y + 6 > chY && cx - tw / 2 - 22 < chX) { // phones: slide it right of the SECURITY chip, shortened if it has to be
+    const room = W - 6 - chX; if (tw + 32 > room) { t = fitText(t, room - 32); tw = ctx.measureText(t).width; }
+    cx = chX + tw / 2 + 22;
+  }
   ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(cx - tw / 2 - 22, y - 14, tw + 32, 20);
   ctx.fillStyle = Math.sin(now * 4) > 0 ? '#ff3b3b' : '#6a1a1a'; ctx.beginPath(); ctx.arc(cx - tw / 2 - 11, y - 4, 4.5, 0, TAU); ctx.fill();
   ctx.fillStyle = '#e8f0ea'; ctx.fillText(t, cx + 5, y);
@@ -8564,6 +8604,7 @@ function secStatus() {
   secEl.classList.toggle('busy', !!SEC.busy);
 }
 function secOpen() {
+  if (document.body.classList.contains('scr') && !document.body.classList.contains('scrmenu')) return; // pause and end screens: the chip is put away
   SEC.unread = 0; secEl.classList.remove('alert');
   if (SEC.open) { if (!fromTouch()) secIn.focus({ preventScroll: true }); return; }
   SEC.open = true; secEl.classList.add('open', 'zip'); secScr.setAttribute('aria-hidden', 'false');
@@ -8950,6 +8991,7 @@ function scanEl() {
 function scanShow(d) {
   const el = scanEl(), mw = L.w * TS;
   if (SEC.open) secClose(); // the terminal gets out of the way while the scan is up
+  document.body.classList.add('scanon'); secBoxT = -1;
   d.ti = d.cams.map(c => clamp(c.x / mw, 0, 1) * SC_SWEEP); // when the sweep line reaches each camera
   d.order = d.cams.map((c, i) => i).sort((a, b) => d.ti[a] - d.ti[b]);
   d.rev = d.hit.map(o => { const i = d.order.find(i => d.per[i].includes(o)); return i === undefined ? -1 : i; }); // the first camera the sweep reaches that sees him
@@ -8973,7 +9015,7 @@ function scanShow(d) {
 function scanClose(now) {
   if (!SC.el || SC.el.hidden) return;
   SC.open = false; SC.d = null;
-  if (now) { SC.shut = 0; SC.el.hidden = true; SC.el.classList.remove('out'); return; }
+  if (now) { SC.shut = 0; SC.el.hidden = true; SC.el.classList.remove('out'); document.body.classList.remove('scanon'); secBoxT = -1; return; }
   if (!SC.shut) { SC.el.classList.add('out'); SC.shut = performance.now() + 220; }
 }
 function scanTick() { // every frame while it's up
@@ -9346,7 +9388,7 @@ function secVoiceToggle(on) {
 function secSpeak(text) {
   if (!SEC.voice || !secCanSpeak) return;
   try {
-    const t = String(text || '').replace(/[★◈⚠·•›✓📟📡]/g, ' ').replace(/\bCAM (\d+)/gi, 'camera $1').replace(/\bHQ\b/g, 'H Q').replace(/\bK9\b/g, 'K 9').replace(/(\d+)m\b/g, '$1 meters').replace(/\s+/g, ' ').trim().slice(0, 300);
+    const t = String(text || '').replace(/[★◈◆▸▶◀●■⚠·•›✓\uFE0F\u200D]|\p{Extended_Pictographic}/gu, ' ').replace(/\bCAM (\d+)/gi, 'camera $1').replace(/\bHQ\b/g, 'H Q').replace(/\bK9\b/g, 'K 9').replace(/(\d+)m\b/g, '$1 meters').replace(/\s+/g, ' ').trim().slice(0, 300);
     if (!t) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t); u.rate = 1.06; u.pitch = .85; u.volume = .95; u.lang = 'en-US';
@@ -9439,7 +9481,7 @@ function frame(t) {
   if (G.state === 'play') { update(gdt); if (G.cine) ZOOM = BASEZOOM * (1 + (G.cine.zoom - 1) * cineEase()); }
   else if (G.state === 'dying') {
     G.dieT -= dt; G.shake = Math.max(0, G.shake - dt * 30);
-    for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .92; p.vy *= .92; if (p.life <= 0) particles.splice(i, 1); }
+    stepParticles(dt);
     if (G.dieT <= 0) { if (G.mode === 'dir' && G.dir) dirEnd(false); else deathScreen(); }
   }
   if (IP.open) ipadTick(dt);
@@ -9449,7 +9491,7 @@ function frame(t) {
   render();
   requestAnimationFrame(frame);
 }
-window.IRON = { scanRun, secArmy, hqLockdown, tileC, dirBlackCheck, steelSet, steelRing, drawSteel, codePace, dirLockdown, steelKp, paParse, paRun, secLocal, secOrder, vetKill, vetName, dirKillCredit, dirGuardTick, dirSoak, dirDmgX, dirAccX, DIR_GUARD, IP_TABS, secScan, SC, scanShow, scanClose, scanTick, secSlash, secAcList, secRadarDraw, secRadarText, secWatch, secSpeak, secCode, secRadarToggle, secVoiceToggle, guardSees, sightLine, roomNameAt, dirFeed, dirCams, camNo, camWatchers, camSeats, camSeatsFree, camPool, dirCamDuty, camTick, dirCamSpot, SEC, secSend, secLocal, secBrief, secOrder, secToggle, secOpen, secClose, secShowCam, G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, paParse, paPlaces, paApply, paHear, paRun, PA_AI, paFromClaude, startRetina, retinaTick, nearInteractable, BLAST_LOOK, doorSVG, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel, medal, MEDALS, meritOp, dirBackupArrive, buyUpgrade, hurtOp, upgradesScreen, winScreen, deathScreen };
+window.IRON = { scanRun, secArmy, hqLockdown, tileC, dirBlackCheck, steelSet, steelRing, drawSteel, codePace, dirLockdown, steelKp, vetKill, vetName, dirKillCredit, dirGuardTick, dirSoak, dirDmgX, dirAccX, DIR_GUARD, IP_TABS, secScan, SC, scanShow, scanClose, scanTick, secSlash, secAcList, secRadarDraw, secRadarText, secWatch, secSpeak, secCode, secRadarToggle, secVoiceToggle, guardSees, sightLine, roomNameAt, dirFeed, dirCams, camNo, camWatchers, camSeats, camSeatsFree, camPool, dirCamDuty, camTick, dirCamSpot, SEC, secSend, secLocal, secBrief, secOrder, secToggle, secOpen, secClose, secShowCam, G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, paParse, paPlaces, paApply, paHear, paRun, PA_AI, paFromClaude, startRetina, retinaTick, nearInteractable, BLAST_LOOK, doorSVG, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel, medal, MEDALS, meritOp, dirBackupArrive, buyUpgrade, hurtOp, upgradesScreen, winScreen, deathScreen };
 menu();
 requestAnimationFrame(frame);
 </script>
