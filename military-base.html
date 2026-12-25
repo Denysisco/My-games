@@ -243,7 +243,7 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #secLog .you{color:#eafff1}
 #sec.blue #secLog .you{color:#eaf6ff}
 #secLog .you::before{content:'DIRECTOR › ';color:var(--sg);opacity:.75}
-#secLog .cso::before{content:'CSO › ';opacity:.7}
+#secLog .cso::before{content:'JARVIS › ';opacity:.7}
 #secLog .sys{opacity:.62;font-size:12px}
 #secLog .sys::before{content:'· '}
 #secLog .hot{color:#ffb347;opacity:.95;text-shadow:0 0 6px rgba(255,170,70,.55)}
@@ -354,12 +354,12 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 <div id="cmd" class="hidden"></div>
 <div id="ipad" class="hidden"></div>
 <div id="sec"><div id="secScr" aria-hidden="true">
-  <div class="sech"><b>SECURITY SYSTEM</b><i id="secSt">SYSTEM.1</i><button type="button" data-sec="radar" title="Radar on / off" aria-label="Radar on or off">📡</button><button type="button" id="secVoice" data-sec="voice" title="Read answers out loud" aria-label="Voice on or off">🔈</button><button type="button" data-sec="hue" title="Green / blue screen" aria-label="Switch screen colour">◐</button><button type="button" data-sec="close" title="Close (⌘ or Esc)" aria-label="Close">✕</button></div>
+  <div class="sech"><b>JARVIS</b><i id="secSt"></i><button type="button" data-sec="radar" title="Radar on / off" aria-label="Radar on or off">📡</button><button type="button" id="secVoice" data-sec="voice" title="Read answers out loud" aria-label="Voice on or off">🔈</button><button type="button" data-sec="hue" title="Green / blue screen" aria-label="Switch screen colour">◐</button><button type="button" data-sec="close" title="Close (⌘ or Esc)" aria-label="Close">✕</button></div>
   <div id="secRadBox"><div id="secRadWrap"><canvas id="secRad"></canvas></div><div id="secRadTx"></div></div>
   <div id="secLog" role="log" aria-live="polite"></div>
   <div id="secChips"></div>
-  <form id="secForm" autocomplete="off"><div id="secAc" role="listbox" hidden></div><span>›</span><input id="secIn" maxlength="280" placeholder="talk to the security system…" enterkeyhint="send" aria-label="Talk to the security system" spellcheck="false"><button type="button" id="secMic" data-sec="mic" title="Talk instead of typing" aria-label="Voice input" hidden>🎤</button><button type="submit" title="Send" aria-label="Send">⏎</button></form>
-</div><button type="button" id="secLight" aria-label="Security System (tap ⌘)" title="SECURITY SYSTEM — tap ⌘ or `"><i></i><span>SECURITY</span><kbd>⌘</kbd></button></div>
+  <form id="secForm" autocomplete="off"><div id="secAc" role="listbox" hidden></div><span>›</span><input id="secIn" maxlength="280" placeholder="talk to me, or type / for commands…" enterkeyhint="send" aria-label="Talk to Jarvis" spellcheck="false"><button type="button" id="secMic" data-sec="mic" title="Talk instead of typing" aria-label="Voice input" hidden>🎤</button><button type="submit" title="Send" aria-label="Send">⏎</button></form>
+</div><button type="button" id="secLight" aria-label="Jarvis (tap ⌘)" title="JARVIS — tap ⌘ or `"><i></i><span>JARVIS</span><kbd>⌘</kbd></button></div>
 <div id="screen"><div class="card"><h1>IRONGATE<span>MILITARY BASE</span></h1><p class="sub">Loading…<br><br>If this screen stays like this, the app you opened it in can't run games (for example the iPhone Files preview).<br>Open it in Safari or Chrome instead.</p></div></div>
 
 <script>
@@ -7947,7 +7947,7 @@ function ipadCodesHTML() {
     <div class="ipcard"><div class="iph">LOCKDOWN</div>
       <div class="iprow"><span class="grow">🛡 FENCE · ${W.steel ? '<b style="color:#c8d6e4">LOCKED DOWN</b> — steel on the whole fence, the main gate is the only way in' + (W.steel.open.length ? ' (' + secPl(W.steel.open.length, 'hole') + ' sealed)' : '') : 'chain-link' + (L.ring ? (n => n ? ' · <b style="color:#ff8a3d">' + secPl(n, 'hole') + ' cut</b>' : '')(L.ring.filter(i => L.t[i] === 1).length) : '') + ' · only you can lock it down'}</span><button class="ipb sm${W.steel ? '' : ' red'}" data-ip="lockdown">${W.steel ? 'LIFT' : 'LOCKDOWN'}</button></div>
       <div class="iprow"><span class="grow">HQ DOORS · ${W.hqLock ? '<b style="color:#ff8a3d">SEALED</b> — nobody gets in or out' : 'normal'}</span><button class="ipb sm${W.hqLock ? '' : ' red'}" data-ip="hq">${W.hqLock ? 'UNSEAL' : 'SEAL'}</button></div>
-      <div class="iprow"><span class="grow" style="opacity:.75">or just say it: "lockdown" / "lift lockdown" (PA or the security terminal) · "lock down the hq" seals the HQ doors</span></div></div>
+      <div class="iprow"><span class="grow" style="opacity:.75">or just say it: "lockdown" / "lift lockdown" (PA or JARVIS) · "lock down the hq" seals the HQ doors</span></div></div>
     <div class="ipcard"><div class="iph">BUNKER SYSTEMS</div>
       <div class="iprow"><span class="grow">MAIN POWER · ${W.power ? '<b style="color:#3ddc84">ON</b>' : '<b style="color:#ff6b6b">CUT</b> — restart the generator (bunker, generator room)'}</span></div>
       <div class="iprow"><span class="grow">DRILL JAMMER · ${W.jamT > G.time ? '<b style="color:#4fd8ff">JAMMING ' + Math.ceil(W.jamT - G.time) + 's</b>' : W.jamCd > G.time ? 'recharging ' + Math.ceil(W.jamCd - G.time) + 's' : 'ready'}</span><button class="ipb sm" data-ip="jam" ${W.jamCd > G.time || !inBunker(P) ? 'disabled' : ''}>JAM</button></div>
@@ -8554,13 +8554,13 @@ function ipadTouchEnd(t) {
   if (performance.now() - s.t < 700 && G.state === 'play' && G.mode === 'dir') { const cam = camera(true); dirClick(cam.x + s.x / ZOOM, cam.y + s.y / ZOOM); }
 }
 
-// ---------- SECURITY SYSTEM: the little green screen in the bottom-left corner (tap ⌘, press `, or tap the light)
-// You talk to the base's security chief (the CSO). Inside Claude it's Claude, with the live base status and the base's orders as tools;
+// ---------- JARVIS, the security system: the little green screen in the bottom-left corner (tap ⌘, press `, or tap the light)
+// You talk to JARVIS. Inside Claude it's Claude, with the live base status and the base's orders as tools;
 // anywhere else a built-in brain answers the usual questions and passes orders to the PA's parser.
 const secEl = document.getElementById('sec'), secScr = document.getElementById('secScr'), secLogEl = document.getElementById('secLog'), secIn = document.getElementById('secIn');
 const SEC = { open: false, log: [], hist: [], busy: null, unread: 0, blue: false, cool: 0, metaT: 0, metaOk: false, told: false, lift: -1, stick: false, stT: 0, acted: '',
-  radar: true, voice: false, ac: [], acI: -1, warnT: 0, scanT: 0, inH: [], inI: -1, rec: null, live: false };
-try { SEC.blue = localStorage.getItem('irongate.sec') === 'blue'; SEC.radar = localStorage.getItem('irongate.secradar') !== 'off'; SEC.voice = localStorage.getItem('irongate.secvoice') === 'on'; } catch (e) {}
+  radar: true, voice: true, ac: [], acI: -1, warnT: 0, scanT: 0, inH: [], inI: -1, rec: null, live: false };
+try { SEC.blue = localStorage.getItem('irongate.sec') === 'blue'; SEC.radar = localStorage.getItem('irongate.secradar') !== 'off'; SEC.voice = localStorage.getItem('irongate.secvoice') !== 'off'; } catch (e) {} // talks unless switched off
 secEl.classList.toggle('blue', SEC.blue);
 const SEC_HOT = ['#ff8a3d', '#ff3b3b', '#ff6b6b', '#c070ff', '#ff5a3d'];
 const secDir = () => G.mode === 'dir' && !!G.dir && !!L && !!P;
@@ -8574,7 +8574,7 @@ function secLine(who, text, cls) {
   secRender(); return m;
 }
 function secEvent(text, c) { // the shift log, mirrored on the little screen; the light blinks amber for bad news
-  if (/^(PA|SYSTEM\.1): /.test(text)) return;
+  if (/^(PA|JARVIS): /.test(text)) return;
   const hot = SEC_HOT.includes(String(c || '').toLowerCase());
   secLine('sys', text, hot ? 'hot' : '');
   if (hot && !SEC.open) { SEC.unread++; secEl.classList.add('alert'); }
@@ -8599,7 +8599,7 @@ function secStatus() {
   const st = document.getElementById('secSt');
   const shift = secDir() && G.state !== 'menu', t = SEC.busy ? 'THINKING…' : shift ? (secAI() ? 'CLAUDE · ' : '') + 'CODE ' + G.alert : secAI() ? 'CLAUDE' : 'BUILT-IN';
   if (st.dataset.t !== t || st.dataset.w !== String(st.clientWidth)) { st.dataset.t = t; st.dataset.w = String(st.clientWidth); st.textContent = t; if (st.scrollWidth > st.clientWidth + 1 && shift && !SEC.busy) st.textContent = 'CODE ' + G.alert; } // too narrow: drop the CLAUDE part
-  const ph = SEC.rec ? secIn.placeholder : secAI() ? 'ask Claude, or type / for commands…' : 'talk to me, or type / for commands…'; if (secIn.placeholder !== ph) secIn.placeholder = ph;
+  const ph = SEC.rec ? secIn.placeholder : 'talk to me, or type / for commands…'; if (secIn.placeholder !== ph) secIn.placeholder = ph;
   st.style.color = shift && !SEC.busy ? ({ RED: '#ff6b6b', YELLOW: '#ffd23f', BLACK: '#c98aff' })[G.alert] || '' : '';
   secEl.classList.toggle('busy', !!SEC.busy);
 }
@@ -8622,8 +8622,8 @@ function secClose() {
 const secToggle = () => SEC.open ? secClose() : secOpen();
 function secHello() {
   secLine('cso', secDir()
-    ? 'SYSTEM.1 online. ' + secPl(dirCams().filter(c => camAlive(c) && !c.off).length, 'camera') + ' up, ' + secPl(L.enemies.filter(dirUnit).length, 'guard') + ' on the base. Ask me anything about security, Director, or give me an order.'
-    : 'SYSTEM.1 online. I\'m your security chief. Start THE DIRECTOR and I\'ll run the base with you. Ask me about passwords, scams and staying safe any time.');
+    ? 'JARVIS online. ' + secPl(dirCams().filter(c => camAlive(c) && !c.off).length, 'camera') + ' up, ' + secPl(L.enemies.filter(dirUnit).length, 'guard') + ' on the base. Ask me anything about security, Director, or give me an order.'
+    : 'JARVIS online. Start THE DIRECTOR and I\'ll run the base with you. Ask me about passwords, scams and staying safe any time.');
 }
 function secChips() {
   const list = secDir() && G.state !== 'menu'
@@ -8632,7 +8632,7 @@ function secChips() {
   document.getElementById('secChips').replaceChildren(...list.map(([l, q, fill]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.dataset.q = q; if (fill) b.dataset.fill = '1'; return b; }));
   secChipFade();
 }
-// what the security chief knows right now (only what the Director could know: cameras, sightings, the HUD)
+// what JARVIS knows right now (only what the Director could know: cameras, sightings, the HUD)
 function secBrief() {
   if (!secDir()) return G.state === 'play' || G.state === 'paused' ? 'No Director shift: the player is in ' + ({ op: 'an infiltration mission (attacking a base)', def: 'a base-defense mission' }[G.mode] || 'another mode') + '. No live base feed.' : 'In the menus, no shift running.';
   const W = G.dir, army = secArmy(), seen = army.filter(dirSees), units = L.enemies.filter(dirUnit), fight = units.filter(e => e.state === 'combat');
@@ -8654,8 +8654,8 @@ function secBrief() {
   if (W.log && W.log.length) out.push('LAST EVENTS (newest first): ' + W.log.slice(0, 6).map(r => r.text).join(' | '));
   return out.join('\n');
 }
-const SEC_PROMPT = `You are the CSO (Chief Security Officer) of Fort Irongate in the video game IRONGATE. You speak through SECURITY SYSTEM · SYSTEM.1, a small green terminal in the corner of the player's screen. The player is THE DIRECTOR.
-HOW TO TALK: like a calm, sharp security chief on a radio. Short and direct: 1 to 3 short lines, plain text, no markdown, no lists, no emoji, under 60 words unless they ask for detail. Call them Director.
+const SEC_PROMPT = `You are JARVIS, the security system of Fort Irongate in the video game IRONGATE. You live in a small green terminal in the corner of the player's screen, and everything you write is read out loud. The player is THE DIRECTOR.
+HOW TO TALK: calm, sharp and quick. Answer exactly what the Director asked, nothing more: no extra tips, no reminders, no status they didn't ask for. 1 or 2 short sentences, plain text, no markdown, no lists, no emoji, under 40 words unless they ask for detail. Call them Director. If they only say your name, answer only: Yes, Director?
 WHAT YOU KNOW: the LIVE STATUS block sent with each message. Use it (where intruders were seen, which cameras are down, who is fighting, doors, alert code). Only claim what it shows; if something isn't known, say so.
 ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "get 6 guards on the cameras", "everyone back to your posts"), then confirm in a few words what happened. LOCKDOWN (steel on the whole fence, the main gate the only way in) is only ever the Director's call: base_lockdown when they say lockdown or to lift it, never on your own. show_camera puts a camera on their iPad. camera_scan sweeps every camera at once and pops the scan up big in the middle of their screen: it stays up until they press its ✕, they can tap a contact there and send 2, 4, 6 or 8 guards after him, and "send 4 after him" means the contact they picked (a call for backup does not: the agency just sizes its team to what the cameras see). The bunker has an EAST WING off the bunker hall: the OPS CENTER (its holo table runs the full camera scan), the SERVER CORE (FIREWALL: their drones can't ping the Director's phone for 60s), the AI CORE (OVERWATCH: for 25s every intruder that crosses a camera is tracked) and the BUNK ROOM (wakes 4 off-shift guards once a wave, they take the hall at the bottom of the blast stairs); the Director works them by hand down there. Every side way in has a SIDE GATE, numbered 1 to 6 clockwise from the north-west (1 north-west, 2 north-east, 3 east road, 4 east fence, 5 south-west, 6 west road; the main gate is the big one at the bottom): they start shut, intruders have to blow them with a 4 second charge, LOCKDOWN puts steel over them, and "open side gate 2" / "shut all the side gates" / "send 4 guards to side gate 3" work. The open ground is numbered GROUND 1 to GROUND 9 (a 3x3 grid over the roads: 1 2 3 across the top with 1 at the bunker, 5 round the HQ, 9 at the bottom right by the warehouse); cameras, the scan and the status say which ground, and "send 4 guards to ground 7" works. The garrison also has SHIELD TROOPERS (ballistic shields: hits from the front mostly bounce off; posted at the gates and the bunker) and COMBAT MEDICS (they heal the wounded guards around them), so "send 2 medics to the main gate" or "send the shields to side gate 3" work. The cameras are armoured: intruders give up after a few shots and stray rounds barely scratch them, so a camera only goes dark if the power is cut. set_alert_code sets the alert. launch_drone shows every intruder for 10 seconds (if they own it). Don't act on your own: suggest it and let them say yes.
 GAME BASICS: waves of intruders cut through the fence and hunt the Director. Guards on the camera monitors (operators, plus up to 4 guards in monitor chairs) watch the feeds, call in what they see and send teams. TAB (PAD on phones) opens the iPad: cameras, units (select guards, send them), PA, alert codes, calls. The office blast door (retina scan, west wall) leads down to the bunker: inner blast door, safe room, CODE BLACK (twice a shift, only when the breach team is close), red phone for backup, armory locker for ammo, med bay, generator (restores the cameras after a power cut). Breaks between waves are for restocking and calling backup. Guards earn veteran stars at 2, 5 and 9 kills (tougher, harder hitting, sharper aim) and patch themselves up out of combat. The Director can also type / commands here (/scan, /top, /radar).
@@ -8717,15 +8717,35 @@ function secAsk(text) {
     finish(part || fallback(), part || L !== lvR ? '' : code === 'not_granted' ? 'Claude isn\'t allowed here: built-in brain on.' : code === 'rate_limited' ? 'Claude is busy: built-in brain for a minute.' : 'Couldn\'t reach Claude: built-in answer.');
   });
 }
-function secSend(text) {
+// his name: just "Jarvis" (hey / ok / yo, a question mark…) gets "Yes, Director?" and nothing else; "Jarvis, status" is the same as "status"
+const SEC_NAME = '(?:jarvis|jarvus|jervis|javis)', SEC_NAME_RE = new RegExp('\\b' + SEC_NAME + '\\b', 'i'),
+  SEC_NAME_HEAD = new RegExp('^(?:(?:hey|hi|hello|yo|ok|okay|oi|alright|so|and)[\\s,]+)*' + SEC_NAME + '\\b[\\s,.:;!?-]*', 'i'), SEC_NAME_TAIL = new RegExp('[\\s,]+' + SEC_NAME + '[\\s.!?]*$', 'i');
+const SEC_CALL = /^(are you there|you there|can you hear me|you up|are you up|you awake|are you awake|wake up|are you listening|listen up|you with me)$/i; // still just calling him
+const SEC_YES = 'Yes, Director?';
+function secName(text) { // null: his name isn't in it · '': only his name · otherwise: the rest, to be answered
+  let t = String(text || '').trim();
+  if (!SEC_NAME_RE.test(t)) return null;
+  for (let k = 0; k < 4; k++) { const u = t.replace(SEC_NAME_HEAD, '').replace(SEC_NAME_TAIL, '').trim(); if (u === t) break; t = u; }
+  const bare = t.replace(/[\s.!?,]+$/, '');
+  return !bare || SEC_CALL.test(bare) ? '' : t;
+}
+function secSend(text, byMic) {
   text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 280);
   if (!text) return;
   secAcHide(); if (SEC.inH[SEC.inH.length - 1] !== text) { SEC.inH.push(text); if (SEC.inH.length > 30) SEC.inH.shift(); } SEC.inI = -1;
-  if (text[0] === '/') { secLine('you', text); SEC.stick = true; secIn.value = ''; const r = secSlash(text); if (r) { secLine('cso', r); secSpeak(r); } SEC.stick = true; secRender(); return; } // commands: instant, never sent to Claude
+  secVoiceWake();
+  if (text[0] === '/') { secLine('you', text); SEC.stick = true; secIn.value = ''; const r = secSlash(text); if (r) { secLine('cso', r); if (!/^Commands: /.test(r)) secSpeak(r); } SEC.stick = true; secRender(); return; } // commands: instant, never sent to Claude (the long command list isn't read out)
+  const nm = secName(text), q = nm === null ? text : nm;
+  if (nm === '') { // just his name: a short "yes" and nothing else, even while he's busy; said on the mic, he then listens for the question
+    secLine('you', text); secLine('cso', SEC_YES); SEC.stick = true; secIn.value = ''; secRender();
+    SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: SEC_YES }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24);
+    secSpeak(SEC_YES, byMic ? () => { if (SEC.open && !SEC.rec && !SEC.busy) secMic(true); } : null);
+    return;
+  }
   if (SEC.busy) { secLine('sys', 'Still working on the last one…'); return; }
   secLine('you', text); SEC.stick = true; secIn.value = '';
-  if (secAI()) { secAsk(text); return; }
-  const r = secLocal(text); secLine('cso', r); secSpeak(r); SEC.stick = true; secRender();
+  if (secAI()) { secAsk(q); return; }
+  const r = secLocal(q); secLine('cso', r); secSpeak(r); SEC.stick = true; secRender();
   SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: r }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24);
 }
 // orders through the Security System: the PA's own parser and executor, without the loudspeakers
@@ -8737,8 +8757,8 @@ function secOrder(text) {
   const rows = [];
   for (const c of cmds.slice(0, 4)) { let r = null; try { r = paRun(c, text); } catch (e) { r = null; } if (r) rows.push(r); }
   const did = rows.map(r => r.fx || r.label).filter(Boolean).join(' · ');
-  for (const r of rows) if (r.fx) msg('📟 SYSTEM.1 · ' + r.fx, '#4dff88');
-  if (rows.length) { dirLog('SYSTEM.1: ' + did, '#4dff88'); ipadDirty(true); }
+  for (const r of rows) if (r.fx) msg('📟 JARVIS · ' + r.fx, '#4dff88');
+  if (rows.length) { dirLog('JARVIS: ' + did, '#4dff88'); ipadDirty(true); }
   return { ok: rows.length > 0, did: did || 'nothing happened' };
 }
 function secShowCam(n) {
@@ -8762,7 +8782,15 @@ function secLocal(text) {
   const ask = /\?\s*$/.test(t) || /^(what|where|how|who|is|are|any|anyone|can|could|should|do|does|did|why|when|which|tell|show|status|report|sitrep|update)\b/.test(t);
   const camDuty = /\b(cam|camera|monitor|feed|screen)s? duty\b/.test(t) || /\b(watch|watching|man|manning|monitor|get|put|sit|take|cover|eyes on|help|stay|keep)\b.*\b(cams?|cameras?|monitors?|feeds?|screens?)\b(?!\s*#?\d)/.test(t);
   const order = camDuty && !/^(who|what|how|is|are|any|anyone|does|do)\b/.test(t) || /\b(send|go|move|search|sweep|patrol|attack|hunt|kill|shut|close|open|seal|lock|lockdown|unlock|release|code (red|yellow|green|black)|escort|cover me|protect me|fall back|retreat|hold|back to)\b/.test(t);
-  if (/^(hi|hey|hello|yo|sup|hiya)\b/.test(t) && t.length < 14) return 'SYSTEM.1 here. Ask me "status", "where are they", "what now", or give me an order.';
+  if (/^(hi|hey|hello|yo|sup|hiya)\b/.test(t) && t.length < 14) return 'Hey, Director.';
+  { const s0 = t.replace(/[\s.!?,]+$/, '');
+    if (SEC_CALL.test(s0)) return SEC_YES;
+    if (/^(who are you|what are you|who is this|who's this|whos this|what'?s your name|what is your name|your name)$/.test(s0)) return 'I\'m JARVIS, the security system for Fort Irongate.';
+    if (/^(how are you|how are you doing|how'?s it going|how you doing|you good|you ok|you okay|are you ok|are you okay)$/.test(s0)) return 'All systems running, Director.';
+    if (/^(thanks|thank you|thank u|thx|ty|cheers|nice work|good job|great job|well done|nice one)( jarvis)?$/.test(s0)) return 'Anytime, Director.';
+    if (/^(what time is it|what'?s the time|what is the time)$/.test(s0)) return 'It\'s ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '.';
+    if (/^(bye|goodbye|good bye|see you|see ya|later|good night|goodnight|night)$/.test(s0)) return 'Standing by, Director.';
+    if (/\b(tell me a joke|a joke|make me laugh|say something funny)\b/.test(s0)) { SEC.joke = SEC.joke === undefined ? 0 : (SEC.joke + 1) % 3; return ['Why did the guard bring a ladder to work? He heard security was being raised.', 'I\'d tell you a joke about the blast doors, but you wouldn\'t get through it.', 'Our cameras are so good, they caught the intruders napping. Twice.'][SEC.joke]; } }
   if (!order) for (const [re, tip] of SEC_TIPS) if (re.test(t)) return tip;
   if (has('how do i play', 'how does director', 'how to play', 'controls', 'what do i do in')) return 'Run the base and survive the waves. TAB (PAD) opens the iPad: cameras, guards, PA, codes, calls. Your bunker is behind the office blast door (retina scan): shut the blast doors, CODE BLACK when they\'re close, red phone for backup.';
   if (has('help', 'what can you', 'commands')) return 'Ask: "status", "where are they", "cameras", "doors", "guards", "what now", "top guards". Orders: "send 4 guards to the hangar", "shut the blast doors", "code red", "scan". Type / for every command.';
@@ -8837,9 +8865,9 @@ function secNewShift() {
   const lvR = L;
   setTimeout(() => {
     if (L !== lvR || !secDir()) return;
-    secLine('sys', 'SYSTEM.1: ' + secPl(dirCams().length, 'camera') + ' online, ' + secPl(L.enemies.filter(dirUnit).length, 'guard') + ' on duty.');
+    secLine('sys', 'JARVIS: ' + secPl(dirCams().length, 'camera') + ' online, ' + secPl(L.enemies.filter(dirUnit).length, 'guard') + ' on duty.');
     if (!SEC.told && G.state === 'play') {
-      SEC.told = true; msg('📟 SECURITY SYSTEM, bottom left: ' + (touch.on ? 'tap the green light' : 'tap ⌘ or `') + ' to talk to your security chief', '#4dff88');
+      SEC.told = true; msg('📟 JARVIS, bottom left: ' + (touch.on ? 'tap the green light' : 'tap ⌘ or `') + ' to talk to me', '#4dff88');
       if (!SEC.open) { secEl.classList.add('alert'); setTimeout(() => { if (!SEC.unread) secEl.classList.remove('alert'); }, 6000); }
     }
   }, 7000);
@@ -8861,7 +8889,7 @@ function secTick() {
   }
   if (live && G.state === 'play' && n - (SEC.wT || 0) > 500) { SEC.wT = n; secWatch(); }
 }
-// ---- SYSTEM.1 upgrades: slash commands, camera scan, radar, voice, contact warnings
+// ---- JARVIS upgrades: slash commands, camera scan, radar, voice, contact warnings
 const SEC_CMDS = [
   ['/help', 'every command'], ['/status', 'status report'], ['/threats', 'where the intruders are'], ['/scan', 'sweep every camera for intruders'], ['/radar', 'radar on / off'],
   ['/code red', 'alarm + reinforcements'], ['/code yellow', 'guards search'], ['/code green', 'all quiet'],
@@ -8966,7 +8994,7 @@ function secScan() {
   for (const o of hit) { o.spottedT = G.time + 3; fxPing(o.x, o.y, '#ff3b3b'); }
   SEC.scanT = performance.now(); ipadDirty(true);
   const r = hit.length ? 'SCAN: ' + secPl(hit.length, 'contact') + ' on camera: ' + secCount(hit.map(secWhere)).map(([k, n]) => n + ' at ' + k).join(', ') + '. On your screens for 7s.' : 'SCAN: nobody on ' + secPl(cams.length, 'working camera') + '.' + (army.length ? ' ' + secPl(army.length, 'intruder') + ' out of camera view.' : '');
-  msg('📡 SYSTEM.1 ' + r, '#4dff88');
+  msg('📡 JARVIS ' + r, '#4dff88');
   scanShow({ cams, per, hit, at: hit.map(o => ({ x: o.x, y: o.y })), army: army.length - hit.length, range, cone, fan, text: r });
   return r;
 }
@@ -8980,7 +9008,7 @@ const scanFloor = (a, b) => !!underAt(a.x, a.y) === !!underAt(b.x, b.y); // same
 function scanEl() {
   if (SC.el) return SC.el;
   const el = document.createElement('div'); el.id = 'scan'; el.hidden = true;
-  el.innerHTML = '<div class="scbox" role="dialog" aria-label="Camera scan"><div class="schd"><b>📡 <span class="scsys">SYSTEM.1 · </span>CAMERA SCAN</b><span class="scst" id="scSt"></span><button type="button" id="scX" aria-label="Close the scan" title="Close the scan">✕<span class="scxt">CLOSE</span></button></div><div class="scpb"><i id="scPb"></i></div><div class="scbody"><div class="scmap"><canvas id="scMap" width="16" height="16"></canvas></div><div class="scside" id="scSide"></div></div><div class="sccards" id="scCards" hidden></div><div class="scord" id="scOrd" hidden></div><div class="scft"><span id="scFt" aria-live="polite"></span><button type="button" class="scre" id="scRe" data-sc="rescan" hidden>↻ RESCAN</button><i id="scHint"></i></div></div>';
+  el.innerHTML = '<div class="scbox" role="dialog" aria-label="Camera scan"><div class="schd"><b>📡 <span class="scsys">JARVIS · </span>CAMERA SCAN</b><span class="scst" id="scSt"></span><button type="button" id="scX" aria-label="Close the scan" title="Close the scan">✕<span class="scxt">CLOSE</span></button></div><div class="scpb"><i id="scPb"></i></div><div class="scbody"><div class="scmap"><canvas id="scMap" width="16" height="16"></canvas></div><div class="scside" id="scSide"></div></div><div class="sccards" id="scCards" hidden></div><div class="scord" id="scOrd" hidden></div><div class="scft"><span id="scFt" aria-live="polite"></span><button type="button" class="scre" id="scRe" data-sc="rescan" hidden>↻ RESCAN</button><i id="scHint"></i></div></div>';
   secEl.appendChild(el);
   const box = el.firstElementChild, shut = e => { e.preventDefault(); e.stopPropagation(); scanClose(); };
   box.addEventListener('mousedown', e => { if (!e.target.closest('button')) e.preventDefault(); }); // no text selection (the buttons still press)
@@ -9236,7 +9264,7 @@ function scanMapDraw(d, t, p, done, now) {
   }
   if (!P.dead) { const x = P.x * k, y = P.y * k; g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(x, y, 4 * u, 0, TAU); g.fill(); g.fillText('YOU', x + 7 * u, y + 4 * u); }
 }
-// ---- the scan's orders: tap a contact, then send 2, 4, 6 or 8 guards after him (SYSTEM.1 carries it out; typing it to the terminal works too)
+// ---- the scan's orders: tap a contact, then send 2, 4, 6 or 8 guards after him (JARVIS carries it out; typing it to the terminal works too)
 const huntersOf = t => L.enemies.filter(e => e.dirOrder && e.dirOrder.kind === 'hunt' && e.dirOrder.t === t && dirUnit(e));
 function huntSend(t, n, how) { // n more guards after one intruder: the nearest free ones, and anyone already hunting someone else goes last
   if (!t || t.state !== 'ok') return { n: 0, text: ((t && t.name) || 'He') + ' is already down.' };
@@ -9248,7 +9276,7 @@ function huntSend(t, n, how) { // n more guards after one intruder: the nearest 
   dirOrder(units, { kind: 'hunt', t }); t.markT = Math.max(t.markT || 0, G.time + 25); t.spottedT = G.time; // marked on your screens (without pulling in everyone else nearby)
   const who = (t.role === 'lead' ? '★ ' : '') + (t.name || 'the intruder'), near = Math.round(Math.hypot(units[0].x - t.x, units[0].y - t.y) / TS);
   const text = paWhoName(units) + ' after ' + who + ' (' + (roomNameAt(t.x, t.y) || 'the grounds') + '), closest ' + near + 'm away' + (units.length < n ? ' · only ' + units.length + ' free' : '');
-  msg('🎯 SYSTEM.1 · ' + text, '#4dff88'); dirLog('SYSTEM.1: ' + text, '#4dff88'); ipadDirty(true); sfx('radio', .45);
+  msg('🎯 JARVIS · ' + text, '#4dff88'); dirLog('JARVIS: ' + text, '#4dff88'); ipadDirty(true); sfx('radio', .45);
   if (how === 'scan') secLine('cso', 'Done: ' + text + '.'); // the terminal keeps the record
   return { n: units.length, units, text };
 }
@@ -9280,7 +9308,7 @@ function huntRun(h, how) {
   if (!h.known) return { ok: false, hunt: true, did: 'no eyes on ' + (h.t.name || 'him') + ' right now: run a scan or find him on the cameras first' };
   const r = huntSend(h.t, h.n, how); return { ok: r.n > 0, hunt: true, did: r.text };
 }
-function huntOff(t) { const on = huntersOf(t); if (on.length) { dirOrder(on, { kind: 'post' }); msg('🎯 SYSTEM.1 · ' + secPl(on.length, 'guard') + ' called off ' + (t.name || 'him') + ': back to their posts', '#4dff88'); } return on.length; }
+function huntOff(t) { const on = huntersOf(t); if (on.length) { dirOrder(on, { kind: 'post' }); msg('🎯 JARVIS · ' + secPl(on.length, 'guard') + ' called off ' + (t.name || 'him') + ': back to their posts', '#4dff88'); } return on.length; }
 function scanPick(o) { SC.sel = o && o !== SC.sel && o.state === 'ok' ? o : null; SC.ordK = ''; SC.okMsg = ''; try { sfx(SC.sel ? 'beep' : 'tick', .5); } catch (e) {} } // tap him again to let go
 function scanClick(e) {
   const d = SC.d; if (!d || !SC.open) return;
@@ -9385,29 +9413,42 @@ function secVoiceToggle(on) {
   if (secVoiceB) { secVoiceB.textContent = SEC.voice ? '🔊' : '🔈'; secVoiceB.classList.toggle('on', SEC.voice); }
   if (!SEC.voice && secCanSpeak) try { speechSynthesis.cancel(); } catch (e) {}
 }
-function secSpeak(text) {
-  if (!SEC.voice || !secCanSpeak) return;
+function secVoiceWake() { // phones only let a page talk after a tap: say nothing once, inside the tap, so later answers can be heard
+  if (SEC.voiceWoke || !SEC.voice || !secCanSpeak) return;
+  SEC.voiceWoke = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+}
+const secSay = t => String(t || '').replace(/[★◈◆▸▶◀●■⚠·•›✓\uFE0F\u200D]|\p{Extended_Pictographic}/gu, ' ') // what the voice reads: no symbols, numbers the way people say them
+  .replace(/\bCAM (\d+)/gi, 'camera $1').replace(/\bHQ\b/g, 'H Q').replace(/\bK9\b/g, 'K 9').replace(/(\d+)m\b/g, '$1 meters')
+  .replace(/\b(\d+)\/(\d+)\b/g, '$1 of $2').replace(/\b(\d{1,2}):(\d\d)\b(?!\s*[AaPp]\.?[Mm])/g, (a, m, sec) => +m ? m + (+m === 1 ? ' minute' : ' minutes') + (+sec ? ' ' + +sec + ' seconds' : '') : +sec + ' seconds')
+  .replace(/\bPVT\.\s*/g, 'Private ').replace(/\bCPL\.\s*/g, 'Corporal ').replace(/\bSGT\.\s*/g, 'Sergeant ').replace(/\bLT\.\s*/g, 'Lieutenant ')
+  .replace(/\s+/g, ' ').trim();
+function secSpeak(text, done) { // done(): called once when he has finished talking (or straight away when he can't talk)
+  let fired = false; const fin = () => { if (fired) return; fired = true; if (done) try { done(); } catch (e) {} };
+  if (!SEC.voice || !secCanSpeak) { if (done) setTimeout(fin, 60); return; }
   try {
-    const t = String(text || '').replace(/[★◈◆▸▶◀●■⚠·•›✓\uFE0F\u200D]|\p{Extended_Pictographic}/gu, ' ').replace(/\bCAM (\d+)/gi, 'camera $1').replace(/\bHQ\b/g, 'H Q').replace(/\bK9\b/g, 'K 9').replace(/(\d+)m\b/g, '$1 meters').replace(/\s+/g, ' ').trim().slice(0, 300);
-    if (!t) return;
+    let t = secSay(text);
+    if (t.length > 420) { t = t.slice(0, 420); const k = t.lastIndexOf('. '); t = k > 120 ? t.slice(0, k + 1) : t; } // long answers stop at a full stop
+    if (!t) { if (done) setTimeout(fin, 60); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t); u.rate = 1.06; u.pitch = .85; u.volume = .95; u.lang = 'en-US';
     const vs = speechSynthesis.getVoices() || [], v = vs.find(x => /^en/i.test(x.lang) && /daniel|alex|aaron|arthur|uk english male|fred|tom/i.test(x.name)) || vs.find(x => /^en[-_]US/i.test(x.lang)) || vs.find(x => /^en/i.test(x.lang));
     if (v) u.voice = v;
+    if (done) { u.onend = fin; u.onerror = fin; setTimeout(fin, 1500 + t.length * 85); } // some browsers never say "done": don't wait forever
     speechSynthesis.speak(u);
-  } catch (e) {}
+  } catch (e) { if (done) setTimeout(fin, 60); }
 }
-function secMic() {
-  if (!SEC_SR) { secLine('sys', 'This browser can\'t take voice input: type instead.'); return; }
-  if (SEC.rec) { try { SEC.rec.stop(); } catch (e) {} return; }
-  let r; try { r = new SEC_SR(); } catch (e) { secLine('sys', 'Voice input isn\'t available here: type instead.'); return; }
+function secMic(auto) { // auto: he just said "Yes, Director?" and listens for the question by himself
+  if (!SEC_SR) { if (!auto) secLine('sys', 'This browser can\'t take voice input: type instead.'); return; }
+  if (SEC.rec) { if (!auto) try { SEC.rec.stop(); } catch (e) {} return; }
+  if (!auto) secVoiceWake();
+  let r; try { r = new SEC_SR(); } catch (e) { if (!auto) secLine('sys', 'Voice input isn\'t available here: type instead.'); return; }
   r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
   let fin = ''; const ph = secIn.placeholder;
-  SEC.rec = r; secEl.classList.add('mic'); secIn.placeholder = 'listening… say your order';
+  SEC.rec = r; secEl.classList.add('mic'); secIn.placeholder = 'listening…';
   r.onresult = ev => { let tx = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) { const res = ev.results[i]; if (res.isFinal) fin += res[0].transcript; else tx += res[0].transcript; } secIn.value = (fin + ' ' + tx).replace(/\s+/g, ' ').trim(); };
-  r.onerror = ev => { const c = ev && ev.error; if (c === 'not-allowed' || c === 'service-not-allowed') { secLine('sys', 'The microphone is blocked here. Allow it in the browser, or just type.'); if (secMicB) secMicB.hidden = true; } else if (c && c !== 'no-speech' && c !== 'aborted') secLine('sys', 'Voice input stopped (' + c + '): type instead.'); };
-  r.onend = () => { SEC.rec = null; secEl.classList.remove('mic'); secIn.placeholder = ph; const t = fin.trim(); if (t) secSend(t); };
-  try { r.start(); } catch (e) { SEC.rec = null; secEl.classList.remove('mic'); secIn.placeholder = ph; secLine('sys', 'Voice input couldn\'t start: type instead.'); }
+  r.onerror = ev => { const c = ev && ev.error; if (auto) return; if (c === 'not-allowed' || c === 'service-not-allowed') { secLine('sys', 'The microphone is blocked here. Allow it in the browser, or just type.'); if (secMicB) secMicB.hidden = true; } else if (c && c !== 'no-speech' && c !== 'aborted') secLine('sys', 'Voice input stopped (' + c + '): type instead.'); };
+  r.onend = () => { if (SEC.rec === r) SEC.rec = null; secEl.classList.remove('mic'); secIn.placeholder = ph; const t = fin.trim(); if (t) secSend(t, true); };
+  try { r.start(); } catch (e) { SEC.rec = null; secEl.classList.remove('mic'); secIn.placeholder = ph; if (!auto) secLine('sys', 'Voice input couldn\'t start: type instead.'); }
 }
 // contact warning: an intruder you can see gets close to you (at most every 25s)
 function secWatch() {
@@ -9491,7 +9532,7 @@ function frame(t) {
   render();
   requestAnimationFrame(frame);
 }
-window.IRON = { scanRun, secArmy, hqLockdown, tileC, dirBlackCheck, steelSet, steelRing, drawSteel, codePace, dirLockdown, steelKp, vetKill, vetName, dirKillCredit, dirGuardTick, dirSoak, dirDmgX, dirAccX, DIR_GUARD, IP_TABS, secScan, SC, scanShow, scanClose, scanTick, secSlash, secAcList, secRadarDraw, secRadarText, secWatch, secSpeak, secCode, secRadarToggle, secVoiceToggle, guardSees, sightLine, roomNameAt, dirFeed, dirCams, camNo, camWatchers, camSeats, camSeatsFree, camPool, dirCamDuty, camTick, dirCamSpot, SEC, secSend, secLocal, secBrief, secOrder, secToggle, secOpen, secClose, secShowCam, G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, paParse, paPlaces, paApply, paHear, paRun, PA_AI, paFromClaude, startRetina, retinaTick, nearInteractable, BLAST_LOOK, doorSVG, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel, medal, MEDALS, meritOp, dirBackupArrive, buyUpgrade, hurtOp, upgradesScreen, winScreen, deathScreen };
+window.IRON = { secName, secSay, secMic, SEC_YES, scanRun, secArmy, hqLockdown, tileC, dirBlackCheck, steelSet, steelRing, drawSteel, codePace, dirLockdown, steelKp, vetKill, vetName, dirKillCredit, dirGuardTick, dirSoak, dirDmgX, dirAccX, DIR_GUARD, IP_TABS, secScan, SC, scanShow, scanClose, scanTick, secSlash, secAcList, secRadarDraw, secRadarText, secWatch, secSpeak, secCode, secRadarToggle, secVoiceToggle, guardSees, sightLine, roomNameAt, dirFeed, dirCams, camNo, camWatchers, camSeats, camSeatsFree, camPool, dirCamDuty, camTick, dirCamSpot, SEC, secSend, secLocal, secBrief, secOrder, secToggle, secOpen, secClose, secShowCam, G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, paParse, paPlaces, paApply, paHear, paRun, PA_AI, paFromClaude, startRetina, retinaTick, nearInteractable, BLAST_LOOK, doorSVG, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel, medal, MEDALS, meritOp, dirBackupArrive, buyUpgrade, hurtOp, upgradesScreen, winScreen, deathScreen };
 menu();
 requestAnimationFrame(frame);
 </script>
