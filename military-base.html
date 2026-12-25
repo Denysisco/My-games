@@ -4606,7 +4606,7 @@ function drawHUD(now) {
   ctx.globalAlpha = blink; ctx.fillStyle = A.c; ctx.fillRect(12, 12, 8, 44); ctx.globalAlpha = 1;
   ctx.strokeStyle = A.c; ctx.lineWidth = 1; ctx.strokeRect(12.5, 12.5, 219, 43);
   ctx.fillStyle = A.c; ctx.font = 'bold 20px "Share Tech Mono",monospace'; ctx.fillText(A.label, 28, 34);
-  ctx.fillStyle = '#9aa58e'; ctx.font = '11px "Share Tech Mono",monospace'; ctx.fillText(G.mode === 'def' ? 'BASE DEFENDER · ' + CLASSES[P.cls || 'assault'].name : G.mode === 'dir' ? 'THE DIRECTOR · ' + (G.alert === 'BLACK' ? 'BUNKER LOCKDOWN' : A.desc) : A.desc, 28, 49);
+  ctx.fillStyle = '#9aa58e'; ctx.font = '11px "Share Tech Mono",monospace'; { const dd = G.alert === 'BLACK' ? 'BUNKER LOCKDOWN' : A.desc, sub = G.mode === 'def' ? 'BASE DEFENDER · ' + CLASSES[P.cls || 'assault'].name : G.mode === 'dir' ? (ctx.measureText('THE DIRECTOR · ' + dd).width <= 198 ? 'THE DIRECTOR · ' + dd : dd) : A.desc; ctx.fillText(fitText(sub, 198), 28, 49); } // never spill out of the badge
   // --- you
   hbar(12, 62, 220, P.hp, P.maxhp, P.hp < 30 ? '#ff3b3b' : '#d2334c', 'HEALTH ' + Math.ceil(Math.max(0, P.hp)));
   hbar(12, 84, 220, P.armor, 200, P.armor > 100 ? '#2f7dff' : '#3aa6d0', 'ARMOR ' + Math.ceil(P.armor));
@@ -4725,7 +4725,12 @@ function drawHUD(now) {
 // where the big top-centre panel goes: centred on wide screens, between the HUD column and the minimap on a sideways phone
 function panelBox(W, small, bw) {
   if (G.hudShort) { const l = 244, r = W - Math.min(L.w, 64) * 2 - 30; bw = Math.min(bw, r - l - 12); return { bw, bx: (l + r) / 2 - bw / 2, by: 12, cx: (l + r) / 2 }; }
-  bw = Math.min(W - 40, bw); return { bw, bx: W / 2 - bw / 2, by: small ? Math.max(330, (G.hudPy || 0) + 10) : 26, cx: W / 2 };
+  bw = Math.min(W - 40, bw); let cx = W / 2, by = small ? Math.max(330, (G.hudPy || 0) + 10) : 26;
+  if (!small && cx - bw / 2 < 244) { // a narrow window, or the iPad open beside the game: keep clear of the left column and the minimap
+    if (W - 456 >= Math.min(bw, 410)) { bw = Math.min(bw, W - 456); cx = (244 + W - 212) / 2; } // room between them
+    else { bw = Math.min(bw, W - 268); cx = 244 + bw / 2 + 6; by = 196; } // no room up there: just below the minimap
+  }
+  return { bw, bx: cx - bw / 2, by, cx };
 }
 function drawIntruderPanel(now, W, H, small) {
   const T = TIERS[G.diff], ints = OPS.filter(o => o.team === 'A');
