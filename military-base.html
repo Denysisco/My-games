@@ -107,10 +107,31 @@ body.scr #touch{visibility:hidden}
 #secScr::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--sg);box-shadow:0 0 12px var(--sg);opacity:0;z-index:3;pointer-events:none}
 #sec.zip #secScr::after{animation:seczip .32s cubic-bezier(.2,.9,.25,1)}
 @keyframes seczip{from{bottom:0;opacity:1}to{bottom:100%;opacity:.2}}
-.sech{display:flex;align-items:center;gap:8px;padding:6px 7px 6px 11px;border-bottom:1px solid rgba(var(--sr),.3);font-size:12px;letter-spacing:1.5px;position:relative;z-index:1}
+.sech{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-bottom:1px solid rgba(var(--sr),.3);font-size:12px;letter-spacing:1.5px;position:relative;z-index:1}
 .sech i{flex:1;font-style:normal;opacity:.7;font-size:11px;letter-spacing:1px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sech button,#secForm button{width:30px;height:30px;border:1px solid rgba(var(--sr),.35);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer;flex:none;text-shadow:inherit}
 .sech button:hover,#secForm button:hover{background:rgba(var(--sr),.12)}
+.sech button{width:26px;padding:0}
+.sech button.on{background:rgba(var(--sr),.16);border-color:rgba(var(--sr),.8)}
+#secRadBox{display:none;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid rgba(var(--sr),.3);position:relative;z-index:1}
+#sec.radar.live #secRadBox{display:flex}
+#sec.radar.live #secScr{height:min(420px,calc(100vh - 110px - var(--secb,0px)));height:min(420px,calc(100dvh - 110px - var(--secb,0px)))}
+#secRadWrap{flex:none;height:clamp(60px,19vh,118px);aspect-ratio:1;position:relative}
+#secRad{position:absolute;inset:0;width:100%;height:100%;display:block}
+#secRadTx{flex:1;min-width:0;font-size:11px;line-height:1.5;white-space:pre-line;opacity:.9;letter-spacing:.5px}
+#secAc{position:absolute;left:7px;right:7px;bottom:calc(100% + 3px);max-height:188px;overflow-y:auto;background:var(--sbg);border:1px solid rgba(var(--sr),.6);border-radius:7px;box-shadow:0 -6px 18px rgba(0,0,0,.55);z-index:4;padding:3px;scrollbar-width:thin}
+#secAc[hidden]{display:none}
+#secAc button{display:flex;width:100%;height:auto;gap:8px;align-items:baseline;border:0;background:transparent;color:inherit;font:inherit;font-size:12px;text-align:left;padding:5px 7px;border-radius:5px;cursor:pointer;text-shadow:inherit}
+#secAc button b{font-weight:normal;flex:none}
+#secAc button span{opacity:.6;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#secAc button.on,#secAc button:hover{background:rgba(var(--sr),.16)}
+#sec.mic #secMic{background:rgba(255,70,70,.25);border-color:#ff6b6b;animation:secbl .8s steps(2) infinite}
+#sec.radar.live.short #secScr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto;width:min(460px,calc(100vw - 20px));height:min(300px,calc(100vh - 110px - var(--secb,0px)));height:min(300px,calc(100dvh - 110px - var(--secb,0px)))}
+#sec.radar.live.short .sech{grid-column:1/-1;grid-row:1}#sec.radar.live.short #secChips{grid-column:1/-1;grid-row:3}#sec.radar.live.short #secForm{grid-column:1/-1;grid-row:4}
+#sec.radar.live.short #secLog{grid-column:1;grid-row:2;min-height:0}
+#sec.radar.live.short #secRadBox{grid-column:2;grid-row:2;min-height:0;border-bottom:0;border-left:1px solid rgba(var(--sr),.3);padding:6px 8px}
+#sec.radar.live.short #secRadTx{display:none}#sec.radar.live.short #secRadWrap{height:min(92px,100%);width:auto}
+#sec.radar.live.tiny #secRadBox{display:none}
 #secLog{flex:1;overflow-y:auto;padding:8px 11px;font-size:13px;line-height:1.42;scrollbar-width:thin;scrollbar-color:rgba(var(--sr),.4) transparent;position:relative;z-index:1;touch-action:pan-y;overscroll-behavior:contain;user-select:text;-webkit-user-select:text}
 #secLog p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
 #secLog .you{color:#eafff1}
@@ -137,8 +158,8 @@ body.scr #touch{visibility:hidden}
 #ipad .iphead{display:flex;align-items:center;gap:9px;padding:6px 8px 6px 12px;background:#0d1319;border-bottom:1px solid #24303b;font-size:11px;letter-spacing:1px;white-space:nowrap;overflow:hidden}
 #ipad .iphead b{color:#d6a93c;font-family:'Black Ops One',Impact,sans-serif;letter-spacing:2px;font-weight:normal;font-size:14px}
 #ipad .ipx{margin-left:auto;flex:none;font:inherit;background:#2a1414;color:#ff9a9a;border:1px solid #5a2a2a;border-radius:9px;width:34px;height:30px;cursor:pointer;font-size:14px}
-#ipad .iptabs{display:flex;background:#080b0e;border-bottom:1px solid #24303b}
-#ipad .iptabs button{flex:1;font:inherit;font-size:10px;color:#9fb0bf;background:none;border:none;border-bottom:2px solid transparent;padding:9px 1px;cursor:pointer;white-space:nowrap;position:relative}
+#ipad .iptabs{display:grid;grid-template-columns:repeat(4,1fr);background:#080b0e;border-bottom:1px solid #24303b}
+#ipad .iptabs button{flex:1;font:inherit;font-size:10px;color:#9fb0bf;background:none;border:none;border-bottom:2px solid transparent;padding:7px 1px;cursor:pointer;white-space:nowrap;position:relative}
 #ipad .iptabs button.on{color:#fff;border-bottom-color:#4fd8ff;background:#101820}
 #ipad .iptabs i{position:absolute;top:1px;right:3px;font-style:normal;font-size:8px;color:#4d5a65}
 #ipad .ipbody{flex:1;overflow-y:auto;padding:8px;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
@@ -180,6 +201,23 @@ body.scr #touch{visibility:hidden}
 #ipad .callhdr{font-size:11px;letter-spacing:1px}#ipad .callhdr.ok{border-color:#1f6b3a;color:#7ff0b0}#ipad .callhdr.bad{border-color:#6a2a2a;color:#ffb0b0}
 #ipad .call{border-left:4px solid}
 #ipad .calling{border:1px solid;animation:ipblink 1.2s infinite}#ipad .calling div{margin-top:4px;color:#dde6ee;font-style:italic}
+#ipad .ipmapbox{position:relative;border:1px solid #22303c;border-radius:9px;overflow:hidden;background:#05080a;touch-action:pan-y;margin-bottom:2px}
+#ipad .ipmapbox.zoom{touch-action:none;cursor:grab}
+#ipad #ipmapc{display:block;position:static;width:100%;height:auto;cursor:crosshair}
+#ipad .ipleg{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:9px;color:#8ea0b0;margin-top:7px;letter-spacing:.5px}
+#ipad .ipleg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px;vertical-align:-1px}
+#ipad .vet{color:#ffd23f}
+#ipad .supbar{display:flex;align-items:baseline;gap:8px}
+#ipad .supbar b{font-size:24px;color:#ffd23f;font-family:'Black Ops One',Impact,sans-serif;font-weight:normal;letter-spacing:1px}
+#ipad .armgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px}
+#ipad .armc{background:#0f151b;border:1px solid #22303c;border-radius:11px;padding:7px 8px;display:flex;flex-direction:column;gap:5px}
+#ipad .armc small{font-size:10px;color:#8ea0b0;line-height:1.35;flex:1}
+#ipad .armc .armi{font-size:17px;line-height:1}
+#ipad .armc b{font-weight:normal;font-size:11px;letter-spacing:.5px;color:#e6eef5}
+#ipad .armc .ipb{width:100%;padding:7px 4px}
+#ipad .armc.own{border-color:#1f6b3a}#ipad .armc.own .ipb{color:#7ff0b0;opacity:.8}
+#ipad .armc.act{border-color:#7a6a1a;box-shadow:0 0 0 1px #7a6a1a inset}
+#ipad .iplog{display:flex;gap:7px;font-size:10px;line-height:1.4;margin:2px 0}#ipad .iplog span{color:#5f7080;flex:none}#ipad .iplog b{font-weight:normal}
 @keyframes ipblink{50%{opacity:.72}}
 .merit{margin:6px auto 16px;max-width:400px;border:1px solid #6b5a2a;background:rgba(40,32,8,.55);padding:10px 14px;text-align:left}
 .merit .mh{color:#ffd23f;font-size:19px;letter-spacing:3px;text-align:center;margin-bottom:6px}
@@ -226,10 +264,11 @@ body.scr #touch{visibility:hidden}
 <div id="cmd" class="hidden"></div>
 <div id="ipad" class="hidden"></div>
 <div id="sec"><div id="secScr" aria-hidden="true">
-  <div class="sech"><b>SECURITY SYSTEM</b><i id="secSt">SYSTEM.1</i><button type="button" data-sec="hue" title="Green / blue screen" aria-label="Switch screen colour">◐</button><button type="button" data-sec="close" title="Close (⌘ or Esc)" aria-label="Close">✕</button></div>
+  <div class="sech"><b>SECURITY SYSTEM</b><i id="secSt">SYSTEM.1</i><button type="button" data-sec="radar" title="Radar on / off" aria-label="Radar on or off">📡</button><button type="button" id="secVoice" data-sec="voice" title="Read answers out loud" aria-label="Voice on or off">🔈</button><button type="button" data-sec="hue" title="Green / blue screen" aria-label="Switch screen colour">◐</button><button type="button" data-sec="close" title="Close (⌘ or Esc)" aria-label="Close">✕</button></div>
+  <div id="secRadBox"><div id="secRadWrap"><canvas id="secRad"></canvas></div><div id="secRadTx"></div></div>
   <div id="secLog" role="log" aria-live="polite"></div>
   <div id="secChips"></div>
-  <form id="secForm" autocomplete="off"><span>›</span><input id="secIn" maxlength="280" placeholder="talk to the security system…" enterkeyhint="send" aria-label="Talk to the security system" spellcheck="false"><button type="submit" title="Send" aria-label="Send">⏎</button></form>
+  <form id="secForm" autocomplete="off"><div id="secAc" role="listbox" hidden></div><span>›</span><input id="secIn" maxlength="280" placeholder="talk to the security system…" enterkeyhint="send" aria-label="Talk to the security system" spellcheck="false"><button type="button" id="secMic" data-sec="mic" title="Talk instead of typing" aria-label="Voice input" hidden>🎤</button><button type="submit" title="Send" aria-label="Send">⏎</button></form>
 </div><button type="button" id="secLight" aria-label="Security System (tap ⌘)" title="SECURITY SYSTEM — tap ⌘ or `"><i></i><span>SECURITY</span><kbd>⌘</kbd></button></div>
 <div id="screen"><div class="card"><h1>IRONGATE<span>MILITARY BASE</span></h1><p class="sub">Loading…<br><br>If this screen stays like this, the app you opened it in can't run games (for example the iPhone Files preview).<br>Open it in Safari or Chrome instead.</p></div></div>
 
@@ -635,7 +674,7 @@ function makeEnemy(type, x, y, extra, gd) {
   else if (extra && typeof extra === 'object') { e.angle = (extra.a || 0) * Math.PI / 180; if (extra.station) e.station = true; } // a post that is held even at CODE RED
   else if (extra === 'genguard') { e.bodyguard = true; e.ward = 'boss'; e.angle = Math.PI / 2; e.hp = e.maxhp = e.maxhp * 1.15; e.dmgMul = 1.15; } // the General's own bodyguards
   else if (extra === 'bodyguard') { e.bodyguard = true; e.angle = Math.PI / 2; e.hp = e.maxhp = e.maxhp * 1.15; e.dmgMul = 1.15; } // a bit tougher than a regular Spec-Op // the patrol director plans this one's routes
-  if (G.mode === 'dir' && !T.stat) { e.hp = e.maxhp = e.maxhp * DIR_GUARD.hp; e.dmgMul = (e.dmgMul || 1) * DIR_GUARD.dmg; e.accMul = DIR_GUARD.acc; } // Director mode: your own people are the best the army has
+  if (G.mode === 'dir' && !T.stat) { e.hp = e.maxhp = e.maxhp * DIR_GUARD.hp; e.dmgMul = (e.dmgMul || 1) * DIR_GUARD.dmg; e.accMul = DIR_GUARD.acc; e.armorD = DIR_GUARD.armor; } // Director mode: your own people are the best the army has
   e.baseA = e.angle;
   if (T.cam) e.sweep = Math.random() * TAU;
   return e;
@@ -1446,7 +1485,7 @@ addEventListener('keydown', e => {
   if (G.state === 'play' && IP.open && !G.cine) { // the Director's iPad
     if (k === 'escape') { if (G.camView) dirFeed(null); else closeIpad(); return; }
     if (k === 'tab') { closeIpad(); return; }
-    if (digit && digit <= 5) { ipAct('tab', ['cams', 'units', 'pa', 'codes', 'calls'][digit - 1]); return; }
+    if (digit && digit <= IP_TABS.length) { ipAct('tab', IP_TABS[digit - 1][0]); return; }
     if (k === '[' || k === 'pageup') { dirCycleFeed(-1); return; }
     if (k === ']' || k === 'pagedown') { dirCycleFeed(1); return; }
   }
@@ -2040,7 +2079,7 @@ function hurtOp(o, d, src) {
   if (o.hp <= 0) {
     o.hp = 0; splat(o.x, o.y, '#6a0a14', 8); sfx('die');
     if (o.team === P.team) { o.state = 'down'; o.downT = 30; msg(o.name + ' IS DOWN — get to them (E) within 30s', '#ff8a3d'); }
-    else { o.state = 'dead'; burst(o.x, o.y, '#b3122e', 30, 200, .9, 5); if (src && src.who === P) G.stats.kills++; msg(o.name + ' eliminated', '#3ddc84'); if (G.mode === 'dir' && G.dir) { G.dir.kills++; if (src && src.who && src.who.type === 'dog' && (G.dir.dogKills = (G.dir.dogKills || 0) + 1) >= 4) medal('hounds'); ipadDirty(); } }
+    else { o.state = 'dead'; burst(o.x, o.y, '#b3122e', 30, 200, .9, 5); if (src && src.who === P) G.stats.kills++; msg(o.name + ' eliminated', '#3ddc84'); if (G.mode === 'dir' && G.dir) { G.dir.kills++; dirKillPay(o, src); if (src && src.who && src.who.type === 'dog' && (G.dir.dogKills = (G.dir.dogKills || 0) + 1) >= 4) medal('hounds'); ipadDirty(); } }
   }
 }
 function damageEnemy(e, dmg, src, silent) {
@@ -2057,6 +2096,7 @@ function damageEnemy(e, dmg, src, silent) {
     const raw = dmg; dmg *= 1 - ETYPES[e.type].armor * e.plate;
     if (e.plate > 0) { e.plate = Math.max(0, e.plate - raw / (e.maxhp * .4)); if (e.plate === 0) floater(e.x, e.y - e.r - 16, 'ARMOUR BROKEN', '#ffd23f'); }
   }
+  if (e.armorD) dmg *= 1 - dirSoak(e); // Director mode: your guards wear body armour
   e.hp -= dmg; e.flash = .08; e.lastHitT = G.time;
   if (!silent) sfx('hit');
   floater(e.x + rand(-6, 6), e.y - e.r - 4, Math.round(dmg), '#fff');
@@ -2090,6 +2130,7 @@ function killEnemy(e, src) {
     { const b = { x: e.x, y: e.y, a: e.angle, type: e.type, found: false }; L.bodies.push(b); if (src && src.who && src.who.team === 'A') hideBody(b, src.who); }
   }
   if (armyMode()) G.lost = (G.lost || 0) + 1;
+  if (G.mode === 'dir' && G.dir && e.vetName && e.kills) { msg('💀 ' + vetName(e) + ' is down · ' + secPl(e.kills, 'kill'), '#ff8a3d'); if (e.stars) dirLog(vetName(e) + ' killed in action (' + secPl(e.kills, 'kill') + ')', '#ff8a3d'); }
   if (e.dog && L.enemies.includes(e.dog) && e.dog.hp > 0) { // the handler's dog goes for whoever dropped him
     const dg = e.dog, k = src && src.who; dg.leash = null;
     if (k && alive(k) && Math.hypot(k.x - dg.x, k.y - dg.y) < 380) { enterCombat(dg, k); if (Math.hypot(dg.x - P.x, dg.y - P.y) < 700) msg('The handler\'s K9 goes for ' + (k === P ? 'YOU' : k.name || 'your squad') + '!', '#ff8a3d'); }
@@ -2247,8 +2288,8 @@ function guardFire(e, t) {
   const T = ETYPES[e.type], D = gd();
   const d = Math.hypot(t.x - e.x, t.y - e.y), tt = d / T.bspeed;
   const a = Math.atan2(t.y + (t.vy || 0) * tt * .5 - e.y, t.x + (t.vx || 0) * tt * .5 - e.x);
-  const inacc = (T.sniper ? .012 : e.type === 'spec' ? .06 : e.type === 'drone' ? .13 : e.type === 'heavy' ? .13 : .085) * D.acc * (e.accMul || 1);
-  const dmg = T.dmg * (e.dmgMul || 1) * (G.mode === 'op' ? D.dmg : 1) * (G.alert === 'RED' || G.alert === 'BLACK' ? 1.1 : 1);
+  const inacc = (T.sniper ? .012 : e.type === 'spec' ? .06 : e.type === 'drone' ? .13 : e.type === 'heavy' ? .13 : .085) * D.acc * (e.accMul || 1) * dirAccX(e);
+  const dmg = T.dmg * (e.dmgMul || 1) * dirDmgX(e) * (G.mode === 'op' ? D.dmg : 1) * (G.alert === 'RED' || G.alert === 'BLACK' ? 1.1 : 1);
   enemyFire(e, a + rand(-inacc, inacc), T.bspeed, dmg, T.sniper ? '#ffe9a0' : e.type === 'drone' ? '#5cc8ff' : '#ff6b3d', T.sniper ? 3 : e.type === 'drone' ? 3 : 4, T.sniper ? { life: 1.2 } : null);
   e.flash2 = .06; flashLight(e.x, e.y, T.sniper ? 160 : 90, .5);
   sfx(T.sniper ? 'sniper' : e.type === 'heavy' ? 'lmg' : 'eshot', shotVol(e.x, e.y));
@@ -2307,7 +2348,7 @@ function updateCamera(e, dt) {
 }
 function updateGuard(e, dt) {
   const T = ETYPES[e.type], A = ALERTS[G.alert], D = gd();
-  e.cd -= dt; e.flash -= dt; e.flash2 -= dt; e.bang -= dt; e.anim += dt; e.percT -= dt;
+  e.cd -= dt * (dirAdr() ? 1.25 : 1); e.flash -= dt; e.flash2 -= dt; e.bang -= dt; e.anim += dt; e.percT -= dt;
   if (T.cam) { updateCamera(e, dt); return; }
   if (e.stun > 0) { e.stun -= dt; if (e.stun <= 0 && e.state !== 'combat') { e.state = 'search'; e.sus = 1; e.searchT = 0; } return; }
   if (e.sleep) return;
@@ -2433,7 +2474,7 @@ function updateGuard(e, dt) {
       const dx = t.x - e.x, dy = t.y - e.y, dist = Math.hypot(dx, dy) || 1, toA = Math.atan2(dy, dx);
       if (T.melee) {
         mvx = dx / dist; mvy = dy / dist; e.angle = toA; spd *= 1.05;
-        if (dist < e.r + t.r + 8 && e.cd <= 0) { hurtAny(t, T.dmg * (e.dmgMul || 1) * (G.mode === 'op' ? D.dmg : 1), { team: 'D', who: e, x: e.x, y: e.y }); e.cd = .7; sfx('bark', shotVol(e.x, e.y)); e.lunge = .15; }
+        if (dist < e.r + t.r + 8 && e.cd <= 0) { hurtAny(t, T.dmg * (e.dmgMul || 1) * dirDmgX(e) * (G.mode === 'op' ? D.dmg : 1), { team: 'D', who: e, x: e.x, y: e.y }); e.cd = .7; sfx('bark', shotVol(e.x, e.y)); e.lunge = .15; }
       } else if (T.sniper) {
         e.angle = turnTo(e.angle, toA, 3 * dt);
         if (e.cd <= 0) { e.aimT += dt; if (e.aimT > 1.1) { guardFire(e, t); e.cd = T.rate; e.aimT = 0; } }
@@ -2545,7 +2586,8 @@ function updateGuard(e, dt) {
   for (const u of [P, ...OPS]) { if (!u || u.dead || u.state && u.state !== 'ok') continue; const ox = e.x - u.x, oy = e.y - u.y, d = Math.hypot(ox, oy), m = e.r + u.r; if (d < m && d > 0) { e.x += ox / d * (m - d) * .5; e.y += oy / d * (m - d) * .5; collide(e); } }
   const ml = Math.hypot(mvx, mvy); if (ml > 1) { mvx /= ml; mvy /= ml; }
   if (ml > .01) e.walk = (e.walk || 0) + dt * 10 * ml;
-  moveCircle(e, mvx * spd * dt, mvy * spd * dt);
+  const spdA = dirAdr() && !T.stat ? spd * 1.3 : spd; // ARMORY adrenaline
+  moveCircle(e, mvx * spdA * dt, mvy * spdA * dt);
 }
 // ELITE guards fall back to a medkit when they're badly hurt: returns which way to run, or null
 function guardHeal(e) {
@@ -4306,6 +4348,7 @@ function drawGuard(e, now) {
   const camSit = e.camSeat && e.state !== 'combat' && Math.hypot(e.x - e.camSeat.x, e.y - e.camSeat.y) < 14;
   if (camSit) { ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.angle); ctx.fillStyle = '#1d2226'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-15, -12, 10, 24, 3) : ctx.rect(-15, -12, 10, 24); ctx.fill(); ctx.restore(); }
   drawGuardBody(e, now, fl);
+  if (e.stars || e.regen) drawVet(e, now);
   if (camSit && !fl) { ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.angle); ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 6, -1.2, 1.2); ctx.stroke(); ctx.fillStyle = '#3fb6ff'; ctx.fillRect(4, -2, 2, 4); ctx.fillStyle = 'rgba(80,190,255,' + (.10 + .05 * Math.sin(now * 5 + e.x)) + ')'; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(30, -14); ctx.lineTo(30, 14); ctx.closePath(); ctx.fill(); ctx.restore(); }
 }
 function drawGuardBody(e, now, fl) {
@@ -5858,7 +5901,7 @@ const DIR_BUFF = [null,
 ];
 const dirExtra = (B, wave) => (wave >= B.from ? B.extra : 0) + (wave >= B.from2 ? 1 : 0);
 const dirBuff = () => DIR_BUFF[G.diff] || DIR_BUFF[2];
-const DIR_GUARD = { hp: 1.45, dmg: 1.3, acc: .78, bg: 1.25, txt: 'your guards: +45% health, +30% damage, sharper aim' }; // fewer of them on your base, but every one is a veteran
+const DIR_GUARD = { hp: 1.8, dmg: 1.5, acc: .68, armor: .15, bg: 1.4, txt: 'your guards: +80% health, +50% damage, sharper aim, body armour · they heal between fights and earn veteran stars ★' }; // fewer of them on your base, but every one is a veteran
 // Director mode: two guards on every gate (perimeter, HQ, compounds, the bunker's blast doors) and extra patrols
 const DIR_POSTS = [
   [57, 80, 'heavy', 90, 'MAIN GATE'], [62, 80, 'guard', 90, 'MAIN GATE'],
@@ -5975,7 +6018,7 @@ function cutFence(cells) {
     g.fillStyle = '#a0a89a'; for (let k = 0; k < 6; k++) g.fillRect(px + 6 + Math.random() * 20, py + 6 + Math.random() * 20, 2, 1);
     L.explored[i] = 1; paintMini(i);
   }
-  L.tacCache = null; L.flowT = 0; for (const o of OPS) { o.distKey = -1; o.sKey = -1; }
+  L.tacCache = null; L.ipMapT = null; L.flowT = 0; for (const o of OPS) { o.distKey = -1; o.sKey = -1; }
 }
 // --------- setup
 function startDir(diff) {
@@ -6019,7 +6062,8 @@ function startDir(diff) {
   bgs.forEach((n, k) => { const s = slotFor(P, k, bgs.length, 0); const o = makeOp(n, 'D', 'escort', 3, s.x, s.y, 'rifle'); o.maxhp = o.hp = Math.round(o.maxhp * 1.45 * DIR_GUARD.bg * (dt2 ? 1.25 : 1)); o.armorX = dt2 ? .22 : .15; o.dmgX = (o.dmgX || 1) * 1.2; o.bodyguard = true; collide(o); OPS.push(o); });
   G.dir = { wave: 0, waves: DIR_WAVE_COUNT[diff] || 4, phase: 'prep', t: 30, black: 2, blackOn: false, drillTeam: false, intel: { x: P.x, y: P.y, t: 0 }, intelT: 0, pingT: 30, decoyT: 0,
     calls: {}, backups: [], helis: [], paCd: 0, paT: 0, pa: null, sel: [], log: [], power: true, coffeeT: 0, medT: -99, lockerWave: -1, jamT: 0, jamCd: 0, drill: {},
-    hqLock: false, lostT: 0, names: 0, leads: 0, moraleT: 0, strikes: 0, kills: 0, calledN: 0, blackUsed: 0, entries: [], sirenOn: false, strikeT: 0, strike: null, start: performance.now() };
+    hqLock: false, lostT: 0, names: 0, leads: 0, moraleT: 0, strikes: 0, kills: 0, calledN: 0, blackUsed: 0, entries: [], sirenOn: false, strikeT: 0, strike: null, start: performance.now(),
+    sup: 60, supIn: 60, supOut: 0, arm: {}, armCd: {}, vets: [], gKills: 0, myKills: 0, bkKills: 0, scanCd: 0, adrT: 0, floodOn: false, floodT: 0 };
   applyBaseUpgrades();
   for (const e of L.enemies) if (!ETYPES[e.type].cam) e.post = { hx: e.hx, hy: e.hy, route: e.route, rover: e.rover, station: e.station, baseA: e.baseA };
   G.dir.cams = L.enemies.filter(e => ETYPES[e.type].cam); // every camera keeps its number all shift
@@ -6109,6 +6153,7 @@ function dirUpdate(dt) {
   if (W.loudAt && G.time >= W.loudAt) { W.loudAt = 0; if (G.alert !== 'BLACK') { G.alert = G.alert === 'RED' ? 'RED' : 'YELLOW'; setAlert('RED', 'WAVE ' + W.wave + ' IS COMING IN LOUD'); } }
   dirEventTick(dt);
   camTick(dt);
+  dirGuardTick(dt);
   // waves
   if (W.phase === 'prep' || W.phase === 'break') {
     const before = Math.ceil(W.t); W.t -= dt;
@@ -6120,6 +6165,7 @@ function dirUpdate(dt) {
       W.phase = 'break'; W.t = 28;
       banner('WAVE ' + W.wave + ' DOWN', 'NEXT WAVE IN 28s · restock at the bunker armory locker · call backup from the red phone', '#3ddc84', 3);
       sfx('ok'); dirLog('Wave ' + W.wave + ' wiped out. 28 seconds to the next one.', '#3ddc84');
+      W.sup = (W.sup || 0) + 50; W.supIn = (W.supIn || 0) + 50; msg('◈ +50 SUPPLY for holding the wave · spend it in the iPad ARMORY', '#ffd23f'); ipadDirty();
       if (G.alert === 'RED' && !W.blackOn) lowerAlert('YELLOW', 'Wave down — CODE YELLOW');
       W.evNow = null; dirStormEnd(); dirEventRoll();
     }
@@ -6962,7 +7008,8 @@ function paHear(text) { // the Director's own words go out over every speaker, t
 
 // --------- the iPad
 const ipad = document.getElementById('ipad');
-const IP = { open: false, tab: 'cams', html: '', built: '', t: 0, dirty: false };
+const IP = { open: false, tab: 'cams', html: '', built: '', t: 0, dirty: false, mz: 1, mc: null };
+const IP_TABS = [['cams', '📹', 'CAMS'], ['units', '👥', 'UNITS'], ['pa', '📢', 'PA'], ['codes', '🚨', 'CODES'], ['calls', '☎', 'CALLS'], ['map', '🗺', 'MAP'], ['armory', '🛒', 'ARMORY'], ['intel', '📊', 'INTEL']];
 let UIDN = 0; const uid = u => u.uid || (u.uid = ++UIDN);
 const byUid = (list, id) => list.find(u => u.uid === +id);
 function ipadDirty(now) { IP.dirty = true; if (now) IP.t = 0; }
@@ -6987,27 +7034,29 @@ function ipadTick(dt) {
   if (G.mode !== 'dir' || G.state !== 'play' && G.state !== 'paused') { closeIpad(); return; }
   IP.t -= dt;
   if (IP.tab === 'cams' && (IP.ct = (IP.ct || 0) - dt) <= 0) { IP.ct = .35; ipadCamsTick(); }
+  if (IP.tab === 'map' && (IP.mt = (IP.mt || 0) - dt) <= 0) { IP.mt = .1; ipadMapDraw(); }
   if (IP.t > 0 && !IP.dirty) return;
   IP.t = .5; IP.dirty = false; ipadRender(false);
 }
 function ipadRender(full) {
   const W = G.dir; if (!W) return;
   const army = OPS.filter(o => o.team === 'A' && o.state === 'ok');
-  const head = `<div class="ipbar"><span>${ipClock()}</span><span>◉ IRONGATE-NET${W.power ? '' : ' · <b style="color:#ff6b6b">GRID DOWN</b>'}</span><span>${Math.max(9, 100 - Math.floor(G.time / 14))}% ▮</span></div>
+  const head = `<div class="ipbar"><span>${ipClock()}</span><span>◉ IRONGATE-NET${W.power ? '' : ' · <b style="color:#ff6b6b">GRID DOWN</b>'}</span><span style="color:#ffd23f">◈ ${W.sup || 0}</span><span>${Math.max(9, 100 - Math.floor(G.time / 14))}% ▮</span></div>
     <div class="iphead"><b>DIRECTOR</b><span style="color:${ALERTS[G.alert].c}">${ALERTS[G.alert].label}</span><span>${W.phase === 'wave' ? 'WAVE ' + W.wave + '/' + W.waves + ' · ' + army.length + ' HOSTILE' : W.phase === 'done' ? 'SHIFT OVER' : 'WAVE ' + (W.wave + 1) + ' IN ' + Math.max(0, Math.ceil(W.t)) + 's'}</span><button class="ipx" data-ip="close">✕</button></div>
-    <div class="iptabs">${[['cams', '📹 CAMS'], ['units', '👥 UNITS'], ['pa', '📢 PA'], ['codes', '🚨 CODES'], ['calls', '☎ CALLS']].map(([k, l], i) => `<button data-ip="tab" data-arg="${k}" class="${IP.tab === k ? 'on' : ''}">${l}<i>${i + 1}</i></button>`).join('')}</div>`;
+    <div class="iptabs">${IP_TABS.map(([k, ic, l], i) => `<button data-ip="tab" data-arg="${k}" class="${IP.tab === k ? 'on' : ''}">${ic} ${l}<i>${i + 1}</i></button>`).join('')}</div>`;
   let hd = document.getElementById('iphd');
   if (!hd || full) { ipad.innerHTML = `<div id="iphd"></div><div class="ipbody" id="ipbody"></div>`; hd = document.getElementById('iphd'); IP.built = ''; IP.html = ''; }
   if (hd.innerHTML !== head) hd.innerHTML = head;
   const body = document.getElementById('ipbody');
-  if (IP.tab === 'cams' || IP.tab === 'pa') { // these keep their DOM (thumbnail canvases, the text box) and only patch what changes
-    if (IP.built !== IP.tab) { body.innerHTML = IP.tab === 'cams' ? ipadCamsHTML() : ipadPAHTML(); IP.built = IP.tab; IP.html = ''; if (IP.tab === 'cams') { IP.ct = 0; ipadCamsTick(); } }
+  if (IP.tab === 'cams' || IP.tab === 'pa' || IP.tab === 'map' || IP.tab === 'armory') { // these keep their DOM (canvases, the text box, the shop) and only patch what changes
+    if (IP.built !== IP.tab) { body.innerHTML = IP.tab === 'cams' ? ipadCamsHTML() : IP.tab === 'pa' ? ipadPAHTML() : IP.tab === 'map' ? ipadMapHTML() : ipadArmHTML(); IP.built = IP.tab; IP.html = ''; if (IP.tab === 'cams') { IP.ct = 0; ipadCamsTick(); } if (IP.tab === 'map') { IP.mt = 0; ipadMapDraw(); } }
+    if (IP.tab === 'map') { ipadMapPatch(); return; } if (IP.tab === 'armory') { ipadArmPatch(); return; }
     if (IP.tab === 'pa') { ipadPAPatch(); const c = document.getElementById('pacd'); if (c) { const t = W.paCd > G.time ? 'PA busy · ' + Math.ceil(W.paCd - G.time) + 's' : 'PA ready'; if (c.textContent !== t) c.textContent = t; }
       const d = document.getElementById('padecoy'); if (d) { const t = (W.decoyCd || 0) > G.time ? 'again in ' + Math.ceil(W.decoyCd - G.time) + 's' : ''; if (d.textContent !== t) d.textContent = t; } }
     return;
   }
   IP.built = IP.tab;
-  const html = IP.tab === 'units' ? ipadUnitsHTML() : IP.tab === 'codes' ? ipadCodesHTML() : ipadCallsHTML();
+  const html = IP.tab === 'units' ? ipadUnitsHTML() : IP.tab === 'codes' ? ipadCodesHTML() : IP.tab === 'intel' ? ipadIntelHTML() : ipadCallsHTML();
   if (html !== IP.html) { body.innerHTML = html; IP.html = html; }
 }
 // --- CAMS
@@ -7069,7 +7118,7 @@ function ipadUnitsHTML() {
   const W = G.dir, sel = W.sel, where = u => esc((roomNameAt(u.x, u.y) || 'GROUNDS').slice(0, 16)), hpw = u => u.hp > u.maxhp * .6 ? 'OK' : u.hp > u.maxhp * .25 ? 'HURT' : 'CRITICAL';
   const ord = e => e.camSeat ? (e.dirOrder ? 'TO THE MONITORS' : 'ON THE CAMERAS') : e.dirOrder ? ({ move: 'MOVING', hunt: 'HUNTING ' + (e.dirOrder.t ? e.dirOrder.t.name : ''), escort: 'ESCORTING YOU' })[e.dirOrder.kind] || '' : e.state === 'combat' ? 'FIGHTING' : e.station && e.post && !e.post.station ? 'HOLDING' : '';
   const marked = OPS.filter(o => o.team === 'A' && o.state === 'ok' && o.markT > G.time);
-  let h = `<div class="ipcard"><div class="iph">SELECTED · ${sel.length}</div><div class="chips">${sel.length ? sel.map(e => `<span class="chip">${esc(ETYPES[e.type].name)} · ${where(e)} · ${hpw(e)}${ord(e) ? ' · ' + esc(ord(e)) : ''}</span>`).join('') : '<span class="dim">Nobody. Tap guards on the live view, or use quick select.</span>'}</div>
+  let h = `<div class="ipcard"><div class="iph">SELECTED · ${sel.length}</div><div class="chips">${sel.length ? sel.map(e => `<span class="chip">${e.vetName ? '<b class="vet">' + esc(vetName(e)) + '</b>' : esc(ETYPES[e.type].name)} · ${where(e)} · ${hpw(e)}${ord(e) ? ' · ' + esc(ord(e)) : ''}</span>`).join('') : '<span class="dim">Nobody. Tap guards on the live view, or use quick select.</span>'}</div>
     <div class="btns"><button class="ipb" data-ip="o" data-arg="hold" ${sel.length ? '' : 'disabled'}>✋ HOLD THERE</button><button class="ipb" data-ip="o" data-arg="escort" ${sel.length ? '' : 'disabled'}>🛡 FOLLOW ME</button><button class="ipb red" data-ip="o" data-arg="hunt" ${sel.length && marked.length ? '' : 'disabled'}>🎯 ATTACK MARKED</button><button class="ipb" data-ip="o" data-arg="post" ${sel.length ? '' : 'disabled'}>↩ BACK TO POST</button><button class="ipb" data-ip="o" data-arg="cams" ${sel.length && camSeatsFree().length ? '' : 'disabled'}>📹 WATCH CAMS</button><button class="ipb" data-ip="selclear" ${sel.length ? '' : 'disabled'}>CLEAR</button></div>
     <div class="iphint">To move them: tap the floor on the live view.</div></div>
     <div class="ipcard"><div class="iph">QUICK SELECT</div><div class="btns"><button class="ipb" data-ip="qs" data-arg="view">ALL ON SCREEN</button><button class="ipb" data-ip="qs" data-arg="near">4 NEAREST ME</button><button class="ipb" data-ip="qs" data-arg="hq">HQ GUARDS</button><button class="ipb" data-ip="qs" data-arg="bunker">BUNKER GUARDS</button><button class="ipb" data-ip="qs" data-arg="handlers">ALL HANDLERS</button></div></div>`;
@@ -7145,6 +7194,149 @@ function ipadCallsHTML() {
   }
   return h;
 }
+// --- MAP: the whole base, live (tap a guard = select · tap the floor = send · tap a red dot = mark)
+function ipadMapHTML() {
+  return `<div class="ipcard iprow"><span class="grow small" id="ipmapst"></span><button class="ipb sm" data-ip="mapzoom" id="ipmapz">ZOOM +</button><button class="ipb sm" data-ip="mapme">◎ ME</button></div>
+    <div class="ipmapbox" id="ipmapbox"><canvas id="ipmapc" width="10" height="10"></canvas></div>
+    <div class="btns"><button class="ipb sm" data-ip="qs" data-arg="near">4 NEAREST ME</button><button class="ipb sm" data-ip="o" data-arg="hold" id="ipm-hold">✋ HOLD</button><button class="ipb sm" data-ip="o" data-arg="escort" id="ipm-esc">🛡 FOLLOW ME</button><button class="ipb sm red" data-ip="o" data-arg="hunt" id="ipm-hunt">🎯 ATTACK MARKED</button><button class="ipb sm" data-ip="selclear" id="ipm-clr">CLEAR</button>${upLv('drone') ? '<button class="ipb sm blue" data-ip="drone" id="ipm-drone">🛰 DRONE</button>' : ''}</div>
+    <div class="ipleg"><span><i style="background:#ffd23f"></i>YOU</span><span><i style="background:#5fd068"></i>GUARDS</span><span><i style="background:#fff"></i>SELECTED</span><span><i style="background:#9fd8ff"></i>ON CAMERAS</span><span><i style="background:#ff3b3b"></i>INTRUDERS</span><span><i style="background:#5fa8d0;border-radius:0"></i>CAMERA</span><span><i style="background:#ff8a3d;border-radius:0"></i>BLAST DOOR</span><span class="vet">◯ VETERAN</span></div>
+    <div class="iphint">Tap a <b>guard</b> to select him · tap the <b>floor</b> to send the selected guards · tap a <b>red dot</b> to mark him (the selected guards attack) · with nobody selected, tap a <b>camera</b> to watch it · ZOOM + and drag to look around.</div>`;
+}
+function ipMapTiles() { // the base drawn once, 4 pixels a tile
+  if (L.ipMapT) return L.ipMapT;
+  const k = 4, c = document.createElement('canvas'); c.width = L.w * k; c.height = L.h * k; const g = c.getContext('2d');
+  g.fillStyle = '#05080a'; g.fillRect(0, 0, c.width, c.height);
+  for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
+    const i = y * L.w + x, v = L.t[i];
+    if (v === 1) g.fillStyle = L.indoor && L.indoor[i] ? '#34402e' : L.ground && L.ground[i] ? '#2a2f27' : '#1d2b19';
+    else if (v === 2) g.fillStyle = '#8a957e';
+    else if (L.tree && L.tree[i]) g.fillStyle = '#0d180e';
+    else { const nb = (x > 0 && L.t[i - 1]) || (x < L.w - 1 && L.t[i + 1]) || (y > 0 && L.t[i - L.w]) || (y < L.h - 1 && L.t[i + L.w]); if (!nb) continue; g.fillStyle = L.fence && L.fence[i] ? '#6d7569' : '#7d8a70'; }
+    g.fillRect(x * k, y * k, k, k);
+  }
+  for (const dc of L.decos || []) { if (!SOLID_DECO.has(dc.kind)) continue; g.fillStyle = 'rgba(10,14,9,.8)'; g.fillRect(dc.x * k + 1, dc.y * k + 1, dc.w * k - 2, dc.h * k - 2); }
+  L.ipMapT = c; return c;
+}
+function ipadMapDraw() {
+  const cv = document.getElementById('ipmapc'); if (!cv || !L || !G.dir) return;
+  const box = cv.parentElement, cw = box.clientWidth; if (cw < 40) return;
+  const WW = L.w * TS, WH = L.h * TS, ch = Math.round(cw * WH / WW), dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); cv.style.height = ch + 'px'; }
+  const g = cv.getContext('2d'), W = G.dir, z = IP.mz || 1, s = cw / WW * z, vw = cw / s, vh = ch / s;
+  const c0 = z > 1 ? (IP.mc || { x: P.x, y: P.y }) : { x: WW / 2, y: WH / 2 };
+  const x0 = clamp(c0.x - vw / 2, 0, Math.max(0, WW - vw)), y0 = clamp(c0.y - vh / 2, 0, Math.max(0, WH - vh));
+  if (z > 1) IP.mc = { x: x0 + vw / 2, y: y0 + vh / 2 };
+  IP.mapV = { x0, y0, s, cw, ch };
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = false;
+  const k = 4 / TS; g.fillStyle = '#05080a'; g.fillRect(0, 0, cw, ch);
+  g.drawImage(ipMapTiles(), x0 * k, y0 * k, vw * k, vh * k, 0, 0, cw, ch);
+  const X = x => (x - x0) * s, Y = y => (y - y0) * s, inV = (x, y) => x >= x0 - 30 && y >= y0 - 30 && x <= x0 + vw + 30 && y <= y0 + vh + 30;
+  const r0 = z > 1 ? 3.4 : 2.3, now = performance.now() / 1000;
+  for (const d of L.doorList) { if (!d.blast && !d.sealed) continue; const x = (d.x + .5) * TS, y = (d.y + .5) * TS; if (!inV(x, y)) continue; g.fillStyle = d.broken ? '#666' : d.sealed ? '#ff3b3b' : d.locked ? '#ff8a3d' : '#3ddc84'; const q = Math.max(2.5, TS * s); g.fillRect(X(x) - q / 2, Y(y) - q / 2, q, q); }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; const drawn = [];
+  for (const l of mapLabels(L.def).slice().sort((a, b) => isPassage(a.text) - isPassage(b.text))) { // room names first
+    const pass = isPassage(l.text); if (pass && z === 1) continue;
+    const x = l.x * TS, y = l.y * TS; if (!inV(x, y)) continue;
+    g.font = (pass ? '' : 'bold ') + (z > 1 ? 10 : 7.5) + 'px "Share Tech Mono",monospace';
+    const tw = g.measureText(l.text).width, th = z > 1 ? 11 : 8, bx = X(x) - tw / 2 - 2, by = Y(y) - th / 2;
+    if (tw > l.rect[2] * TS * s + 14 || drawn.some(r => bx < r[0] + r[2] && bx + tw + 4 > r[0] && by < r[1] + r[3] && by + th > r[1])) continue; // only names that fit, never on top of each other
+    drawn.push([bx, by, tw + 4, th]);
+    g.fillStyle = 'rgba(0,0,0,.75)'; g.fillText(l.text, X(x) + .8, Y(y) + .8); g.fillStyle = pass ? 'rgba(170,185,150,.6)' : 'rgba(223,232,207,.88)'; g.fillText(l.text, X(x), Y(y));
+  }
+  for (const c of dirCams()) {
+    if (!inV(c.x, c.y)) continue; const ok = camAlive(c) && !c.off && W.power, q = z > 1 ? 4.6 : 3.3;
+    g.save(); g.translate(X(c.x), Y(c.y)); g.rotate(c.angle); g.fillStyle = !camAlive(c) ? '#6a2020' : !ok ? '#55606a' : c.eyeBy ? '#dff4ff' : '#5fa8d0';
+    g.beginPath(); g.moveTo(q, 0); g.lineTo(-q * .7, -q * .75); g.lineTo(-q * .7, q * .75); g.closePath(); g.fill();
+    if (G.camView && G.camView.e === c) { g.strokeStyle = '#fff'; g.lineWidth = 1.3; g.stroke(); }
+    g.restore();
+  }
+  const sel = W.sel;
+  for (const e of L.enemies) {
+    if (e.hp <= 0 || ETYPES[e.type].stat || e.type === 'boss' || !inV(e.x, e.y)) continue;
+    const on = sel.includes(e), x = X(e.x), y = Y(e.y), r = on ? r0 + 1 : e.type === 'dog' ? r0 * .75 : r0;
+    g.fillStyle = on ? '#ffffff' : e.camSeat ? '#9fd8ff' : e.state === 'combat' ? '#ffb347' : e.type === 'dog' ? '#c8a070' : '#5fd068';
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    if (e.stars) { g.strokeStyle = '#ffd23f'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r + 1.7, 0, TAU); g.stroke(); }
+  }
+  for (const o of OPS) if (o.team !== 'A' && o.state !== 'dead' && inV(o.x, o.y)) { g.fillStyle = o.state === 'down' ? '#ff8a3d' : o.backup ? (BACKUP[o.backup] || {}).color || '#9fd0ff' : '#bfe8ff'; g.beginPath(); g.arc(X(o.x), Y(o.y), r0, 0, TAU); g.fill(); }
+  for (const o of OPS) if (o.team === 'A' && dirSees(o) && inV(o.x, o.y)) {
+    const x = X(o.x), y = Y(o.y);
+    g.fillStyle = `rgba(255,59,59,${.65 + .35 * Math.sin(now * 8)})`; g.beginPath(); g.arc(x, y, r0 + 1.4 + (o.role === 'lead' ? 1 : 0), 0, TAU); g.fill();
+    if (o.markT > G.time) { g.strokeStyle = '#ff3b3b'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r0 + 5 + Math.sin(now * 6), 0, TAU); g.stroke(); }
+  }
+  dirEventDots((x, y, c, r = 1.5) => { if (!inV(x, y)) return; g.fillStyle = c; g.fillRect(X(x) - r - .5, Y(y) - r - .5, r * 2 + 1, r * 2 + 1); });
+  if (W.drone && inV(W.drone.x, W.drone.y)) { g.fillStyle = '#4fd8ff'; g.font = 'bold 12px sans-serif'; g.fillText('✈', X(W.drone.x), Y(W.drone.y)); }
+  for (const p of W.pings || []) { const a = G.time - p.t; if (a > 1.2 || a < 0 || !inV(p.x, p.y)) continue; g.strokeStyle = p.c; g.globalAlpha = 1 - a / 1.2; g.lineWidth = 1.5; g.beginPath(); g.arc(X(p.x), Y(p.y), 3 + a * 14, 0, TAU); g.stroke(); g.globalAlpha = 1; }
+  if (!P.dead && inV(P.x, P.y)) { const x = X(P.x), y = Y(P.y), pr = r0 + 1.4 + Math.sin(now * 6) * .7; g.fillStyle = '#d6a93c'; g.beginPath(); g.arc(x, y, pr + 1.6, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, pr, 0, TAU); g.fill(); }
+}
+function ipadMapPatch() {
+  const W = G.dir, st = document.getElementById('ipmapst'); if (!st) return;
+  const seen = OPS.filter(o => o.team === 'A' && dirSees(o)).length, marked = OPS.some(o => o.team === 'A' && o.state === 'ok' && o.markT > G.time);
+  const t = 'SELECTED ' + W.sel.length + ' · INTRUDERS IN SIGHT ' + seen + (W.drone ? ' · 🛰 DRONE UP' : '');
+  if (st.textContent !== t) st.textContent = t;
+  const z = document.getElementById('ipmapz'); if (z) { const zt = (IP.mz || 1) > 1 ? 'ZOOM −' : 'ZOOM +'; if (z.textContent !== zt) z.textContent = zt; }
+  const bx = document.getElementById('ipmapbox'); if (bx) bx.classList.toggle('zoom', (IP.mz || 1) > 1);
+  const dis = (id, d) => { const b = document.getElementById(id); if (b && b.disabled !== d) b.disabled = d; };
+  dis('ipm-hold', !W.sel.length); dis('ipm-esc', !W.sel.length); dis('ipm-clr', !W.sel.length); dis('ipm-hunt', !W.sel.length || !marked);
+  const d = document.getElementById('ipm-drone');
+  if (d) { const up = W.droneT > G.time, cd = W.droneCd > G.time, dt2 = up ? '🛰 UP · ' + Math.ceil(W.droneT - G.time) + 's' : cd ? '🛰 DRONE · ' + Math.ceil(W.droneCd - G.time) + 's' : '🛰 DRONE'; if (d.textContent !== dt2) d.textContent = dt2; if (d.disabled !== (up || cd)) d.disabled = up || cd; }
+}
+function ipadMapTap(px, py) {
+  const V = IP.mapV, W = G.dir; if (!V || !W || G.state !== 'play') return;
+  const wx = V.x0 + px / V.s, wy = V.y0 + py / V.s, zz = (IP.mz || 1) > 1, tolI = (zz ? 15 : 11) / V.s, tolG = (zz ? 13 : 8) / V.s; // fingers: a little slack
+  let bi = null, bd = tolI;
+  for (const o of OPS) if (o.team === 'A' && dirSees(o)) { const d = Math.hypot(o.x - wx, o.y - wy); if (d < bd) { bd = d; bi = o; } }
+  if (bi) { dirClick(bi.x, bi.y); ipadDirty(true); ipadMapDraw(); return; }
+  let be = null; bd = tolG;
+  for (const e of L.enemies) if (dirUnit(e)) { const d = Math.hypot(e.x - wx, e.y - wy); if (d < bd) { bd = d; be = e; } }
+  if (be) { dirSelect(be); fxPing(be.x, be.y, '#3ddc84'); ipadDirty(true); ipadMapDraw(); return; }
+  if (!W.sel.length) {
+    let bc = null; bd = 11 / V.s;
+    for (const c of dirCams()) { const d = Math.hypot(c.x - wx, c.y - wy); if (d < bd) { bd = d; bc = c; } }
+    if (bc) { dirFeed(bc); msg('CAM ' + String(camNo(bc)).padStart(2, '0') + ' (' + (roomNameAt(bc.x, bc.y) || 'GROUNDS') + ') is on your screen', '#9fd8ff'); ipadDirty(true); return; }
+    msg('Select guards first: tap one on the map, or 4 NEAREST ME', '#86907a'); return;
+  }
+  const p = solidAt(wx, wy) ? nearFloor(wx, wy, 2) : { x: wx, y: wy };
+  if (solidAt(p.x, p.y)) { msg('Can\'t send them into a wall', '#86907a'); return; }
+  const n = dirOrder(W.sel, { kind: 'move', x: p.x, y: p.y });
+  msg(n + ' guard' + (n > 1 ? 's' : '') + ' moving to ' + (roomNameAt(p.x, p.y) || 'that spot'), '#d6d0a0'); sfx('radio'); fxPing(p.x, p.y, '#ffd23f');
+  ipadDirty(true); ipadMapDraw();
+}
+// --- ARMORY: spend the shift's supply
+function ipadArmHTML() {
+  return `<div class="ipcard"><div class="supbar"><span class="iph" style="margin:0">◈ SUPPLY</span><b id="ipsupn">0</b><span class="grow"></span><span class="small dim" id="ipsupx"></span></div>
+    <div class="iphint" style="margin-top:4px">Earn supply all shift: <b>+10</b> for every intruder down · <b>+25</b> for a leader · <b>+50</b> for every wave you hold. Boosts last the whole shift.</div></div>
+    <div class="armgrid">${ARMORY.map(it => `<div class="armc" id="armc-${it.k}"><div class="iprow" style="margin:0"><span class="armi">${it.icon}</span><b class="grow">${esc(it.name)}</b></div><small>${esc(it.desc)}${it.cd ? ' · again after ' + it.cd + 's' : ''}</small><button class="ipb gold" data-ip="buy" data-arg="${it.k}" id="armb-${it.k}">◈ ${it.cost}</button></div>`).join('')}</div>`;
+}
+function ipadArmPatch() {
+  const W = G.dir, n = document.getElementById('ipsupn'); if (!n) return;
+  const t = String(W.sup || 0); if (n.textContent !== t) n.textContent = t;
+  const x = document.getElementById('ipsupx'); if (x) { const xt = 'earned ' + (W.supIn || 0) + ' · spent ' + (W.supOut || 0); if (x.textContent !== xt) x.textContent = xt; }
+  for (const it of ARMORY) {
+    const b = document.getElementById('armb-' + it.k), c = document.getElementById('armc-' + it.k); if (!b || !c) continue;
+    const [ok, label, cls] = armState(it), txt = /^◈/.test(label) ? 'BUY · ' + label : label;
+    if (b.textContent !== txt) b.textContent = txt; if (b.disabled !== !ok) b.disabled = !ok;
+    c.classList.toggle('own', cls === 'own'); c.classList.toggle('act', cls === 'act');
+  }
+}
+// --- INTEL: the shift in numbers, your best guards, what's out there, the log
+const compass8 = (dx, dy) => ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'][(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
+function ipadIntelHTML() {
+  const W = G.dir, units = L.enemies.filter(dirUnit), army = OPS.filter(o => o.team === 'A' && o.state === 'ok'), seen = army.filter(dirSees);
+  const cams = dirCams(), up = cams.filter(c => camAlive(c) && !c.off).length, where = u => esc(roomNameAt(u.x, u.y) || 'GROUNDS');
+  const vets = (W.vets || []).slice().sort((a, b) => (b.kills || 0) - (a.kills || 0) || (b.stars || 0) - (a.stars || 0)).slice(0, 8);
+  const alive = v => v.hp > 0 && L.enemies.includes(v), hpw = u => u.hp > u.maxhp * .6 ? 'OK' : u.hp > u.maxhp * .25 ? 'HURT' : 'CRITICAL';
+  const stars = units.reduce((s, e) => s + (e.stars || 0), 0);
+  let h = `<div class="ipcard"><div class="iph">📊 SHIFT REPORT · ${esc(TIERS[G.diff] ? TIERS[G.diff].name : '')}</div>
+    <div class="iprow"><span class="grow">${W.phase === 'wave' ? 'WAVE <b>' + W.wave + ' / ' + W.waves + '</b> · <b style="color:#ff8a3d">' + army.length + ' INTRUDER' + (army.length === 1 ? '' : 'S') + ' LEFT</b>' : W.phase === 'done' ? 'SHIFT OVER' : 'WAVE <b>' + (W.wave + 1) + ' / ' + W.waves + '</b> is on its way'}</span></div>
+    <div class="iprow"><span class="grow">KILLS <b>${W.kills || 0}</b> · guards ${W.gKills || 0} · you ${W.myKills || 0} · dogs ${W.dogKills || 0} · backup ${W.bkKills || 0}</span></div>
+    <div class="iprow"><span class="grow">GUARDS <b>${units.length}</b> up · <b style="color:#ff8a3d">${G.lost || 0}</b> lost · <span class="vet">★ ${stars}</span> veteran stars</span></div>
+    <div class="iprow"><span class="grow">CAMERAS ${W.power ? '<b>' + up + ' / ' + cams.length + '</b>' : '<b style="color:#ff6b6b">DARK</b>'} · ${(W.watchers || []).length} on the monitors · <span style="color:#ffd23f">◈ ${W.sup || 0}</span> supply</span></div></div>`;
+  h += `<div class="ipcard"><div class="iph vet">★ TOP GUARDS</div>${vets.length ? vets.map(v => `<div class="iprow"><span class="grow"><b class="${v.stars ? 'vet' : ''}">${esc(vetName(v))}</b> · ${esc(ETYPES[v.type].name)} · ${v.kills || 0} kill${v.kills === 1 ? '' : 's'} · ${alive(v) ? where(v) + ' · ' + hpw(v) : '<span class="dim">KIA</span>'}</span>${alive(v) && dirUnit(v) ? `<button class="ipb sm" data-ip="selg" data-arg="${uid(v)}">SELECT</button><button class="ipb sm" data-ip="watchg" data-arg="${uid(v)}">WATCH</button>` : ''}</div>`).join('') : '<div class="dim small">No kills yet. A guard earns a star at 2, 5 and 9 kills: every star means +15% health, +12% damage and sharper aim.</div>'}</div>`;
+  h += `<div class="ipcard"><div class="iph" style="color:#ff6b6b">🎯 THREAT BOARD · ${seen.length} IN SIGHT</div>${seen.length ? seen.slice(0, 8).map(o => `<div class="iprow"><span class="grow"><b style="color:${o.role === 'lead' ? '#ffb070' : '#ff8a3d'}">${o.role === 'lead' ? '★ ' : ''}${esc(o.name)}</b> · ${where(o)} · ${Math.max(5, Math.round(Math.hypot(o.x - P.x, o.y - P.y) / TS / 5) * 5)}m ${compass8(o.x - P.x, o.y - P.y)} of you${o.markT > G.time ? ' · <b style="color:#ff3b3b">MARKED</b>' : ''}</span><button class="ipb sm red" data-ip="mark" data-arg="${uid(o)}">MARK</button></div>`).join('') : '<div class="dim small">' + (army.length ? army.length + ' on the base, none in sight. Cameras, guards, a scan or the drone will find them.' : 'Nobody inside the wire.') + '</div>'}</div>`;
+  h += `<div class="ipcard"><div class="iph">📜 SHIFT LOG</div>${(W.log || []).slice(0, 30).map(r => `<div class="iplog"><span>${fmtT(r.t)}</span><b style="color:${r.c}">${esc(r.text)}</b></div>`).join('') || '<div class="dim small">Nothing yet.</div>'}</div>`;
+  return h;
+}
 function ipAct(a, arg) {
   const W = G.dir; if (!W || G.state !== 'play') return;
   const sel = W.sel;
@@ -7191,11 +7383,36 @@ function ipAct(a, arg) {
     case 'call': dirCall(arg); break;
     case 'strike': dirAirStrike(); break;
     case 'drone': dirDrone(); break;
+    case 'mapzoom': IP.mz = (IP.mz || 1) > 1 ? 1 : 2.6; IP.mc = { x: P.x, y: P.y }; sfx('beep', .3); ipadMapDraw(); ipadMapPatch(); return;
+    case 'mapme': IP.mc = { x: P.x, y: P.y }; if ((IP.mz || 1) === 1) IP.mz = 2.6; ipadMapDraw(); ipadMapPatch(); return;
+    case 'buy': armBuy(arg); break;
+    case 'selg': { const u = byUid(L.enemies, arg); if (!u || !dirUnit(u)) return; W.sel = [u]; fxPing(u.x, u.y, '#3ddc84'); sfx('beep', .5); msg(vetName(u) + ' selected: give the order in UNITS or tap the MAP', '#d6d0a0'); break; }
+    case 'watchg': { const u = byUid(L.enemies, arg); if (!u) return; const c = W.power && dirCams().filter(c2 => !c2.off && camAlive(c2)).sort((p, q) => Math.hypot(p.x - u.x, p.y - u.y) - Math.hypot(q.x - u.x, q.y - u.y))[0]; if (!c) { msg('No working camera to watch ' + vetName(u), '#86907a'); return; } ipAct('tab', 'cams'); dirFeed(c); break; }
   }
   ipadDirty(true);
 }
 ipad.addEventListener('click', e => { const b = e.target.closest('[data-ip]'); if (!b || b.disabled) return; e.preventDefault(); e.stopPropagation(); audioInit(); ipAct(b.dataset.ip, b.dataset.arg); });
 for (const ev of ['touchstart', 'mousedown', 'wheel']) ipad.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+// the iPad map: tap = select / send / mark; when zoomed in, drag to look around
+ipad.addEventListener('pointerdown', e => {
+  if (!e.target || e.target.id !== 'ipmapc' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  IP.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, mc: IP.mc ? { x: IP.mc.x, y: IP.mc.y } : null, moved: false };
+  if ((IP.mz || 1) > 1) try { e.target.setPointerCapture(e.pointerId); } catch (x) {}
+});
+ipad.addEventListener('pointermove', e => {
+  const d = IP.drag; if (!d || d.id !== e.pointerId || (IP.mz || 1) <= 1 || !IP.mapV) return;
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  if (!d.moved && Math.hypot(dx, dy) < 8) return;
+  if (!d.mc) d.mc = IP.mc ? { x: IP.mc.x, y: IP.mc.y } : { x: P.x, y: P.y };
+  d.moved = true; IP.mc = { x: d.mc.x - dx / IP.mapV.s, y: d.mc.y - dy / IP.mapV.s }; ipadMapDraw();
+});
+ipad.addEventListener('pointerup', e => {
+  const d = IP.drag; if (!d || d.id !== e.pointerId) return; IP.drag = null;
+  if (d.moved || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
+  const cv2 = document.getElementById('ipmapc'); if (!cv2) return;
+  const r = cv2.getBoundingClientRect(); audioInit(); ipadMapTap(e.clientX - r.left, e.clientY - r.top);
+});
+ipad.addEventListener('pointercancel', e => { if (IP.drag && IP.drag.id === e.pointerId) IP.drag = null; });
 ipad.addEventListener('keydown', e => {
   if (e.target && e.target.id === 'patext') { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); ipAct('pasend'); } else if (e.key === 'Escape') { e.preventDefault(); e.target.blur(); } }
 });
@@ -7547,7 +7764,7 @@ function camTick(dt) {
   });
 }
 function camSend(cam, h, k) { // the watcher sends the nearest free team after him
-  const list = L.enemies.filter(o => dirUnit(o) && o.type !== 'secop' && !ETYPES[o.type].post && !o.station && !o.dirOrder && !o.camSeat && o.state !== 'combat' && !o.sleep && Math.hypot(o.x - h.x, o.y - h.y) < 1500)
+  const list = L.enemies.filter(o => dirUnit(o) && o.type !== 'secop' && !ETYPES[o.type].post && !o.station && !o.dirOrder && !o.camSeat && o.state !== 'combat' && !o.sleep && Math.hypot(o.x - h.x, o.y - h.y) < (G.dir && G.dir.arm && G.dir.arm.radio ? 2200 : 1500))
     .sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y)).slice(0, k);
   for (const o of list) { o.state = 'search'; o.searchT = 0; o.sus = 1; o.invX = h.x; o.invY = h.y; guardPathTo(o, h.x, h.y); }
   cam.trk = { h, units: list, t: G.time };
@@ -7564,7 +7781,7 @@ function dirCamSpot(cam, h) {
   if (G.time - (cam.repT || -99) > 15) {
     cam.repT = G.time; sfx('spot');
     if (eye) { // somebody on the monitors calls it in
-      const sent = camSend(cam, h, 3);
+      const sent = camSend(cam, h, G.dir.arm && G.dir.arm.radio ? 5 : 3);
       h.markT = Math.max(h.markT || 0, G.time + 10);
       msg('📹 ' + camWho(eye) + ': "CAM ' + nn + ', ' + (h.role === 'lead' ? 'their leader' : 'intruder') + ' at ' + where + '!' + (sent ? ' Sending ' + sent + '."' : '"') + (IP.open ? '' : ' (' + padKey() + ' → CAMS)'), '#ff8a3d');
       dirLog(camWho(eye) + ' spotted ' + (h.name || 'someone') + ' on camera ' + n + ' at ' + where + (sent ? ', sent ' + sent + ' guards' : ''), '#ff8a3d');
@@ -7574,6 +7791,131 @@ function dirCamSpot(cam, h) {
     }
   }
   for (const o of L.enemies) if (dirUnit(o) && !ETYPES[o.type].post && !o.station && !o.dirOrder && !o.camSeat && o.state !== 'combat' && !o.sleep && Math.hypot(o.x - h.x, o.y - h.y) < 520) { o.state = 'search'; o.searchT = 0; o.sus = 1; o.invX = h.x; o.invY = h.y; guardPathTo(o, h.x, h.y); }
+}
+// --------- veteran guards (Director mode): kills earn stars; every star = tougher, hits harder, aims sharper
+const VET = [2, 5, 9], VET_RANK = ['PVT.', 'CPL.', 'SGT.', 'LT.'];
+const VET_NAMES = ['DIAZ', 'KOWALSKI', 'NAKAMURA', 'NWOSU', 'REYES', 'MORALES', 'HUANG', 'PETROV', 'SINGH', 'DUBOIS', 'RAMIREZ', 'NOVAK', 'ADEBAYO', 'HOLT', 'FISCHER', 'COSTA', 'BERG', 'BAKER', 'TANAKA', 'MURPHY', 'SANTOS', 'IVANOV', 'MENSAH', 'KAUR', 'WEBER', 'ROSSI', 'PARK', 'QUINN', 'OSEI', 'VARGAS'];
+const VET_DOGS = ['MAX', 'ROCKY', 'BRUNO', 'ZEUS', 'TANK', 'DIESEL', 'BLUE', 'ACE', 'BEAR', 'KODA', 'RANGER', 'SARGE'];
+const dirOn = () => G.mode === 'dir' && !!G.dir;
+function dirDmgX(e) { if (!dirOn()) return 1; const a = G.dir.arm || {}; return (a.ap ? 1.2 : 1) * (1 + .12 * (e.stars || 0)); }
+function dirAccX(e) { if (!dirOn()) return 1; const a = G.dir.arm || {}; return (a.aim ? .82 : 1) * (1 - .06 * (e.stars || 0)); }
+function dirSoak(e) { if (!dirOn() || !e.armorD) return 0; const a = G.dir.arm || {}; return Math.min(.55, e.armorD + (a.vest ? .15 : 0) + .04 * (e.stars || 0)); }
+const dirAdr = () => dirOn() && G.dir.adrT > G.time;
+function vetName(e) {
+  if (!e) return '';
+  if (!e.vetName) return ETYPES[e.type].name;
+  return (e.type === 'dog' ? 'K9 ' : VET_RANK[e.stars || 0] + ' ') + e.vetName + (e.stars ? ' ' + '★'.repeat(e.stars) : '');
+}
+function vetAssign(e) {
+  if (e.vetName || !dirOn()) return;
+  const vs = G.dir.vets || (G.dir.vets = []), used = new Set(vs.map(v => v.vetName)), pool = (e.type === 'dog' ? VET_DOGS : VET_NAMES).filter(n => !used.has(n));
+  e.vetName = pool.length ? pick(pool) : (e.type === 'dog' ? 'DOG ' : 'UNIT ') + (vs.length + 1); vs.push(e);
+}
+function vetPromote(e, st, quiet) {
+  const gain = st - (e.stars || 0); if (gain <= 0) return;
+  e.stars = st;
+  const add = e.maxhp * (Math.pow(1.15, gain) - 1); e.maxhp += add; e.hp = Math.min(e.maxhp, e.hp + add + e.maxhp * .25);
+  if (quiet) return;
+  floater(e.x, e.y - e.r - 22, '★'.repeat(st) + ' PROMOTED', '#ffd23f'); burst(e.x, e.y - 8, '#ffd23f', 10, 80, .5, 2);
+  msg('⭐ ' + vetName(e) + ' · ' + e.kills + ' kills: promoted' + (st >= 3 ? ', a base LEGEND' : '') + ' (' + (roomNameAt(e.x, e.y) || 'the grounds') + ')', '#ffd23f'); sfx('beep', .5);
+  if (st >= 2) dirLog(vetName(e) + ' promoted (' + e.kills + ' kills)', '#ffd23f');
+}
+function vetKill(e) {
+  if (!dirOn() || !e || e.hp <= 0) return;
+  e.kills = (e.kills || 0) + 1; G.dir.gKills = (G.dir.gKills || 0) + 1;
+  vetAssign(e);
+  const st = VET.filter(n => e.kills >= n).length;
+  if (st > (e.stars || 0)) vetPromote(e, st);
+}
+// an intruder died: pay supply, and credit whoever got him
+function dirKillPay(o, src) {
+  const W = G.dir, pay = o.role === 'lead' ? 25 : 10, k = src && src.who;
+  W.sup = (W.sup || 0) + pay; W.supIn = (W.supIn || 0) + pay;
+  if (k && !k.op && k !== P && L.enemies.includes(k) && k.hp > 0 && !ETYPES[k.type].stat) vetKill(k);
+  else if (k === P) W.myKills = (W.myKills || 0) + 1;
+  else if (k && k.op && k.team !== 'A') W.bkKills = (W.bkKills || 0) + 1;
+}
+// guards out of the fight patch themselves up (twice a second); timed boosts run out
+function dirGuardTick(dt) {
+  const W = G.dir;
+  if (W.floodOn && G.time > W.floodT) { W.floodOn = false; L.camX = (L.camX || 1) / 1.4; msg('🔦 Floodlights off', '#86907a'); ipadDirty(); }
+  if ((W.regT = (W.regT || 0) - dt) > 0) return; W.regT = .5;
+  for (const e of L.enemies) {
+    if (e.hp <= 0 || ETYPES[e.type].stat || e.type === 'boss') continue;
+    e.regen = e.hp < e.maxhp && e.state !== 'combat' && G.time - (e.lastHitT || -99) > 6;
+    if (e.regen) e.hp = Math.min(e.maxhp, e.hp + e.maxhp * .02);
+  }
+}
+function drawVet(e, now) { // stars over a veteran's head; a small green cross while one patches up
+  if (e.stars) { ctx.save(); ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.fillStyle = '#ffd23f'; const t = '★'.repeat(e.stars), y = e.y - e.r - 8; ctx.strokeText(t, e.x, y); ctx.fillText(t, e.x, y); ctx.restore(); }
+  if (e.regen && e.hp < e.maxhp) { const a = .45 + .35 * Math.sin(now * 5 + e.x), x = e.x + e.r, y = e.y - e.r; ctx.fillStyle = `rgba(80,230,120,${a})`; ctx.fillRect(x - 1, y - 4, 2, 8); ctx.fillRect(x - 4, y - 1, 8, 2); }
+}
+// --------- the ARMORY (iPad): supply earned in the shift buys boosts for the whole base
+const ARMORY = [
+  { k: 'vest', a: 'armour', icon: '🦺', name: 'BODY ARMOUR', cost: 140, once: 1, desc: 'Every guard soaks 15% more damage, all shift' },
+  { k: 'ap', a: 'ap', icon: '🔫', name: 'AP ROUNDS', cost: 140, once: 1, desc: 'Every guard hits 20% harder, all shift' },
+  { k: 'aim', a: 'aim', icon: '🎯', name: 'MARKSMAN DRILL', cost: 100, once: 1, desc: 'Every guard aims 18% tighter, all shift' },
+  { k: 'radio', a: 'radio', icon: '📡', name: 'RADIO NET', cost: 90, once: 1, desc: 'Camera call-outs send 5 guards instead of 3, from farther away' },
+  { k: 'med', a: 'medic', icon: '💉', name: 'MEDIC SWEEP', cost: 60, cd: 45, desc: 'Every guard on the base patched up to full, right now' },
+  { k: 'adr', a: 'adrenaline', icon: '⚡', name: 'ADRENALINE', cost: 70, cd: 60, dur: 25, desc: 'Guards run 30% faster and shoot 25% faster for 25s' },
+  { k: 'flood', a: 'floodlights', icon: '🔦', name: 'FLOODLIGHTS', cost: 50, cd: 60, dur: 30, desc: 'Every camera sees 40% farther for 30s' },
+  { k: 'qrf', a: 'qrf', icon: '🚁', name: 'QUICK REACTION FORCE', cost: 160, cd: 90, desc: '4 veteran soldiers (★) rush in next to you and guard you' },
+  { k: 'k9', a: 'k9', icon: '🐕', name: 'K9 PARTNER', cost: 80, cd: 45, desc: 'A patrol guard gets a trained attack dog' },
+  { k: 'fix', a: 'doors', icon: '🔧', name: 'DOOR CREW', cost: 70, cd: 40, desc: 'Engineers weld the wrecked blast doors and main gate back together' },
+];
+const ARM_ALIAS = [[/armou?r|vest|kevlar/, 'vest'], [/\bap\b|rounds|bullets/, 'ap'], [/\baim|marksman|accura/, 'aim'], [/radio|comms/, 'radio'], [/medic|\bmed\b|heal|patch/, 'med'], [/adrenal|speed|faster|\badr\b/, 'adr'], [/flood|lights?\b/, 'flood'], [/qrf|reaction|reinforce|veterans?\b|heli/, 'qrf'], [/k9|dog|canine/, 'k9'], [/door|fix|repair|weld|crew/, 'fix']];
+function armKey(s) { s = String(s || '').toLowerCase().trim(); const hit = ARMORY.find(it => it.k === s || it.a === s); if (hit) return hit.k; for (const [re, k] of ARM_ALIAS) if (re.test(s)) return k; return ''; }
+const k9Cands = () => L.enemies.filter(e => e.type === 'guard' && e.route && !e.station && !e.bodyguard && !e.sleep && !e.dog && e.hp > 0 && (!P || Math.hypot(e.x - P.x, e.y - P.y) > 10 * TS));
+function armState(it) { // [can buy, label, card style]
+  const W = G.dir, a = W.arm || (W.arm = {}), cd = (W.armCd || {})[it.k] || 0;
+  if (it.once && a[it.k]) return [false, 'OWNED ✓', 'own'];
+  if (it.dur && (W[it.k + 'T'] || 0) > G.time) return [false, 'ACTIVE ' + Math.ceil(W[it.k + 'T'] - G.time) + 's', 'act'];
+  if (cd > G.time) return [false, 'READY IN ' + Math.ceil(cd - G.time) + 's', ''];
+  if (it.k === 'fix' && ![0, 3, 4, 5].some(g => gateDoors(g).some(d => d.broken))) return [false, 'NOTHING WRECKED', ''];
+  if (it.k === 'k9' && !k9Cands().length) return [false, 'NO PATROL FREE', ''];
+  return [(W.sup || 0) >= it.cost, '◈ ' + it.cost, ''];
+}
+function armBuy(k) {
+  const W = G.dir; if (!dirOn()) return 'No shift running: the armory opens during a Director shift.';
+  const it = ARMORY.find(x => x.k === k); if (!it) return 'The armory has: ' + ARMORY.map(x => x.a).join(', ') + '.';
+  if (G.state !== 'play') return 'Unpause the game first.';
+  const [ok, why] = armState(it);
+  if (!ok) { const r = /^◈/.test(why) ? 'Not enough supply: ' + it.name + ' costs ◈ ' + it.cost + ', you have ◈ ' + (W.sup || 0) + '.' : it.name + ': ' + why.toLowerCase() + '.'; msg('🛒 ' + r, '#86907a'); sfx('deny'); return r; }
+  W.sup -= it.cost; W.supOut = (W.supOut || 0) + it.cost;
+  if (it.cd) (W.armCd || (W.armCd = {}))[k] = G.time + it.cd + (it.dur || 0);
+  let fx = '';
+  switch (k) {
+    case 'vest': case 'ap': case 'aim': case 'radio': W.arm[k] = true; fx = it.desc.toLowerCase(); break;
+    case 'med': { let n = 0; for (const e of L.enemies) if (e.hp > 0 && !ETYPES[e.type].stat && e.type !== 'boss') { if (e.hp < e.maxhp) n++; e.hp = e.maxhp; } fx = n ? secPl(n, 'hurt guard') + ' patched up' : 'nobody was hurt (they\'re all topped up)'; break; }
+    case 'adr': W.adrT = G.time + it.dur; fx = 'guards faster for ' + it.dur + 's'; break;
+    case 'flood': if (!W.floodOn) { W.floodOn = true; L.camX = (L.camX || 1) * 1.4; } W.floodT = G.time + it.dur; fx = 'floodlights on for ' + it.dur + 's'; break;
+    case 'qrf': fx = armQRF(); break;
+    case 'k9': fx = addK9Teams(1) ? 'a patrol guard got an attack dog' : 'no patrol free'; break;
+    case 'fix': dirRepairDoors(); fx = 'the door crew is welding'; break;
+  }
+  msg('🛒 ARMORY: ' + it.name + ' · ' + fx, '#ffd23f'); sfx('pick');
+  dirLog('Armory: ' + it.name + ' (◈ ' + it.cost + ')', '#ffd23f');
+  ipadDirty(true);
+  return it.name + ' bought: ' + fx + '. ◈ ' + W.sup + ' left.';
+}
+function armQRF() { // four veterans rush in right next to the Director and stick to him
+  const spots = [];
+  for (let r = 2; r <= 6 && spots.length < 4; r++) for (let k = 0; k < 12 && spots.length < 4; k++) {
+    const a = k / 12 * TAU + r, x = P.x + Math.cos(a) * r * TS, y = P.y + Math.sin(a) * r * TS;
+    if (solidAt(x, y) || !los(P.x, P.y, x, y) || spots.some(s => Math.hypot(s.x - x, s.y - y) < 28)) continue;
+    spots.push({ x, y });
+  }
+  if (!spots.length) spots.push({ x: P.x + 20, y: P.y });
+  const units = spots.map(s => {
+    const e = makeEnemy('guard', s.x, s.y, null, gd());
+    e.post = { hx: s.x, hy: s.y, route: null, rover: false, station: true, baseA: e.angle }; e.station = true; e.qrf = true; e.kills = 0;
+    vetAssign(e); vetPromote(e, 1, true);
+    L.enemies.push(e); burst(s.x, s.y, '#cfd8dc', 10, 110, .5, 3);
+    return e;
+  });
+  dirOrder(units, { kind: 'escort' });
+  banner('QUICK REACTION FORCE', units.length + ' VETERANS ARE ON YOU', '#ffd23f', 2.2); sfx('gate');
+  return units.length + ' veterans on you';
 }
 function dirMenu() {
   G.state = 'menu'; stopSiren(); G.menuFn = dirMenu; closeIpad();
@@ -7609,8 +7951,9 @@ function ipadTouchEnd(t) {
 // You talk to the base's security chief (the CSO). Inside Claude it's Claude, with the live base status and the base's orders as tools;
 // anywhere else a built-in brain answers the usual questions and passes orders to the PA's parser.
 const secEl = document.getElementById('sec'), secScr = document.getElementById('secScr'), secLogEl = document.getElementById('secLog'), secIn = document.getElementById('secIn');
-const SEC = { open: false, log: [], hist: [], busy: null, unread: 0, blue: false, cool: 0, metaT: 0, metaOk: false, told: false, lift: -1, stick: false, stT: 0, acted: '' };
-try { SEC.blue = localStorage.getItem('irongate.sec') === 'blue'; } catch (e) {}
+const SEC = { open: false, log: [], hist: [], busy: null, unread: 0, blue: false, cool: 0, metaT: 0, metaOk: false, told: false, lift: -1, stick: false, stT: 0, acted: '',
+  radar: true, voice: false, ac: [], acI: -1, warnT: 0, scanT: 0, inH: [], inI: -1, rec: null, live: false };
+try { SEC.blue = localStorage.getItem('irongate.sec') === 'blue'; SEC.radar = localStorage.getItem('irongate.secradar') !== 'off'; SEC.voice = localStorage.getItem('irongate.secvoice') === 'on'; } catch (e) {}
 secEl.classList.toggle('blue', SEC.blue);
 const SEC_HOT = ['#ff8a3d', '#ff3b3b', '#ff6b6b', '#c070ff', '#ff5a3d'];
 const secDir = () => G.mode === 'dir' && !!G.dir && !!L && !!P;
@@ -7648,7 +7991,8 @@ const secAI = () => !!PA_AI.fn && PA_AI.state !== 'denied' && performance.now() 
 function secStatus() {
   const st = document.getElementById('secSt');
   const shift = secDir() && G.state !== 'menu', t = SEC.busy ? 'THINKING…' : shift ? (secAI() ? 'CLAUDE · ' : '') + 'CODE ' + G.alert : secAI() ? 'CLAUDE' : 'BUILT-IN';
-  if (st.textContent !== t) st.textContent = t;
+  if (st.dataset.t !== t || st.dataset.w !== String(st.clientWidth)) { st.dataset.t = t; st.dataset.w = String(st.clientWidth); st.textContent = t; if (st.scrollWidth > st.clientWidth + 1 && shift && !SEC.busy) st.textContent = 'CODE ' + G.alert; } // too narrow: drop the CLAUDE part
+  const ph = SEC.rec ? secIn.placeholder : secAI() ? 'ask Claude, or type / for commands…' : 'talk to me, or type / for commands…'; if (secIn.placeholder !== ph) secIn.placeholder = ph;
   st.style.color = shift && !SEC.busy ? ({ RED: '#ff6b6b', YELLOW: '#ffd23f', BLACK: '#c98aff' })[G.alert] || '' : '';
   secEl.classList.toggle('busy', !!SEC.busy);
 }
@@ -7664,7 +8008,7 @@ function secOpen() {
 }
 function secClose() {
   if (!SEC.open) return;
-  SEC.open = false; secEl.classList.remove('open', 'zip'); secScr.setAttribute('aria-hidden', 'true');
+  SEC.open = false; secEl.classList.remove('open', 'zip'); secScr.setAttribute('aria-hidden', 'true'); secAcHide(); if (SEC.rec) { try { SEC.rec.abort(); } catch (e) {} }
   if (document.activeElement === secIn) secIn.blur();
 }
 const secToggle = () => SEC.open ? secClose() : secOpen();
@@ -7675,8 +8019,8 @@ function secHello() {
 }
 function secChips() {
   const list = secDir() && G.state !== 'menu'
-    ? [['STATUS', 'status report'], ['THREATS', 'where are the intruders?'], ['WHAT NOW?', 'what should I do right now?'], ['CAM DUTY', 'get 2 guards on the cameras'], ['LOCKDOWN', 'lock down the hq and shut the blast doors']]
-    : [['PASSWORDS', 'how do I make a strong password?'], ['IS IT A SCAM?', 'is this a scam: ', 1], ['HOW DO I PLAY?', 'how does Director mode work?']];
+    ? [['STATUS', 'status report'], ['📡 SCAN', '/scan'], ['THREATS', 'where are the intruders?'], ['🏰 FORTRESS', '/protocol fortress'], ['🎯 HUNT', '/protocol hunt'], ['🛡 SHIELD ME', '/protocol shield'], ['WHAT NOW?', 'what should I do right now?'], ['CAM DUTY', 'get 2 guards on the cameras'], ['◈ ARMORY', '/supply'], ['★ TOP GUARDS', '/top'], ['/ COMMANDS', '/', 1]]
+    : [['PASSWORDS', 'how do I make a strong password?'], ['IS IT A SCAM?', 'is this a scam: ', 1], ['HOW DO I PLAY?', 'how does Director mode work?'], ['/ COMMANDS', '/', 1]];
   document.getElementById('secChips').replaceChildren(...list.map(([l, q, fill]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.dataset.q = q; if (fill) b.dataset.fill = '1'; return b; }));
   secChipFade();
 }
@@ -7693,14 +8037,17 @@ function secBrief() {
   out.push('ON THE MONITORS: ' + (ws.length ? ws.map(e => (e.type === 'secop' ? 'operator' : ETYPES[e.type].name.toLowerCase()) + ' in the ' + camWho(e).toLowerCase() + (e.camLook ? ' watching CAM ' + camNo(e.camLook) : '')).join(', ') : 'nobody but the Director') + ' · free monitor chairs: ' + camSeatsFree().length);
   out.push('CAMERAS: ' + (W.power ? (cams.length - dead.length - off.length) + ' of ' + cams.length + ' working' : 'ALL DARK, the power is cut (restart the generator in the bunker)') + (dead.length ? ' · destroyed: ' + dead.map(c => 'CAM ' + camNo(c) + ' ' + secWhere(c)).join(', ') : '') + (off.length ? ' · offline: ' + off.map(c => 'CAM ' + camNo(c)).join(', ') : ''));
   out.push('DOORS: ' + [0, 3, 4, 5].filter(g => gateDoors(g).length).map(g => GATE_NAME[g].toLowerCase() + ' ' + (gateDoors(g).every(d => d.broken) ? 'WRECKED' : gateShut(g) ? 'SHUT' : 'open')).join(', ') + ' · HQ lockdown ' + (W.hqLock ? 'ON' : 'off'));
+  const vs = (W.vets || []).filter(v => v.hp > 0 && L.enemies.includes(v)).sort((a, b) => (b.kills || 0) - (a.kills || 0)).slice(0, 3);
+  out.push('SUPPLY: ' + (W.sup || 0) + ' (iPad ARMORY; owned: ' + (ARMORY.filter(it => it.once && W.arm && W.arm[it.k]).map(it => it.name.toLowerCase()).join(', ') || 'nothing yet') + ')' + (W.adrT > G.time ? ' · ADRENALINE on' : '') + (W.floodOn ? ' · FLOODLIGHTS on' : '') + ' · camera scan ' + ((W.scanCd || 0) > G.time ? 'recharging ' + Math.ceil(W.scanCd - G.time) + 's' : 'ready'));
+  out.push('VETERANS: ' + (vs.length ? vs.map(v => vetName(v) + ', ' + secPl(v.kills || 0, 'kill') + ', at ' + secWhere(v)).join(' · ') : 'none yet'));
   if (W.log && W.log.length) out.push('LAST EVENTS (newest first): ' + W.log.slice(0, 6).map(r => r.text).join(' | '));
   return out.join('\n');
 }
 const SEC_PROMPT = `You are the CSO (Chief Security Officer) of Fort Irongate in the video game IRONGATE. You speak through SECURITY SYSTEM · SYSTEM.1, a small green terminal in the corner of the player's screen. The player is THE DIRECTOR.
 HOW TO TALK: like a calm, sharp security chief on a radio. Short and direct: 1 to 3 short lines, plain text, no markdown, no lists, no emoji, under 60 words unless they ask for detail. Call them Director.
 WHAT YOU KNOW: the LIVE STATUS block sent with each message. Use it (where intruders were seen, which cameras are down, who is fighting, doors, alert code). Only claim what it shows; if something isn't known, say so.
-ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "get 2 guards on the cameras", "everyone back to your posts"), then confirm in a few words what happened. show_camera puts a camera on their iPad. Don't act on your own: suggest it and let them say yes.
-GAME BASICS: waves of intruders cut through the fence and hunt the Director. Guards on the camera monitors (operators, plus up to 4 guards in monitor chairs) watch the feeds, call in what they see and send teams. TAB (PAD on phones) opens the iPad: cameras, units (select guards, send them), PA, alert codes, calls. The office blast door (retina scan, west wall) leads down to the bunker: inner blast door, safe room, CODE BLACK (twice a shift, only when the breach team is close), red phone for backup, armory locker for ammo, med bay, generator (restores the cameras after a power cut). Breaks between waves are for restocking and calling backup.
+ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "get 2 guards on the cameras", "everyone back to your posts"), then confirm in a few words what happened. show_camera puts a camera on their iPad. run_protocol runs a whole plan at once: fortress (CODE RED, blast doors shut, HQ sealed, guards to posts), hunt (free guards go after every intruder we can see), shield (6 guards and the bodyguards on the Director), allclear (back to posts, stand down). camera_scan sweeps every camera at once. set_alert_code sets the alert. armory_buy spends supply. launch_drone shows every intruder for 10 seconds (if they own it). Don't act on your own: suggest it and let them say yes.
+GAME BASICS: waves of intruders cut through the fence and hunt the Director. Guards on the camera monitors (operators, plus up to 4 guards in monitor chairs) watch the feeds, call in what they see and send teams. TAB (PAD on phones) opens the iPad: cameras, units (select guards, send them), PA, alert codes, calls. The office blast door (retina scan, west wall) leads down to the bunker: inner blast door, safe room, CODE BLACK (twice a shift, only when the breach team is close), red phone for backup, armory locker for ammo, med bay, generator (restores the cameras after a power cut). Breaks between waves are for restocking and calling backup. The iPad also has MAP (tap a guard, then tap the floor to send him), ARMORY (supply: +10 a kill, +25 a leader, +50 a wave held; buys body armour, AP rounds, marksman drill, radio net, medic sweep, adrenaline, floodlights, a quick reaction force, K9 partners, a door crew) and INTEL (top guards, threat board, shift log). Guards earn veteran stars at 2, 5 and 9 kills (tougher, harder hitting, sharper aim) and patch themselves up out of combat. The Director can also type / commands here (/scan, /protocol fortress, /buy medic, /radar).
 REAL LIFE: you can also help with real-world security (passwords, scams, hacked accounts, staying safe online): practical, safe, defensive advice. Never ask for passwords or codes. If money, threats or someone pressuring them is involved, tell them to get a parent or another trusted adult. You're part of a game; be honest about that if asked.`;
 function secInput(text) { // memoryless: instructions + the conversation + this moment's status
   const live = 'LIVE STATUS:\n' + secBrief() + '\n\nTHE DIRECTOR SAYS: ' + text;
@@ -7721,7 +8068,22 @@ function secTools(lvR) {
     { name: 'show_camera', description: 'Put one camera feed on the Director\'s iPad. Cameras are numbered 1 to ' + dirCams().length + '.',
       inputSchema: { type: 'object', properties: { number: { type: 'integer', description: 'Camera number' } }, required: ['number'] },
       execute: input => live() ? secShowCam(+(input && input.number)) : 'The shift is over.' },
-  ];
+    { name: 'run_protocol', description: 'Run one of the base protocols: "fortress" (CODE RED, blast doors shut, HQ sealed, guards to posts), "hunt" (free guards attack every intruder we can see), "shield" (6 guards and the bodyguards on the Director), "allclear" (back to posts, HQ unsealed, stand down). Returns what happened.',
+      inputSchema: { type: 'object', properties: { name: { type: 'string', enum: ['fortress', 'hunt', 'shield', 'allclear'] } }, required: ['name'] },
+      execute: input => { if (!live()) return 'The shift is over: nothing done.'; const r = secProtocol(String(input && input.name || '')); if (/^[A-Z ]+: /.test(r)) SEC.acted = r.replace(/\.$/, ''); return r; } },
+    { name: 'camera_scan', description: 'Sweep every working camera at once: every intruder in view lights up on the Director\'s screens for 7 seconds. Recharges in 25 seconds.',
+      inputSchema: { type: 'object', properties: {} },
+      execute: () => { if (!live()) return 'The shift is over.'; const r = secScan(); if (/^SCAN: /.test(r)) SEC.acted = r.replace(/\.$/, ''); return r; } },
+    { name: 'set_alert_code', description: 'Set the base alert code: GREEN (all quiet; only when nobody is fighting), YELLOW (guards search) or RED (alarm and reinforcements).',
+      inputSchema: { type: 'object', properties: { code: { type: 'string', enum: ['GREEN', 'YELLOW', 'RED'] } }, required: ['code'] },
+      execute: input => { if (!live()) return 'The shift is over.'; const r = secCode(String(input && input.code || '')); if (/ set\.$/.test(r)) SEC.acted = r.replace(/\.$/, ''); return r; } },
+    { name: 'armory_buy', description: 'Spend the Director\'s supply in the armory (' + (G.dir.sup || 0) + ' supply now). Items: ' + ARMORY.map(it => it.a + ' = ' + it.name.toLowerCase() + ', ' + it.cost + ': ' + it.desc.toLowerCase()).join('; ') + '.',
+      inputSchema: { type: 'object', properties: { item: { type: 'string', enum: ARMORY.map(it => it.a) } }, required: ['item'] },
+      execute: input => { if (!live()) return 'The shift is over.'; const r = armBuy(armKey(String(input && input.item || ''))); if (/ bought: /.test(r)) SEC.acted = r.replace(/\.$/, ''); return r; } },
+    upLv('drone') ? { name: 'launch_drone', description: 'Launch the recon drone: every intruder shows up on the Director\'s screens for 10 seconds.',
+      inputSchema: { type: 'object', properties: {} },
+      execute: () => { if (!live()) return 'The shift is over.'; const r = secDrone(); if (/^Drone up/.test(r)) SEC.acted = 'drone launched'; return r; } } : null,
+  ].filter(Boolean);
 }
 function secAsk(text) {
   const lvR = L, ac = new AbortController(), m = secLine('cso', ''); let done = false, to = 0;
@@ -7731,6 +8093,7 @@ function secAsk(text) {
     m.pend = false; m.text = secClean(txt) || (SEC.acted ? 'Done: ' + SEC.acted + '.' : 'No answer.');
     SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: m.text }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24);
     secRender(); if (note) secLine('sys', note);
+    secSpeak(m.text);
     if (!SEC.open) { SEC.unread++; secEl.classList.add('alert'); }
     try { sfx('radio', .35); } catch (e) {}
   };
@@ -7749,10 +8112,12 @@ function secAsk(text) {
 function secSend(text) {
   text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 280);
   if (!text) return;
+  secAcHide(); if (SEC.inH[SEC.inH.length - 1] !== text) { SEC.inH.push(text); if (SEC.inH.length > 30) SEC.inH.shift(); } SEC.inI = -1;
+  if (text[0] === '/') { secLine('you', text); SEC.stick = true; secIn.value = ''; const r = secSlash(text); if (r) { secLine('cso', r); secSpeak(r); } SEC.stick = true; secRender(); return; } // commands: instant, never sent to Claude
   if (SEC.busy) { secLine('sys', 'Still working on the last one…'); return; }
   secLine('you', text); SEC.stick = true; secIn.value = '';
   if (secAI()) { secAsk(text); return; }
-  const r = secLocal(text); secLine('cso', r); SEC.stick = true; secRender();
+  const r = secLocal(text); secLine('cso', r); secSpeak(r); SEC.stick = true; secRender();
   SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: r }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24);
 }
 // orders through the Security System: the PA's own parser and executor, without the loudspeakers
@@ -7791,10 +8156,27 @@ function secLocal(text) {
   if (/^(hi|hey|hello|yo|sup|hiya)\b/.test(t) && t.length < 14) return 'SYSTEM.1 here. Ask me "status", "where are they", "what now", or give me an order.';
   if (!order) for (const [re, tip] of SEC_TIPS) if (re.test(t)) return tip;
   if (has('how do i play', 'how does director', 'how to play', 'controls', 'what do i do in')) return 'Run the base and survive the waves. TAB (PAD) opens the iPad: cameras, guards, PA, codes, calls. Your bunker is behind the office blast door (retina scan): shut the blast doors, CODE BLACK when they\'re close, red phone for backup.';
-  if (has('help', 'what can you', 'commands')) return 'Ask: "status", "where are they", "cameras", "doors", "guards", "what now". Orders: "send 4 guards to the hangar", "shut the blast doors", "lock down the hq", "code red", "release the dogs".';
+  if (has('help', 'what can you', 'commands')) return 'Ask: "status", "where are they", "cameras", "doors", "guards", "what now", "top guards", "supply". Orders: "send 4 guards to the hangar", "shut the blast doors", "code red", "scan", "fortress", "shield me", "buy medic". Type / for every command.';
+  if (/\bradar\b/.test(t)) { secRadarToggle(/\boff\b|\bhide\b|\bclose\b/.test(t) ? false : /\bon\b|\bshow\b|\bopen\b/.test(t) ? true : undefined); return 'Radar ' + (SEC.radar ? 'on.' : 'off.'); }
+  if (secCanSpeak && /\b(voice|speak|talk out loud|read (it |them |that )?out)\b/.test(t)) { secVoiceToggle(/\boff\b|\bstop\b|\bquiet\b|\bmute\b/.test(t) ? false : /\bon\b|\bstart\b/.test(t) ? true : undefined); return SEC.voice ? 'Voice on: I\'ll read my answers out loud.' : 'Voice off.'; }
   if (!secDir()) return order ? 'Orders work during a Director shift. Start THE DIRECTOR from the menu.' : 'No shift running. Start THE DIRECTOR and I\'ll watch the base with you. Ask me about passwords, scams or hacked accounts any time.';
   const cm = t.match(/\b(?:cam|camera)\s*#?\s*(\d{1,2})\b/);
   if (cm && has('show', 'open', 'switch', 'view', 'watch', 'put', 'see', 'look', 'pull up', 'go to')) return secShowCam(+cm[1]);
+  const info = /\b(how does|how do|what does|what do|what is|what's|whats|what are|explain|mean|means|work|works)\b/.test(t);
+  if (info && /\b(protocols?|fortress|shield|hunt protocol|all ?clear)\b/.test(t)) return 'Protocols are several orders at once. FORTRESS: CODE RED, blast doors shut, HQ sealed, guards to their posts. HUNT: free guards go after every intruder we can see. SHIELD: 6 guards and your bodyguards on you. ALL CLEAR: back to posts, stand down. Type /protocol and the name.';
+  if (info && /\bscan\b/.test(t)) return 'A scan sweeps every working camera at once: anyone in view lights up on your screens and the radar for 7 seconds. It needs power and recharges in 25s. Type /scan.';
+  if (info && /\b(supply|supplies|armou?ry|shop)\b/.test(t)) return 'Supply: +10 for every intruder down, +25 for a leader, +50 for every wave you hold. Spend it in the iPad ARMORY (or /buy): body armour, AP rounds, marksman drill, radio net, medics, adrenaline, floodlights, a quick reaction force, K9s, a door crew.';
+  if (info && /\b(veterans?|stars?|promot\w*|ranks?)\b/.test(t)) return 'A guard earns a star at 2, 5 and 9 kills: every star is +15% health, +12% damage and sharper aim, and a new rank. Guards out of the fight for 6 seconds patch themselves up. /top shows your best.';
+  if (/\bscan\b/.test(t) && !/\bretina|\beye\b|\bscam/.test(t) && !info) return secScan();
+  const proto = info ? '' : /\bfortress\b/.test(t) ? 'fortress' : /\bshield\b/.test(t) ? 'shield' : /\bhunt (protocol|them all|them down|everyone|everything|all of them)\b|\bprotocol hunt\b/.test(t) ? 'hunt' : !ask && /\ball ?clear\b/.test(t) ? 'allclear' : (t.match(/\bprotocol (fortress|hunt|shield|all ?clear)\b/) || [])[1];
+  if (proto) return secProtocol(proto.replace(' ', ''));
+  const bm = !info && t.match(/\b(?:buy|purchase)\b\s*(?:the |a |an |some |me )?(.*)$/);
+  if (bm) return bm[1].trim() ? armBuy(armKey(bm[1])) || secArmList() : secArmList();
+  if (/\b(supply|supplies)\b/.test(t) || /\b(armou?ry|shop)\b/.test(t) && !/\b(locker|ammo|restock|bunker)\b/.test(t)) return secArmList();
+  if (/\b(best|top|veterans?|vets?|most kills|mvp|stars?)\b/.test(t) && /\b(guards?|soldiers?|vets?|veterans?|kills?|who|stars?)\b/.test(t)) return secTopLine();
+  if (/\bdrone\b/.test(t)) return info ? 'The recon drone (a base upgrade in the menu) shows every intruder on your screens for 10 seconds. ' + (upLv('drone') ? 'You have it: /drone.' : 'You don\'t have it yet.') : secDrone();
+  const ipm = t.match(/\b(?:open|show|pull up|go to|switch to)\b.*\b(map|armou?ry|intel|cams|cameras|units|codes|calls)\b/);
+  if (ipm) return secIpad(ipm[1].replace('armoury', 'armory').replace('cameras', 'cams'));
   if (!order || ask) {
     if (has('what should', 'what do i', 'what now', 'advice', 'tip', 'plan', 'help me', 'what next', 'suggest', 'am i safe', 'are we safe')) return secAdvice();
     if (has('camera', 'cams', 'feed', 'cctv', 'monitor')) return secCamLine();
@@ -7845,7 +8227,7 @@ function secAdvice() {
   return tips.slice(0, 3).join(' ');
 }
 function secNewShift() {
-  SEC.hist = []; if (SEC.busy) { try { SEC.busy.ac.abort(); } catch (e) {} }
+  SEC.warnT = 0; SEC.hist = []; if (SEC.busy) { try { SEC.busy.ac.abort(); } catch (e) {} }
   if (SEC.log.length) secLine('sys', '— NEW SHIFT —');
   const lvR = L;
   setTimeout(() => {
@@ -7863,7 +8245,245 @@ function secTick() {
   if (vv && SEC.open && document.activeElement === secIn) { const kb = Math.round(innerHeight - vv.height - vv.offsetTop); if (kb > 60) y = Math.max(y, kb); } // the on-screen keyboard
   if (y !== SEC.lift) { SEC.lift = y; secEl.style.setProperty('--secb', y ? (y + 6) + 'px' : '0px'); }
   if (SEC.open && performance.now() - SEC.stT > 1000) { SEC.stT = performance.now(); secStatus(); }
+  const live = secDir() && G.state !== 'menu'; if (live !== SEC.live) { SEC.live = live; secEl.classList.toggle('live', live); }
+  const avH = (vv ? vv.height : innerHeight) - 110 - (SEC.lift > 0 ? SEC.lift + 6 : 0), tiny = avH < 210, short = !tiny && avH < 380; // short screen: the radar sits beside the log; no room at all: no radar
+  if (short !== SEC.short) { SEC.short = short; secEl.classList.toggle('short', short); }
+  if (tiny !== SEC.tiny) { SEC.tiny = tiny; secEl.classList.toggle('tiny', tiny); }
+  const n = performance.now();
+  if (SEC.open && SEC.radar && live) {
+    if (n - (SEC.radT || 0) > 50) { SEC.radT = n; secRadarDraw(); }
+    if (n - (SEC.radTxT || 0) > 400) { SEC.radTxT = n; const tx = secRadarText(); if (secRadTx.textContent !== tx) secRadTx.textContent = tx; }
+  }
+  if (live && G.state === 'play' && n - (SEC.wT || 0) > 500) { SEC.wT = n; secWatch(); }
 }
+// ---- SYSTEM.1 upgrades: slash commands, protocols, camera scan, radar, voice, contact warnings
+const SEC_CMDS = [
+  ['/help', 'every command'], ['/status', 'status report'], ['/threats', 'where the intruders are'], ['/scan', 'sweep every camera for intruders'], ['/radar', 'radar on / off'],
+  ['/protocol fortress', 'CODE RED, blast doors shut, HQ sealed'], ['/protocol hunt', 'free guards hunt every intruder we can see'], ['/protocol shield', '6 guards and your bodyguards on you'], ['/protocol allclear', 'back to posts, stand down'],
+  ['/code red', 'alarm + reinforcements'], ['/code yellow', 'guards search'], ['/code green', 'all quiet'],
+  ['/buy ', 'spend supply in the armory'], ['/supply', 'your supply and the armory'], ['/top', 'your best guards'], ['/guards', 'guard report'], ['/cams', 'camera report'], ['/cam ', 'a camera on the iPad: /cam 5'], ['/camduty', '2 guards on the monitors'],
+  ['/doors', 'door report'], ['/drone', 'launch the recon drone'], ['/ipad map', 'open the iPad map'], ['/ipad armory', 'open the iPad armory'], ['/ipad intel', 'open the iPad intel'], ['/voice', 'read answers out loud: on / off'], ['/clear', 'clear the screen'],
+];
+const secAcEl = document.getElementById('secAc'), secRadC = document.getElementById('secRad'), secRadTx = document.getElementById('secRadTx'), secMicB = document.getElementById('secMic'), secVoiceB = document.getElementById('secVoice');
+const SEC_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const secCanSpeak = typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance === 'function';
+// autocomplete for / commands
+function secAcList(v) {
+  const t = String(v || '').toLowerCase().replace(/\s+/g, ' ').replace(/^\s+/, '');
+  if (!t.startsWith('/') || t.length > 40) return [];
+  if (t.startsWith('/buy ')) { const q = t.slice(5).trim(); return ARMORY.map(it => ['/buy ' + it.a, it.icon + ' ' + it.name + ' · ◈' + it.cost]).filter(([c]) => c.startsWith('/buy ' + q) && c !== t.trim()); }
+  return SEC_CMDS.filter(([c]) => c.startsWith(t) && c.trim() !== t.trim()).slice(0, 8);
+}
+function secAcShow() {
+  SEC.ac = secAcList(secIn.value); if (!(SEC.acI < SEC.ac.length)) SEC.acI = -1;
+  if (!SEC.ac.length) { secAcHide(); return; }
+  secAcEl.replaceChildren(...SEC.ac.map(([c, d], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = i === SEC.acI ? 'on' : ''; b.dataset.ac = c; const s1 = document.createElement('b'), s2 = document.createElement('span'); s1.textContent = c.trim(); s2.textContent = d; b.append(s1, s2); return b; }));
+  secAcEl.hidden = false;
+}
+function secAcHide() { SEC.ac = []; SEC.acI = -1; secAcEl.hidden = true; secAcEl.replaceChildren(); }
+function secAcPick(c) { if (c.endsWith(' ')) { secIn.value = c; SEC.acI = -1; secAcShow(); if (!fromTouch()) secIn.focus({ preventScroll: true }); return; } secAcHide(); secSend(c); }
+// the commands themselves (instant, no Claude needed)
+function secSlash(text) {
+  const t = text.toLowerCase().trim(), parts = t.split(/\s+/), cmd = parts[0], arg = parts.slice(1).join(' ');
+  const shift = secDir() && G.state !== 'menu', need = () => shift ? '' : 'That works during a Director shift. Start THE DIRECTOR from the menu.';
+  switch (cmd) {
+    case '/help': case '/?': case '/commands': return 'Commands: ' + [...new Set(SEC_CMDS.map(([c]) => c.split(' ')[0]))].join(' ') + '. Type / to pick one, or just talk to me.';
+    case '/status': case '/sitrep': return need() || secStatusLine();
+    case '/threats': case '/threat': case '/where': return need() || secThreatLine();
+    case '/scan': return secScan();
+    case '/radar': secRadarToggle(); return 'Radar ' + (SEC.radar ? 'on. Dots: your guards (gold = veterans). Red blips: intruders we can see.' : 'off.');
+    case '/protocol': case '/p': return secProtocol(arg);
+    case '/fortress': case '/hunt': case '/shield': case '/allclear': return secProtocol(cmd.slice(1));
+    case '/code': return secCode(arg);
+    case '/buy': return need() || (arg ? armBuy(armKey(arg)) : secArmList());
+    case '/supply': case '/armory': case '/shop': return need() || secArmList();
+    case '/top': case '/vets': case '/veterans': case '/best': return need() || secTopLine();
+    case '/guards': return need() || secGuardLine();
+    case '/cams': case '/cameras': return need() || secCamLine();
+    case '/cam': case '/camera': return need() || (parseInt(arg, 10) ? secShowCam(parseInt(arg, 10)) : 'Which camera? /cam 1 to /cam ' + dirCams().length + '.');
+    case '/camduty': { if (need()) return need(); const n = Math.max(1, Math.min(4, parseInt(arg, 10) || 2)), r = secOrder('get ' + n + ' guards on the cameras'); return r.ok ? 'Done: ' + r.did + '.' : r.did[0].toUpperCase() + r.did.slice(1) + '.'; }
+    case '/doors': return need() || secDoorLine();
+    case '/drone': return need() || secDrone();
+    case '/ipad': case '/open': return need() || secIpad(arg);
+    case '/voice': case '/speak': secVoiceToggle(); return secCanSpeak ? (SEC.voice ? 'Voice on: I\'ll read my answers out loud.' : 'Voice off.') : 'This browser can\'t talk out loud, sorry.';
+    case '/mic': secMic(); return null;
+    case '/clear': case '/cls': SEC.log.length = 0; secRender(); return null;
+  }
+  return 'Unknown command ' + cmd + '. Type / to see the list.';
+}
+function secCode(c) {
+  if (!secDir() || G.state !== 'play') return 'Alert codes work during a Director shift (unpaused).';
+  const k = String(c || '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (!['GREEN', 'YELLOW', 'RED'].includes(k)) return k === 'BLACK' ? 'CODE BLACK is on the iPad CODES tab, and only works from inside the bunker.' : 'Which code? /code red, /code yellow or /code green.';
+  const before = G.alert; dirSetCode(k); ipadDirty(true);
+  if (G.alert === k) return before === k ? 'Already CODE ' + k + '.' : 'CODE ' + k + ' set.';
+  return 'Can\'t go to CODE ' + k + ' right now: ' + (G.dir.blackOn ? 'CODE BLACK is on.' : k === 'GREEN' && L.enemies.some(e => e.state === 'combat') ? 'your guards are fighting.' : 'it\'s CODE ' + G.alert + '.');
+}
+function secArmList() {
+  return '◈ ' + (G.dir.sup || 0) + ' supply. ' + ARMORY.map(it => { const [, lab] = armState(it); return it.a + ' ' + (/^◈/.test(lab) ? '◈' + it.cost : lab.toLowerCase()); }).join(' · ') + '. Buy with /buy and the name.';
+}
+function secTopLine() {
+  const all = G.dir.vets || [], up = v => v.hp > 0 && L.enemies.includes(v), vs = all.filter(up).sort((a, b) => (b.kills || 0) - (a.kills || 0)).slice(0, 3), lost = all.filter(v => !up(v)).length;
+  if (!vs.length) return lost ? 'Your named guards are all down (' + lost + ' lost). Stars come at 2, 5 and 9 kills.' : 'No kills yet. A guard earns a star at 2, 5 and 9 kills.';
+  return 'Best guards: ' + vs.map(v => vetName(v) + ' (' + secPl(v.kills || 0, 'kill') + ', ' + secWhere(v) + ')').join(', ') + '.' + (lost ? ' Lost: ' + lost + '.' : '');
+}
+function secDrone() {
+  const W = G.dir;
+  if (!upLv('drone')) return 'No recon drone yet: buy RECON DRONE in the menu, UPGRADES → Fort Irongate.';
+  if (W.droneT > G.time) return 'The drone is already up: ' + Math.ceil(W.droneT - G.time) + 's left.';
+  if (W.droneCd > G.time) return 'Drone recharging: ' + Math.ceil(W.droneCd - G.time) + 's.';
+  if (G.state !== 'play') return 'Unpause the game first.';
+  dirDrone(); return 'Drone up: every intruder is on your screen for 10 seconds.';
+}
+function secIpad(a) {
+  a = String(a || '').toLowerCase().trim();
+  const tab = a && IP_TABS.find(([k, , l]) => k === a || l.toLowerCase() === a || k.startsWith(a) || (a === 'shop' && k === 'armory') || (a === 'stats' && k === 'intel'));
+  if (!tab) return 'iPad apps: ' + IP_TABS.map(([k]) => k).join(', ') + '. Example: /ipad map';
+  if (G.state !== 'play') return 'Unpause the game first.';
+  if (!IP.open) openIpad(tab[0]); else ipAct('tab', tab[0]);
+  return 'iPad ' + tab[2] + ' is open.';
+}
+// sweep every working camera at once: whoever is in a camera's view lights up for 7 seconds
+function secScan() {
+  if (!secDir() || G.state !== 'play') return 'Scans run during a Director shift (unpaused).';
+  const W = G.dir;
+  if (!W.power) return 'SCAN FAILED: the power is cut and every camera is dark. Restart the generator in the bunker.';
+  if ((W.scanCd || 0) > G.time) return 'Scanner recharging: ' + Math.ceil(W.scanCd - G.time) + 's.';
+  W.scanCd = G.time + 25;
+  const cams = dirCams().filter(c => camAlive(c) && !c.off), range = ALERTS[G.alert].sight * ETYPES.camera.sight * 1.35 * (L.camX || 1), cone = ETYPES.camera.cone * 1.5;
+  const army = secArmy(), hit = army.filter(o => cams.some(c => guardSees(c, o, range, cone)));
+  for (const o of hit) { o.spottedT = G.time + 3; fxPing(o.x, o.y, '#ff3b3b'); }
+  SEC.scanT = performance.now(); sfx('beep', .6); ipadDirty(true);
+  const r = hit.length ? 'SCAN: ' + secPl(hit.length, 'contact') + ' on camera: ' + secCount(hit.map(secWhere)).map(([k, n]) => n + ' at ' + k).join(', ') + '. On your screens for 7s.' : 'SCAN: nobody on ' + secPl(cams.length, 'working camera') + '.' + (army.length ? ' ' + secPl(army.length, 'intruder') + ' out of camera view.' : '');
+  msg('📡 SYSTEM.1 ' + r, '#4dff88');
+  return r;
+}
+// protocols: several orders at once
+const secFree = posts => L.enemies.filter(e => dirUnit(e) && e.type !== 'secop' && !ETYPES[e.type].post && !e.bodyguard && !e.camSeat && !e.gatePost && (posts || !e.station) && e.state !== 'combat' && !e.sleep);
+function secProtocol(name) {
+  if (!secDir() || G.state !== 'play') return 'Protocols run during a Director shift (unpaused).';
+  const W = G.dir, n = String(name || '').toLowerCase().replace(/[^a-z]/g, ''), byD = (list, x, y) => list.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+  let out = '';
+  if (n === 'fortress' || n === 'lockdown') {
+    const did = [];
+    if (!W.blackOn && G.alert !== 'RED' && G.alert !== 'BLACK') { dirSetCode('RED'); if (G.alert === 'RED') did.push('CODE RED'); }
+    const shut = [0, 3, 4].filter(g => gateDoors(g).length && !gateShut(g) && setGate(g, true, true)); if (shut.length) { did.push(shut.map(g => GATE_NAME[g].toLowerCase()).join(' + ') + ' shut'); sfx('gate'); }
+    if (!W.hqLock) { hqLockdown(true); if (W.hqLock) did.push('HQ sealed'); }
+    const back = L.enemies.filter(e => dirUnit(e) && e.dirOrder && e.dirOrder.kind !== 'escort' && !e.camSeat); if (back.length) { dirOrder(back, { kind: 'post' }); did.push(secPl(back.length, 'guard') + ' back to posts'); }
+    out = 'FORTRESS: ' + (did.join(', ') || 'already locked down tight') + '.';
+  } else if (n === 'hunt') {
+    const known = secArmy().filter(o => dirSees(o) || G.time - (o.spottedT || -99) < 20);
+    if (!known.length) return 'HUNT: no contacts to hunt. Try /scan first.';
+    const pool = secFree().filter(e => !e.dirOrder), used = new Set(); let sent = 0;
+    for (const o of known) { dirMark(o, true); if (used.size >= 24) continue; const team = byD(pool.filter(e => !used.has(e) && Math.hypot(e.x - o.x, e.y - o.y) < 2400), o.x, o.y).slice(0, 3); team.forEach(e => used.add(e)); if (team.length) sent += dirOrder(team, { kind: 'hunt', t: o }); }
+    out = 'HUNT: ' + secPl(known.length, 'contact') + ' marked, ' + secPl(sent, 'guard') + ' going after them.';
+  } else if (n === 'shield' || n === 'protect' || n === 'escort') {
+    const team = byD(secFree(true).filter(e => e.type !== 'handler' && e.type !== 'dog' && !(e.dirOrder && e.dirOrder.kind === 'escort')), P.x, P.y).slice(0, 6);
+    const k = team.length ? dirOrder(team, { kind: 'escort' }) : 0, bgs = OPS.some(o => o.team !== 'A' && o.bodyguard && o.state === 'ok');
+    if (bgs) giveOrder({ kind: 'follow' });
+    out = 'SHIELD: ' + (k ? secPl(k, 'guard') + ' coming to you' : 'no free guards close by') + (bgs ? ', bodyguards on you' : '') + '.';
+  } else if (n === 'allclear' || n === 'standdown' || n === 'clear') {
+    const back = L.enemies.filter(e => dirUnit(e) && e.dirOrder && !e.camSeat); if (back.length) dirOrder(back, { kind: 'post' });
+    const did = [secPl(back.length, 'guard') + ' back to posts'];
+    if (W.hqLock) { hqLockdown(false); did.push('HQ unsealed'); }
+    if (!W.blackOn && !L.enemies.some(e => e.state === 'combat')) { if (!secArmy().length && G.alert !== 'GREEN') { dirSetCode('GREEN'); did.push('CODE GREEN'); } else if (G.alert === 'RED') { dirSetCode('YELLOW'); did.push('CODE YELLOW'); } }
+    out = 'ALL CLEAR: ' + did.join(', ') + '.';
+  } else return 'Protocols: fortress, hunt, shield, allclear. Example: /protocol fortress';
+  msg('📟 SYSTEM.1 · ' + out, '#4dff88'); dirLog('SYSTEM.1: ' + out, '#4dff88'); ipadDirty(true); sfx('radio');
+  return out;
+}
+// the radar: you in the middle, north up, about 47 m out
+function secRadarToggle(on) {
+  SEC.radar = on === undefined ? !SEC.radar : !!on; secEl.classList.toggle('radar', SEC.radar);
+  try { localStorage.setItem('irongate.secradar', SEC.radar ? 'on' : 'off'); } catch (e) {}
+  const b = secScr.querySelector('[data-sec="radar"]'); if (b) b.classList.toggle('on', SEC.radar);
+  SEC.stick = true; secRender(); if (SEC.radar && SEC.open) { secRadarDraw(); secRadTx.textContent = secRadarText(); }
+}
+function secRadarText() {
+  if (!secDir() || G.state === 'menu') return 'RADAR\nNO SHIFT · NO SIGNAL';
+  const army = secArmy(), seen = army.filter(dirSees), d = u => Math.hypot(u.x - P.x, u.y - P.y), n = seen.slice().sort((a, b) => d(a) - d(b))[0];
+  const units = L.enemies.filter(dirUnit), vets = units.filter(e => e.stars).length;
+  return 'RADAR · ' + Math.round(1500 / TS) + 'm · NORTH UP\n'
+    + (n ? seen.length + ' CONTACT' + (seen.length > 1 ? 'S' : '') + ' · NEAREST ' + Math.max(1, Math.round(d(n) / TS)) + 'm ' + compass8(n.x - P.x, n.y - P.y) : army.length ? 'NO CONTACTS · ' + army.length + ' UNSEEN' : 'ALL QUIET')
+    + '\n' + secPl(units.length, 'GUARD').replace('GUARDs', 'GUARDS') + (vets ? ' · ★ ' + vets : '') + ' · ◈ ' + (G.dir.sup || 0) + '\n▲ YOU  ▪ GUARDS  ● INTRUDERS';
+}
+function secRadarDraw() {
+  const box = secRadC.parentElement, w = box.clientWidth, h = box.clientHeight; if (w < 30 || h < 30) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (secRadC.width !== Math.round(w * dpr) || secRadC.height !== Math.round(h * dpr)) { secRadC.width = Math.round(w * dpr); secRadC.height = Math.round(h * dpr); }
+  const g = secRadC.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const col = SEC.blue ? '96,200,255' : '77,255,136', cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 5, now = performance.now(), range = 1500, k = R / range;
+  const live = secDir() && G.state !== 'menu' && !!P && !P.dead;
+  g.fillStyle = `rgba(${col},.05)`; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+  if (live && L.mini) { g.save(); g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip(); g.globalAlpha = .3; g.imageSmoothingEnabled = false; const tw = range / TS; g.drawImage(L.mini, P.x / TS - tw, P.y / TS - tw, tw * 2, tw * 2, cx - R, cy - R, R * 2, R * 2); g.restore(); }
+  g.strokeStyle = `rgba(${col},.3)`; g.lineWidth = 1;
+  for (const f of [1 / 3, 2 / 3, 1]) { g.beginPath(); g.arc(cx, cy, R * f, 0, TAU); g.stroke(); }
+  g.beginPath(); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.stroke();
+  const sa = (now / 2400 % 1) * TAU - Math.PI / 2;
+  for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(${col},${.2 * (1 - i / 14)})`; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, sa - (i + 1) * .05, sa - i * .05); g.closePath(); g.fill(); }
+  g.strokeStyle = `rgba(${col},.9)`; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(sa) * R, cy + Math.sin(sa) * R); g.stroke();
+  g.fillStyle = `rgba(${col},.75)`; g.font = '9px "Share Tech Mono",monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', cx, cy - R + 7);
+  g.textAlign = 'left'; g.fillText(Math.round(range / TS) + 'm', cx + R * .72, cy - 7);
+  if (!live) { g.textAlign = 'center'; g.font = '11px "Share Tech Mono",monospace'; g.fillText(secDir() ? 'DIRECTOR DOWN' : 'NO SIGNAL', cx, cy + R * .5); return; }
+  const at = (x, y) => { const dx = (x - P.x) * k, dy = (y - P.y) * k; return dx * dx + dy * dy <= (R - 2) * (R - 2) ? [cx + dx, cy + dy] : null; };
+  for (const e of L.enemies) { if (e.hp <= 0 || ETYPES[e.type].stat || e.type === 'boss') continue; const p = at(e.x, e.y); if (!p) continue; g.fillStyle = G.dir.sel.includes(e) ? '#ffffff' : e.stars ? '#ffd23f' : `rgba(${col},.85)`; g.fillRect(p[0] - 1.2, p[1] - 1.2, 2.4, 2.4); }
+  for (const o of OPS) if (o.team !== 'A' && o.state !== 'dead') { const p = at(o.x, o.y); if (p) { g.fillStyle = '#bfe8ff'; g.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); } }
+  const flash = now - (SEC.scanT || 0) < 1200;
+  for (const o of OPS) if (o.team === 'A' && o.state === 'ok' && dirSees(o)) {
+    const p = at(o.x, o.y);
+    if (!p) { const a = Math.atan2(o.y - P.y, o.x - P.x); g.fillStyle = 'rgba(255,70,70,.85)'; g.save(); g.translate(cx + Math.cos(a) * (R - 3), cy + Math.sin(a) * (R - 3)); g.rotate(a); g.beginPath(); g.moveTo(3, 0); g.lineTo(-3, -3); g.lineTo(-3, 3); g.closePath(); g.fill(); g.restore(); continue; }
+    const a = Math.atan2(o.y - P.y, o.x - P.x), lag = ((sa - a) % TAU + TAU) % TAU, glow = flash ? 1 : Math.max(.4, 1 - lag / TAU * 1.25);
+    g.fillStyle = `rgba(255,70,70,${glow})`; g.beginPath(); g.arc(p[0], p[1], o.role === 'lead' ? 3.4 : 2.7, 0, TAU); g.fill();
+    if (o.markT > G.time) { g.strokeStyle = 'rgba(255,70,70,.8)'; g.beginPath(); g.arc(p[0], p[1], 5.5, 0, TAU); g.stroke(); }
+  }
+  g.fillStyle = '#ffd23f'; g.save(); g.translate(cx, cy); g.rotate(P.angle || 0); g.beginPath(); g.moveTo(5, 0); g.lineTo(-3.5, -3.5); g.lineTo(-3.5, 3.5); g.closePath(); g.fill(); g.restore();
+  if (flash) { const f = (now - SEC.scanT) / 1200; g.strokeStyle = `rgba(${col},${1 - f})`; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R * f, 0, TAU); g.stroke(); }
+}
+// voice: replies read out loud (built into the browser), and talking instead of typing where the browser allows it
+function secVoiceToggle(on) {
+  SEC.voice = secCanSpeak && (on === undefined ? !SEC.voice : !!on);
+  try { localStorage.setItem('irongate.secvoice', SEC.voice ? 'on' : 'off'); } catch (e) {}
+  if (secVoiceB) { secVoiceB.textContent = SEC.voice ? '🔊' : '🔈'; secVoiceB.classList.toggle('on', SEC.voice); }
+  if (!SEC.voice && secCanSpeak) try { speechSynthesis.cancel(); } catch (e) {}
+}
+function secSpeak(text) {
+  if (!SEC.voice || !secCanSpeak) return;
+  try {
+    const t = String(text || '').replace(/[★◈⚠·•›✓📟📡]/g, ' ').replace(/\bCAM (\d+)/gi, 'camera $1').replace(/\bHQ\b/g, 'H Q').replace(/\bK9\b/g, 'K 9').replace(/(\d+)m\b/g, '$1 meters').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (!t) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t); u.rate = 1.06; u.pitch = .85; u.volume = .95; u.lang = 'en-US';
+    const vs = speechSynthesis.getVoices() || [], v = vs.find(x => /^en/i.test(x.lang) && /daniel|alex|aaron|arthur|uk english male|fred|tom/i.test(x.name)) || vs.find(x => /^en[-_]US/i.test(x.lang)) || vs.find(x => /^en/i.test(x.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function secMic() {
+  if (!SEC_SR) { secLine('sys', 'This browser can\'t take voice input: type instead.'); return; }
+  if (SEC.rec) { try { SEC.rec.stop(); } catch (e) {} return; }
+  let r; try { r = new SEC_SR(); } catch (e) { secLine('sys', 'Voice input isn\'t available here: type instead.'); return; }
+  r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+  let fin = ''; const ph = secIn.placeholder;
+  SEC.rec = r; secEl.classList.add('mic'); secIn.placeholder = 'listening… say your order';
+  r.onresult = ev => { let tx = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) { const res = ev.results[i]; if (res.isFinal) fin += res[0].transcript; else tx += res[0].transcript; } secIn.value = (fin + ' ' + tx).replace(/\s+/g, ' ').trim(); };
+  r.onerror = ev => { const c = ev && ev.error; if (c === 'not-allowed' || c === 'service-not-allowed') { secLine('sys', 'The microphone is blocked here. Allow it in the browser, or just type.'); if (secMicB) secMicB.hidden = true; } else if (c && c !== 'no-speech' && c !== 'aborted') secLine('sys', 'Voice input stopped (' + c + '): type instead.'); };
+  r.onend = () => { SEC.rec = null; secEl.classList.remove('mic'); secIn.placeholder = ph; const t = fin.trim(); if (t) secSend(t); };
+  try { r.start(); } catch (e) { SEC.rec = null; secEl.classList.remove('mic'); secIn.placeholder = ph; secLine('sys', 'Voice input couldn\'t start: type instead.'); }
+}
+// contact warning: an intruder you can see gets close to you (at most every 25s)
+function secWatch() {
+  if (!secDir() || G.state !== 'play' || P.dead || G.time < (SEC.warnT || 0)) return;
+  const d = u => Math.hypot(u.x - P.x, u.y - P.y), near = secArmy().filter(o => dirSees(o) && d(o) < 560).sort((a, b) => d(a) - d(b));
+  if (!near.length) return;
+  SEC.warnT = G.time + 25;
+  const o = near[0], t = '⚠ CONTACT: ' + (near.length > 1 ? near.length + ' intruders' : o.role === 'lead' ? 'their leader' : 'an intruder') + ' ' + Math.max(1, Math.round(d(o) / TS)) + 'm ' + compass(o.x - P.x, o.y - P.y) + ' of you. ' + (inBunker(P) ? 'Hold the bunker.' : 'Get to cover, or get to the bunker.');
+  secLine('cso', t, 'hot'); if (!SEC.open) { SEC.unread++; secEl.classList.add('alert'); }
+  secSpeak(t);
+}
+// start-up: the saved radar / voice choices, and the mic only where the browser can listen
+secEl.classList.toggle('radar', SEC.radar); { const b = secScr.querySelector('[data-sec="radar"]'); if (b) b.classList.toggle('on', SEC.radar); }
+if (secVoiceB) { secVoiceB.hidden = !secCanSpeak; secVoiceToggle(SEC.voice); }
+if (secMicB) secMicB.hidden = !SEC_SR || !!(document.featurePolicy && document.featurePolicy.allowsFeature && !document.featurePolicy.allowsFeature('microphone'));
 // keys: a clean tap of ⌘ (nothing else pressed with it) or the ` key toggles it; Esc closes it
 addEventListener('keydown', e => {
   if (e.key === 'Meta' || e.key === 'OS') { if (!e.repeat) { SEC.metaT = performance.now(); SEC.metaOk = true; } return; }
@@ -7871,7 +8491,7 @@ addEventListener('keydown', e => {
   const tg = e.target, inSec = tg === secIn, typing = !inSec && tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA');
   if (typing) return;
   if ((e.key === '`' || e.code === 'Backquote') && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); secToggle(); return; }
-  if (e.key === 'Escape' && SEC.open && (inSec || G.state === 'play')) { e.preventDefault(); e.stopImmediatePropagation(); secClose(); }
+  if (e.key === 'Escape' && SEC.open && (inSec || G.state === 'play')) { e.preventDefault(); e.stopImmediatePropagation(); if (!secAcEl.hidden) secAcHide(); else secClose(); }
 }, true);
 addEventListener('keyup', e => {
   if (e.key !== 'Meta' && e.key !== 'OS') return;
@@ -7885,15 +8505,32 @@ document.getElementById('secLight').addEventListener('click', e => { e.preventDe
 secScr.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.sec === 'close') secClose();
+  else if (b.dataset.sec === 'radar') secRadarToggle();
+  else if (b.dataset.sec === 'voice') { secVoiceToggle(); if (SEC.voice) secSpeak('Voice on.'); }
+  else if (b.dataset.sec === 'mic') secMic();
+  else if (b.dataset.ac) secAcPick(b.dataset.ac);
   else if (b.dataset.sec === 'hue') { SEC.blue = !SEC.blue; secEl.classList.toggle('blue', SEC.blue); try { localStorage.setItem('irongate.sec', SEC.blue ? 'blue' : 'green'); } catch (x) {} }
-  else if (b.dataset.q) { if (b.dataset.fill) { secIn.value = b.dataset.q; secIn.focus(); } else secSend(b.dataset.q); }
+  else if (b.dataset.q) { if (b.dataset.fill) { secIn.value = b.dataset.q; secIn.focus(); secAcShow(); } else secSend(b.dataset.q); }
 });
 const secChipsEl = document.getElementById('secChips');
 function secChipFade() { secChipsEl.classList.toggle('more', secChipsEl.scrollLeft + secChipsEl.clientWidth < secChipsEl.scrollWidth - 4); }
 secChipsEl.addEventListener('scroll', secChipFade, { passive: true });
 secChipsEl.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && secChipsEl.scrollWidth > secChipsEl.clientWidth) { secChipsEl.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 document.getElementById('secForm').addEventListener('submit', e => { e.preventDefault(); secSend(secIn.value); });
-secIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); secSend(secIn.value); } });
+secIn.addEventListener('keydown', e => {
+  if (e.isComposing) return;
+  const ac = !secAcEl.hidden && SEC.ac.length > 0;
+  if (ac && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); const n = SEC.ac.length; SEC.acI = SEC.acI < 0 ? (e.key === 'ArrowDown' ? 0 : n - 1) : (SEC.acI + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; secAcShow(); const b = secAcEl.children[SEC.acI]; if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); return; }
+  if (ac && e.key === 'Tab') { e.preventDefault(); secIn.value = SEC.ac[Math.max(0, SEC.acI)][0]; SEC.acI = -1; secAcShow(); return; }
+  if (e.key === 'Enter') { e.preventDefault(); if (ac && SEC.acI >= 0) secAcPick(SEC.ac[SEC.acI][0]); else secSend(secIn.value); return; }
+  if (!ac && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && SEC.inH.length) { // earlier lines, like a real terminal
+    e.preventDefault(); const n = SEC.inH.length;
+    SEC.inI = e.key === 'ArrowUp' ? (SEC.inI < 0 ? n - 1 : Math.max(0, SEC.inI - 1)) : SEC.inI < 0 ? -1 : SEC.inI + 1 >= n ? -1 : SEC.inI + 1;
+    secIn.value = SEC.inI < 0 ? '' : SEC.inH[SEC.inI];
+  }
+});
+secIn.addEventListener('input', () => { SEC.acI = -1; secAcShow(); });
+secIn.addEventListener('focus', () => { if (secIn.value.startsWith('/')) secAcShow(); });
 for (const ev of ['mousedown', 'wheel']) secEl.addEventListener(ev, e => e.stopPropagation(), { passive: true });
 
 function frame(t) {
@@ -7913,7 +8550,7 @@ function frame(t) {
   render();
   requestAnimationFrame(frame);
 }
-window.IRON = { guardSees, sightLine, roomNameAt, dirFeed, dirCams, camNo, camWatchers, camSeats, camSeatsFree, camPool, dirCamDuty, camTick, dirCamSpot, SEC, secSend, secLocal, secBrief, secOrder, secToggle, secOpen, secClose, secShowCam, G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, paParse, paPlaces, paApply, paHear, paRun, PA_AI, paFromClaude, startRetina, retinaTick, nearInteractable, BLAST_LOOK, doorSVG, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel, medal, MEDALS, meritOp, dirBackupArrive, buyUpgrade, hurtOp, upgradesScreen, winScreen, deathScreen };
+window.IRON = { armBuy, ARMORY, armState, armKey, vetKill, vetName, dirKillPay, dirGuardTick, dirSoak, dirDmgX, dirAccX, DIR_GUARD, IP_TABS, ipadMapDraw, ipadMapTap, ipadArmPatch, ipadIntelHTML, secScan, secProtocol, secSlash, secAcList, secRadarDraw, secRadarText, secWatch, secSpeak, secCode, secRadarToggle, secVoiceToggle, guardSees, sightLine, roomNameAt, dirFeed, dirCams, camNo, camWatchers, camSeats, camSeatsFree, camPool, dirCamDuty, camTick, dirCamSpot, SEC, secSend, secLocal, secBrief, secOrder, secToggle, secOpen, secClose, secShowCam, G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, paParse, paPlaces, paApply, paHear, paRun, PA_AI, paFromClaude, startRetina, retinaTick, nearInteractable, BLAST_LOOK, doorSVG, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel, medal, MEDALS, meritOp, dirBackupArrive, buyUpgrade, hurtOp, upgradesScreen, winScreen, deathScreen };
 menu();
 requestAnimationFrame(frame);
 </script>
