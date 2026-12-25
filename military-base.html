@@ -130,13 +130,43 @@ body.scr #touch{visibility:hidden}
 #scan .scclr span{font-size:13px;opacity:.85}
 #scan .scclr em{font-style:normal;font-size:13px;color:#ffb347;text-shadow:0 0 6px rgba(255,170,70,.6)}
 #scan .scclr.bad b{color:#ff5c5c;text-shadow:0 0 8px rgba(255,60,60,.8)}
+#scan .scfeed.dead b{color:#ff8a8a;text-shadow:none}
+#scan .sclog div.dead{color:rgba(255,130,130,.8);text-shadow:none}
+#scan .scdim{font-weight:normal;color:#ff8a8a;text-shadow:none}
+#scan .scred{font-weight:normal;color:#ff6b6b;text-shadow:0 0 6px rgba(255,60,60,.7)}
+#scan .scthr{display:inline-block;margin-right:9px;padding:0 7px;border-radius:5px;border:1px solid currentColor;font-weight:normal;font-size:12px;letter-spacing:1.5px;white-space:nowrap}
+#scan .scthr.t0{color:var(--sg)}
+#scan .scthr.t1{color:#ffb347;text-shadow:0 0 6px rgba(255,170,70,.6)}
+#scan .scthr.t2{color:#ff5c5c;text-shadow:0 0 6px rgba(255,60,60,.7)}
+#scan .scthr.t3{color:#fff;background:#c81e1e;border-color:#ff6b6b;text-shadow:none;animation:ipblink .7s steps(2) infinite}
+#scan .sccards{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px;padding:0 10px 9px}
+#scan .sccards[hidden]{display:none}
+#scan .sccard{min-width:0;max-width:460px;border:1px solid rgba(255,80,80,.55);border-radius:7px;padding:5px 8px;background:rgba(255,40,40,.08);color:#ffb3b3;text-shadow:0 0 5px rgba(255,60,60,.4);font-size:12px;line-height:1.45}
+#scan .sccard.more{display:flex;align-items:center;justify-content:center;letter-spacing:2px}
+#scan .sccard.dead{opacity:.55;border-color:rgba(190,190,190,.4);background:rgba(255,255,255,.03);color:#bbb;text-shadow:none}
+#scan .sccard.dead .scname{text-decoration:line-through}
+#scan .sccard.dead .scnum{background:#777}
+#scan .sccard.fire .scdo{color:#fff;background:#c22;border-radius:3px;padding:0 4px;text-shadow:none}
+#scan .sccr1,#scan .sccr2{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap}
+#scan .scnum{flex:none;width:17px;height:17px;border-radius:50%;background:#ff3b3b;color:#fff;text-shadow:none;font-size:11px;display:flex;align-items:center;justify-content:center}
+#scan .scname{color:#ffd6d6;overflow:hidden;text-overflow:ellipsis}
+#scan .scwpn{font-style:normal;opacity:.7;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#scan .scnew{margin-left:auto;flex:none;font-style:normal;font-size:10px;letter-spacing:1px;color:#201600;background:#ffd23f;border-radius:3px;padding:0 4px;text-shadow:none}
+#scan .schp{flex:none;width:42px;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+#scan .schp i{display:block;height:100%;width:100%;background:#ff5c5c}
+#scan .schp.low i{background:#ffb347}
+#scan .scwhere{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#scan .scdo{flex:none;font-size:11px;letter-spacing:1px}
+#scan .scside.clr{grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
+#scan .scside.clr .scclr{grid-row:auto;padding:10px;gap:5px}
+#scan .scside.clr .scfeed{aspect-ratio:auto}
 #scan .scft{display:flex;align-items:center;gap:12px;padding:8px 16px 10px;border-top:1px solid rgba(var(--sr),.3);font-size:13px;line-height:1.35}
 #scan .scft span{flex:1;min-width:0}
 #scan .scft i{font-style:normal;font-size:11px;opacity:.6;white-space:nowrap}
-@media (orientation:portrait){#scan .scbox{height:min(760px,100%)}#scan .scbody{flex-direction:column}#scan .scmap{flex:1.25}#scan .scside{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr))}#scan .scside .scfeed{aspect-ratio:auto}#scan .scside.g1{grid-template-columns:minmax(0,1fr)}#scan .scside.g2{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr))}#scan .scclr{grid-column:1/-1}#scan .schd{font-size:14px;letter-spacing:1.5px}#scan .scft{flex-wrap:wrap;row-gap:3px}#scan .scft span{flex:1 1 100%}#scan .scft i{margin-left:auto}}
+@media (orientation:portrait){#scan .scbox{height:min(760px,100%)}#scan .scbody{flex-direction:column}#scan .scmap{flex:1.25}#scan .scside{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr))}#scan .scside .scfeed{aspect-ratio:auto}#scan .scside.g1{grid-template-columns:minmax(0,1fr)}#scan .scside.g2{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr))}#scan .scclr{grid-column:1/-1}#scan .schd{font-size:14px;letter-spacing:1.5px}#scan .scft{flex-wrap:wrap;row-gap:3px}#scan .scft span{flex:1 1 100%}#scan .scft i{margin-left:auto}#scan .sccards{grid-template-columns:repeat(2,minmax(0,1fr))}#scan .sccr2{flex-wrap:wrap;row-gap:1px}#scan .scwhere{order:3;flex:1 1 100%}#scan .scdo{margin-left:auto}#scan .scside.clr{grid-template-columns:repeat(2,minmax(0,1fr))}#scan .scside.clr .scclr{grid-column:1/-1}}
 @media (max-width:520px){#scan .scsys{display:none}}
-@media (max-width:420px){#scan .scst i{display:none}#scan .schd{gap:8px;padding:8px 8px 7px 12px;font-size:13px;letter-spacing:1px}#scan .scst{letter-spacing:1px;padding:2px 8px;font-size:11px}#scan .scft{font-size:12px;padding:7px 12px 8px}}
-@media (max-height:460px){#scan .schd{padding:6px 10px 5px 12px;font-size:13px}#scan .scbody{padding:7px;gap:7px}#scan .scft{padding:5px 12px 6px;font-size:12px}#scan .sclog{font-size:11px;line-height:1.35}#scan .scclr b{font-size:24px}}
+@media (max-width:420px){#scan .sccard .scwpn{display:none}#scan .sccard{padding:4px 6px}#scan .sccr1,#scan .sccr2{gap:5px}#scan .scst i{display:none}#scan .schd{gap:8px;padding:8px 8px 7px 12px;font-size:13px;letter-spacing:1px}#scan .scst{letter-spacing:1px;padding:2px 8px;font-size:11px}#scan .scft{font-size:12px;padding:7px 12px 8px}}
+@media (max-height:460px){#scan .schd{padding:6px 10px 5px 12px;font-size:13px}#scan .scbody{padding:7px;gap:7px}#scan .scft{padding:5px 12px 6px;font-size:12px}#scan .sclog{font-size:11px;line-height:1.35}#scan .scclr b{font-size:24px}#scan .sccards{padding:0 7px 6px;gap:6px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}#scan .sccard{padding:3px 7px;font-size:11px;line-height:1.35}#scan .sccard .scwpn{display:none}#scan .scdo{font-size:10px}}
 #secLight{pointer-events:auto;display:flex;align-items:center;gap:7px;height:26px;padding:0 10px 0 8px;border-radius:13px;border:1px solid rgba(var(--sr),.45);background:rgba(2,10,6,.74);color:var(--sg);font:inherit;font-size:11px;letter-spacing:1.5px;cursor:pointer;box-shadow:0 0 10px rgba(var(--sr),.18);text-shadow:0 0 6px rgba(var(--sr),.6)}
 #sec.blue #secLight{background:rgba(2,8,14,.74)}
 #secLight i{width:8px;height:8px;border-radius:50%;background:var(--sg);box-shadow:0 0 8px var(--sg),0 0 16px rgba(var(--sr),.6);animation:secbr 3s ease-in-out infinite}
@@ -1450,6 +1480,11 @@ function sfx(n, vol = 1) {
     case 'key': tone(520, .1, 'triangle', .12); tone(780, .1, 'triangle', .12, 0, .1); tone(1040, .18, 'triangle', .12, 0, .2); break;
     case 'door': noise(.35, .12 * vol, 400); tone(90, .3, 'sine', .08 * vol, 40); break;
     case 'gate': noise(1.2, .25 * vol, 250); tone(55, 1.1, 'sawtooth', .12 * vol, 30); break;
+    case 'scan': tone(320, .55, 'sine', .05 * vol, 1400); tone(640, .32, 'triangle', .03 * vol, 900, .06); break;
+    case 'tick': tone(2200, .015, 'square', .012 * vol); break;
+    case 'lock': tone(1320, .05, 'square', .045 * vol); tone(1760, .09, 'square', .045 * vol, 0, .06); break;
+    case 'clear': tone(660, .14, 'triangle', .06 * vol); tone(880, .16, 'triangle', .06 * vol, 0, .11); tone(1320, .3, 'triangle', .05 * vol, 0, .23); break;
+    case 'threat': tone(330, .18, 'sawtooth', .05 * vol); tone(247, .3, 'sawtooth', .05 * vol, 0, .2); break;
     case 'beep': tone(1200, .05, 'square', .05); break;
     case 'ok': tone(880, .1, 'square', .08); tone(1320, .2, 'square', .08, 0, .1); break;
     case 'err': tone(160, .35, 'sawtooth', .12); break;
@@ -7790,6 +7825,7 @@ function secStatus() {
 function secOpen() {
   SEC.unread = 0; secEl.classList.remove('alert');
   if (SEC.open) { if (!fromTouch()) secIn.focus({ preventScroll: true }); return; }
+  if (SC.open) scanClose();
   SEC.open = true; secEl.classList.add('open', 'zip'); secScr.setAttribute('aria-hidden', 'false');
   setTimeout(() => secEl.classList.remove('zip'), 420);
   if (!SEC.log.some(m => m.who === 'cso')) secHello();
@@ -7800,7 +7836,7 @@ function secOpen() {
 function secClose() {
   if (!SEC.open) return;
   SEC.open = false; secEl.classList.remove('open', 'zip'); secScr.setAttribute('aria-hidden', 'true'); secAcHide(); if (SEC.rec) { try { SEC.rec.abort(); } catch (e) {} }
-  if (document.activeElement === secIn) secIn.blur();
+  const fe = document.activeElement; if (fe && fe !== document.body && secScr.contains(fe)) fe.blur();
 }
 const secToggle = () => SEC.open ? secClose() : secOpen();
 function secHello() {
@@ -8124,42 +8160,49 @@ function secScan() {
   const cams = dirCams().filter(c => camAlive(c) && !c.off), range = ALERTS[G.alert].sight * ETYPES.camera.sight * 1.35 * (L.camX || 1), cone = ETYPES.camera.cone * 1.5;
   const army = secArmy(), per = cams.map(c => army.filter(o => guardSees(c, o, range, cone))), hit = army.filter(o => per.some(l => l.includes(o)));
   for (const o of hit) { o.spottedT = G.time + 3; fxPing(o.x, o.y, '#ff3b3b'); }
-  SEC.scanT = performance.now(); sfx('beep', .6); ipadDirty(true);
+  SEC.scanT = performance.now(); ipadDirty(true);
   const r = hit.length ? 'SCAN: ' + secPl(hit.length, 'contact') + ' on camera: ' + secCount(hit.map(secWhere)).map(([k, n]) => n + ' at ' + k).join(', ') + '. On your screens for 7s.' : 'SCAN: nobody on ' + secPl(cams.length, 'working camera') + '.' + (army.length ? ' ' + secPl(army.length, 'intruder') + ' out of camera view.' : '');
   msg('📡 SYSTEM.1 ' + r, '#4dff88');
   scanShow({ cams, per, hit, at: hit.map(o => ({ x: o.x, y: o.y })), army: army.length - hit.length, range, cone, text: r });
   return r;
 }
 // ---- the big SCAN screen: pops up in the middle of the screen while a camera scan runs
-const SC = { open: false, el: null, d: null, t0: 0, shut: 0, mk: '', u: 1, res: false, cur: -1, logged: 0, feeds: [], cvs: [], fc: [] };
-const SC_SWEEP = 2600, SC_HOLD = 5600, SC_FAIL = 3600;
+const SC = { open: false, el: null, d: null, t0: 0, shut: 0, mk: '', u: 1, res: false, cur: null, logged: 0, feeds: [], cvs: [], fc: [], cards: [], seen: new WeakSet() };
+const SC_SWEEP = 2600, SC_HOLD = 6400, SC_FAIL = 3600;
 addEventListener('resize', () => { SC.mk = ''; });
 const scanCamName = c => 'CAM ' + String(camNo(c)).padStart(2, '0') + ' · ' + (roomNameAt(c.x, c.y) || 'GROUNDS');
 const scanPl = (n, w) => n + ' ' + w + (n === 1 ? '' : 'S');
+const scanFloor = (a, b) => !!underAt(a.x, a.y) === !!underAt(b.x, b.y); // same floor? (the bunker is under the base)
 function scanEl() {
   if (SC.el) return SC.el;
   const el = document.createElement('div'); el.id = 'scan'; el.hidden = true;
-  el.innerHTML = '<div class="scbox" role="dialog" aria-label="Camera scan"><div class="schd"><b>📡 <span class="scsys">SYSTEM.1 · </span>CAMERA SCAN</b><span class="scst" id="scSt"></span><button type="button" id="scX" aria-label="Close the scan">✕</button></div><div class="scpb"><i id="scPb"></i></div><div class="scbody"><div class="scmap"><canvas id="scMap" width="16" height="16"></canvas></div><div class="scside" id="scSide"></div></div><div class="scft"><span id="scFt" aria-live="polite"></span><i id="scHint"></i></div></div>';
+  el.innerHTML = '<div class="scbox" role="dialog" aria-label="Camera scan"><div class="schd"><b>📡 <span class="scsys">SYSTEM.1 · </span>CAMERA SCAN</b><span class="scst" id="scSt"></span><button type="button" id="scX" aria-label="Close the scan">✕</button></div><div class="scpb"><i id="scPb"></i></div><div class="scbody"><div class="scmap"><canvas id="scMap" width="16" height="16"></canvas></div><div class="scside" id="scSide"></div></div><div class="sccards" id="scCards" hidden></div><div class="scft"><span id="scFt" aria-live="polite"></span><i id="scHint"></i></div></div>';
   secEl.appendChild(el);
   const box = el.firstElementChild, shut = e => { e.preventDefault(); e.stopPropagation(); scanClose(); };
-  box.addEventListener('mousedown', e => e.preventDefault()); // keep the terminal's typing box focused
+  box.addEventListener('mousedown', e => e.preventDefault());
   box.addEventListener('touchstart', shut, { passive: false });
   box.addEventListener('click', shut);
   return SC.el = el;
 }
 function scanShow(d) {
   const el = scanEl(), mw = L.w * TS;
+  if (SEC.open) secClose(); // the terminal gets out of the way while the scan is up
   d.ti = d.cams.map(c => clamp(c.x / mw, 0, 1) * SC_SWEEP); // when the sweep line reaches each camera
   d.order = d.cams.map((c, i) => i).sort((a, b) => d.ti[a] - d.ti[b]);
   d.rev = d.hit.map(o => { const i = d.order.find(i => d.per[i].includes(o)); return i === undefined ? -1 : i; }); // the first camera the sweep reaches that sees him
-  d.dark = dirCams().filter(c => !d.cams.includes(c)); d.snd = 0;
-  Object.assign(SC, { d, t0: performance.now(), shut: 0, mk: '', res: false, cur: -1, logged: 0, feeds: [], cvs: [], fc: [], open: true });
+  d.dark = dirCams().filter(c => !d.cams.includes(c));
+  d.sweep = d.order.map(i => ({ c: d.cams[i], i, t: d.ti[i] })).concat(d.dark.map(c => ({ c, i: -1, t: clamp(c.x / mw, 0, 1) * SC_SWEEP }))).sort((a, b) => a.t - b.t); // the log lists the dead cameras too
+  d.isNew = d.hit.map(o => !SC.seen.has(o)); for (const o of d.hit) SC.seen.add(o);
+  d.snd = 0; d.found = 0;
+  Object.assign(SC, { d, t0: performance.now(), shut: 0, mk: '', res: false, cur: null, logged: 0, feeds: [], cvs: [], fc: [], cards: [], open: true });
   el.hidden = false; el.classList.remove('out');
   const box = el.firstElementChild; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; // pop in again
   const side = document.getElementById('scSide'); side.className = 'scside';
   side.innerHTML = d.fail ? '<div class="scclr bad"><b>NO SIGNAL</b><span>Every camera on the base is dark.</span><em>Restart the generator in the bunker.</em></div>'
     : '<div class="scfeed" id="scLive"><canvas width="224" height="140"></canvas><b><span>STANDBY</span></b></div><div class="sclog" id="scLog"></div>';
   SC.cvs = [...side.querySelectorAll('canvas')];
+  const cards = document.getElementById('scCards'); cards.hidden = true; cards.replaceChildren();
+  sfx(d.fail ? 'deny' : 'scan', .8);
   scanTick();
 }
 function scanClose(now) {
@@ -8176,43 +8219,65 @@ function scanTick() { // every frame while it's up
   const d = SC.d, t = now - SC.t0, life = d.fail ? SC_FAIL : SC_SWEEP + SC_HOLD;
   if (t >= life) { scanClose(); return; }
   const done = d.fail || t >= SC_SWEEP, p = d.fail ? 1 : Math.min(1, t / SC_SWEEP), n = d.order.filter(i => d.ti[i] <= t).length;
-  const set = (id, v) => { const e = document.getElementById(id); if (e.textContent !== v) e.textContent = v; return e; };
   const st = document.getElementById('scSt'), sk = d.fail ? 'NO POWER' : !done ? '<i>SCANNING </i>' + n + '/' + d.cams.length : d.hit.length ? scanPl(d.hit.length, 'CONTACT') : 'ALL CLEAR'; // the word SCANNING drops off on a narrow phone
   if (st.dataset.k !== sk) { st.dataset.k = sk; st.innerHTML = sk; }
   st.classList.toggle('hot', d.fail || done && d.hit.length > 0);
   document.getElementById('scPb').style.width = (p * 100).toFixed(1) + '%';
-  set('scFt', done ? d.text : 'Sweeping ' + secPl(d.cams.length, 'working camera') + (d.dark.length ? ' (' + d.dark.length + ' down)' : '') + '…');
-  set('scHint', (touch.on ? 'tap' : 'click or Esc') + ' to close' + (done ? ' · ' + Math.ceil((life - t) / 1000) + 's' : ''));
+  const thr = done && !d.fail ? scanThreat(d) : null;
+  const fk = d.fail ? esc(d.text) : !done ? 'Sweeping ' + secPl(d.cams.length, 'working camera') + (d.dark.length ? ' · <b class="scdim">' + d.dark.length + ' down</b>' : '') + '…' + (d.found ? ' <b class="scred">' + secPl(d.found, 'contact') + ' so far</b>' : '')
+    : '<b class="scthr t' + thr.lv + '">THREAT ' + thr.k + '</b>' + esc(thr.txt);
+  const ft = document.getElementById('scFt'); if (ft.dataset.k !== fk) { ft.dataset.k = fk; ft.innerHTML = fk; }
+  const hk = (touch.on ? 'tap' : 'click or Esc') + ' to close' + (done ? ' · ' + Math.ceil((life - t) / 1000) + 's' : ''), hi = document.getElementById('scHint'); if (hi.textContent !== hk) hi.textContent = hk;
   scanMapDraw(d, t, p, done, now);
   if (d.fail) return;
   if (!done) { // the camera the sweep just passed, and a line in the log for each one
-    let cur = -1;
-    while (SC.logged < d.order.length && d.ti[d.order[SC.logged]] <= t) { cur = d.order[SC.logged++]; scanLog(d, cur); }
-    if (cur >= 0) { SC.cur = cur; const lv = document.getElementById('scLive'), k = d.per[cur].length; lv.classList.toggle('hot', k > 0); lv.querySelector('span').textContent = scanCamName(d.cams[cur]) + (k ? ' · ' + scanPl(k, 'CONTACT') : ''); }
-    if (SC.cur >= 0) { const o = d.per[SC.cur].find(o => o.state === 'ok'), fx = o ? o.x : null, fy = o ? o.y : null; drawCamThumb(SC.cvs[0], d.cams[SC.cur], fx, fy); scanBrackets(SC.cvs[0], d.cams[SC.cur], d.per[SC.cur], d, fx, fy); } else scanNoise(SC.cvs[0]);
-  } else { // then the cameras that caught someone
-    if (!SC.res) scanResults(d);
+    let cur = null;
+    while (SC.logged < d.sweep.length && d.sweep[SC.logged].t <= t) { cur = d.sweep[SC.logged++]; scanLog(d, cur); }
+    if (cur) {
+      sfx('tick');
+      SC.cur = cur; const lv = document.getElementById('scLive'), k = cur.i >= 0 ? d.per[cur.i].length : 0;
+      lv.classList.toggle('hot', k > 0); lv.classList.toggle('dead', cur.i < 0);
+      lv.querySelector('span').textContent = scanCamName(cur.c) + (cur.i < 0 ? ' · NO SIGNAL' : k ? ' · ' + scanPl(k, 'CONTACT') : '');
+    }
+    if (SC.cur) { const list = SC.cur.i >= 0 ? d.per[SC.cur.i] : [], o = list.find(o => o.state === 'ok'), fx = o ? o.x : null, fy = o ? o.y : null; drawCamThumb(SC.cvs[0], SC.cur.c, fx, fy); scanBrackets(SC.cvs[0], SC.cur.c, list, d, fx, fy); }
+    else scanNoise(SC.cvs[0]);
+  } else { // then the cameras that caught someone (or the ones around you), and a card for each contact
+    if (!SC.res) scanResults(d, thr);
     SC.cvs.forEach((cv, j) => {
       const i = SC.feeds[j], c = d.cams[i], o = d.per[i].find(o => o.state === 'ok'), f = SC.fc[j] || (SC.fc[j] = { x: o ? o.x : c.x, y: o ? o.y : c.y });
-      if (o) { f.x += (o.x - f.x) * .25; f.y += (o.y - f.y) * .25; }
+      if (o) { f.x += (o.x - f.x) * .25; f.y += (o.y - f.y) * .25; } // glide after him
       drawCamThumb(cv, c, f.x, f.y); scanBrackets(cv, c, d.per[i], d, f.x, f.y);
     });
+    scanCards();
   }
 }
-function scanLog(d, i) {
-  const log = document.getElementById('scLog'), k = d.per[i].length; if (!log) return;
-  const row = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b');
-  a.textContent = scanCamName(d.cams[i]); b.textContent = k ? scanPl(k, 'CONTACT') : 'CLEAR';
-  if (k) { row.className = 'hot'; if (d.snd < 3) { d.snd++; sfx('spot', .45); } }
+function scanThreat(d) { // how bad is it, and who's closest to the Director
+  const live = d.hit.filter(o => o.state === 'ok');
+  if (!live.length) return d.hit.length ? { lv: 0, k: 'LOW', txt: 'every contact is down.' } : d.army ? { lv: 1, k: 'UNKNOWN', txt: secPl(d.army, 'intruder') + ' somewhere out of camera view.' } : { lv: 0, k: 'LOW', txt: 'the base is quiet.' };
+  const m = o => Math.hypot(o.x - P.x, o.y - P.y) / TS, best = live.slice().sort((a, b) => m(a) + (scanFloor(a, P) ? 0 : 60) - m(b) - (scanFloor(b, P) ? 0 : 60))[0];
+  const near = scanFloor(best, P), dm = Math.round(m(best)), youDown = !!underAt(P.x, P.y), inBunker = live.some(o => underAt(o.x, o.y));
+  const lv = near && dm < 12 || inBunker && youDown ? 3 : near && dm < 30 || live.length >= 3 || inBunker ? 2 : 1;
+  const where = near ? dm + 'm ' + compass8(best.x - P.x, best.y - P.y) + ' of you' : (underAt(best.x, best.y) ? 'below you in ' : 'up top in ') + (roomNameAt(best.x, best.y) || 'the grounds');
+  return { lv, k: ['LOW', 'ELEVATED', 'HIGH', 'CRITICAL'][lv], txt: 'closest: ' + (best.name || 'intruder') + ', ' + where + (d.army ? ' · ' + d.army + ' more out of camera view' : '') + '.' };
+}
+function scanLog(d, s) {
+  const log = document.getElementById('scLog'); if (!log) return;
+  const k = s.i >= 0 ? d.per[s.i].length : 0, row = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b');
+  a.textContent = scanCamName(s.c); b.textContent = s.i < 0 ? 'NO SIGNAL' : k ? scanPl(k, 'CONTACT') : 'CLEAR';
+  if (s.i < 0) row.className = 'dead';
+  else if (k) { row.className = 'hot'; d.found += d.hit.filter((o, j) => d.rev[j] === s.i).length; if (d.snd < 4) { d.snd++; sfx('lock', .8); } }
   row.append(a, b); log.append(row); while (log.children.length > 30) log.firstChild.remove();
 }
-function scanResults(d) {
+function scanResults(d, thr) {
   SC.res = true;
   const side = document.getElementById('scSide');
-  if (!d.hit.length) {
-    side.className = 'scside g1'; SC.cvs = []; SC.feeds = [];
-    side.innerHTML = '<div class="scclr"><b>ALL CLEAR</b><span>Nobody on ' + secPl(d.cams.length, 'working camera') + '.</span>' + (d.army ? '<em>' + secPl(d.army, 'intruder') + ' somewhere out of camera view.</em>' : '') + (d.dark.length ? '<span>' + secPl(d.dark.length, 'camera') + ' down.</span>' : '') + '</div>';
-    sfx('ok', .5); return;
+  if (!d.hit.length) { // all clear: say so, and show the two cameras closest to the Director
+    const dd = i => Math.hypot(d.cams[i].x - P.x, d.cams[i].y - P.y), near = d.cams.map((c, i) => i).filter(i => scanFloor(d.cams[i], P)).sort((a, b) => dd(a) - dd(b)).slice(0, 2);
+    SC.feeds = near; side.className = 'scside ' + (near.length ? 'clr' : 'g1');
+    side.innerHTML = '<div class="scclr"><b>ALL CLEAR</b><span>Nobody on ' + secPl(d.cams.length, 'working camera') + '.</span>' + (d.army ? '<em>' + secPl(d.army, 'intruder') + ' somewhere out of camera view.</em>' : '') + (d.dark.length ? '<span>' + secPl(d.dark.length, 'camera') + ' down.</span>' : '') + '</div>'
+      + near.map(i => '<div class="scfeed"><canvas width="224" height="140"></canvas><b><span>NEAR YOU · ' + esc(scanCamName(d.cams[i])) + '</span></b></div>').join('');
+    SC.cvs = [...side.querySelectorAll('canvas')];
+    sfx('clear', .8); return;
   }
   const pick = [], left = new Set(d.hit); // the fewest cameras that show everyone (4 at most)
   while (left.size && pick.length < 4) {
@@ -8224,6 +8289,28 @@ function scanResults(d) {
   side.className = 'scside ' + (pick.length === 1 ? 'g1' : pick.length === 2 ? 'g2' : 'g4');
   side.innerHTML = pick.map(i => '<div class="scfeed hot"><canvas width="224" height="140"></canvas><b><span>' + esc(scanCamName(d.cams[i])) + ' · ' + scanPl(d.per[i].length, 'CONTACT') + '</span></b></div>').join('');
   SC.cvs = [...side.querySelectorAll('canvas')];
+  const cards = document.getElementById('scCards'), show = d.hit.length > 4 ? 3 : d.hit.length; // a card per contact: who, what he carries, how hurt, where, what he's doing
+  cards.replaceChildren(); SC.cards = [];
+  for (let j = 0; j < show; j++) {
+    const o = d.hit[j], c = document.createElement('div'), w = WEAPONS[o.weapon];
+    c.className = 'sccard';
+    c.innerHTML = '<div class="sccr1"><b class="scnum">' + (j + 1) + '</b><span class="scname">' + (o.role === 'lead' ? '★ ' : '') + esc(o.name || 'INTRUDER') + '</span><i class="scwpn">' + esc(w ? w.name : String(o.weapon || '').toUpperCase()) + '</i>' + (d.isNew[j] ? '<em class="scnew">NEW</em>' : '') + '</div><div class="sccr2"><span class="schp"><i></i></span><span class="scwhere"></span><span class="scdo"></span></div>';
+    cards.append(c); SC.cards.push({ el: c, o, hp: c.querySelector('.schp'), where: c.querySelector('.scwhere'), act: c.querySelector('.scdo'), k: '' });
+  }
+  if (d.hit.length > show) { const m = document.createElement('div'); m.className = 'sccard more'; m.textContent = '+' + (d.hit.length - show) + ' MORE'; cards.append(m); }
+  cards.hidden = false; SC.mk = ''; // the map gets a little shorter
+  sfx('threat', .5 + .2 * thr.lv);
+}
+function scanCards() {
+  for (const k of SC.cards) {
+    const o = k.o, up = o.state === 'ok', hp = up ? clamp(o.hp / (o.maxhp || 1), 0, 1) : 0, sp = Math.hypot(o.vx || 0, o.vy || 0);
+    const act = !up ? 'DOWN' : o.muzzle > -.6 ? 'FIRING' : sp > 12 ? (o.sprinting ? 'RUNNING ' : 'MOVING ') + compass8(o.vx, o.vy) : 'HOLDING';
+    const where = (scanFloor(o, P) ? Math.round(Math.hypot(o.x - P.x, o.y - P.y) / TS) + 'm ' + compass8(o.x - P.x, o.y - P.y) : underAt(o.x, o.y) ? 'BELOW' : 'UP TOP') + ' · ' + (roomNameAt(o.x, o.y) || 'GROUNDS'); // distance first: it's what matters
+    const key = Math.round(hp * 50) + where + act; if (key === k.k) continue; k.k = key;
+    k.hp.firstChild.style.width = Math.round(hp * 100) + '%'; k.hp.classList.toggle('low', hp < .35);
+    k.where.textContent = where; k.act.textContent = act;
+    k.el.classList.toggle('dead', !up); k.el.classList.toggle('fire', act === 'FIRING');
+  }
 }
 function scanBrackets(cv, cam, list, d, fx, fy) { // red target brackets on the intruders in a feed
   if (!list.length || cam.off || !G.dir.power || !camAlive(cam)) return;
@@ -8268,6 +8355,7 @@ function scanMapDraw(d, t, p, done, now) {
     cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); SC.mk = 'ok'; SC.u = dpr * clamp(w / 560, .8, 1.35);
   }
   const g = cv.getContext('2d'), W = cv.width, H = cv.height, k = W / (L.w * TS), u = SC.u, col = SEC.blue ? '96,200,255' : '77,255,136', rgb = a => 'rgba(' + col + ',' + a + ')', font = n => 'bold ' + Math.round(n * u) + 'px "Share Tech Mono",monospace';
+  const brk = (x, y, r, q) => { g.beginPath(); for (const [ax, ay] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const cx = x + ax * r, cy = y + ay * r; g.moveTo(cx, cy - ay * q); g.lineTo(cx, cy); g.lineTo(cx - ax * q, cy); } g.stroke(); };
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(scanBake(), 0, 0, W, H);
   if (d.fail) { // the power is out: static
     g.fillStyle = 'rgba(0,0,0,.62)'; g.fillRect(0, 0, W, H);
@@ -8280,13 +8368,22 @@ function scanMapDraw(d, t, p, done, now) {
     gr.addColorStop(0, rgb(0)); gr.addColorStop(1, rgb(.3)); g.fillStyle = gr; g.fillRect(bx - tw, 0, tw, H);
     g.fillStyle = rgb(.95); g.fillRect(bx - 1.5 * u, 0, 3 * u, H);
   }
-  g.strokeStyle = 'rgba(255,90,90,.75)'; g.lineWidth = 1.5 * u; // cameras that are down
-  for (const c of d.dark) { const x = c.x * k, y = c.y * k, r = 3.5 * u; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }
   const range = d.range * k;
-  for (let i = 0; i < d.cams.length; i++) { // the working ones light up as the sweep reaches them
+  for (const c of d.dark) { // cameras that are down: an X, and the blind spot they leave
+    const x = c.x * k, y = c.y * k, r = 3.5 * u;
+    g.fillStyle = 'rgba(255,60,60,.09)'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, range, c.angle - d.cone, c.angle + d.cone); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,90,90,.8)'; g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke();
+  }
+  for (let i = 0; i < d.cams.length; i++) { // the working ones light up (and ping) as the sweep reaches them
     const c = d.cams[i], x = c.x * k, y = c.y * k, on = t >= d.ti[i], fl = on ? Math.max(0, 1 - (t - d.ti[i]) / 600) : 0, hot = d.per[i].length > 0;
     if (on) { g.fillStyle = hot ? 'rgba(255,70,70,' + (.14 + .3 * fl) + ')' : rgb(.07 + .3 * fl); g.beginPath(); g.moveTo(x, y); g.arc(x, y, range, c.angle - d.cone, c.angle + d.cone); g.closePath(); g.fill(); }
+    if (fl > 0) { g.strokeStyle = hot ? 'rgba(255,90,90,' + (fl * .7).toFixed(2) + ')' : rgb((fl * .6).toFixed(2)); g.lineWidth = 1.2 * u; g.beginPath(); g.arc(x, y, (3 + (1 - fl) * 16) * u, 0, TAU); g.stroke(); }
     g.fillStyle = !on ? rgb(.35) : hot ? '#ff5050' : rgb(1); g.beginPath(); g.arc(x, y, (2.6 + 2.4 * fl) * u, 0, TAU); g.fill();
+  }
+  if (done && !P.dead) { // rings around you: 10 and 25 metres
+    const x = P.x * k, y = P.y * k; g.setLineDash([4 * u, 4 * u]); g.lineWidth = u; g.font = font(9); g.textAlign = 'center';
+    for (const m of [10, 25]) { const r = m * TS * k; g.strokeStyle = 'rgba(255,210,63,.32)'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.fillStyle = 'rgba(255,210,63,.65)'; g.fillText(m + 'm', x, y - r - 3 * u > 12 * u ? y - r - 3 * u : y + r + 11 * u); }
+    g.setLineDash([]);
   }
   g.textAlign = 'left'; g.font = font(11);
   for (let j = 0; j < d.hit.length; j++) { // the contacts: the camera locks on, then a blip that follows him
@@ -8294,11 +8391,18 @@ function scanMapDraw(d, t, p, done, now) {
     const o = d.hit[j], c = d.cams[ci], since = t - d.ti[ci], alive = o.state === 'ok', x = (alive ? o.x : d.at[j].x) * k, y = (alive ? o.y : d.at[j].y) * k;
     if (since < 900) { g.strokeStyle = 'rgba(255,80,80,' + (1 - since / 900).toFixed(2) + ')'; g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(c.x * k, c.y * k); g.lineTo(x, y); g.stroke(); }
     if (alive) {
-      const ph = (now / 1100 + j * .27) % 1;
+      const ph = (now / 1100 + j * .27) % 1, sp = Math.hypot(o.vx || 0, o.vy || 0);
       g.strokeStyle = 'rgba(255,70,70,' + (1 - ph).toFixed(2) + ')'; g.lineWidth = 2 * u; g.beginPath(); g.arc(x, y, (4 + 16 * ph) * u, 0, TAU); g.stroke();
+      if (sp > 12) { // which way he's heading
+        const a = Math.atan2(o.vy, o.vx), ca = Math.cos(a), sa = Math.sin(a), x0 = x + ca * 7 * u, y0 = y + sa * 7 * u, x1 = x + ca * 20 * u, y1 = y + sa * 20 * u;
+        g.strokeStyle = '#ff8a8a'; g.lineWidth = 1.6 * u; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1);
+        g.moveTo(x1 - Math.cos(a - .5) * 5 * u, y1 - Math.sin(a - .5) * 5 * u); g.lineTo(x1, y1); g.lineTo(x1 - Math.cos(a + .5) * 5 * u, y1 - Math.sin(a + .5) * 5 * u); g.stroke();
+      }
       g.fillStyle = '#ff3b3b'; g.beginPath(); g.arc(x, y, 4 * u, 0, TAU); g.fill();
-      g.fillStyle = '#ffd0d0'; g.fillText(String(j + 1), x + 7 * u, y - 6 * u);
+      g.fillStyle = '#ffd0d0'; g.fillText(String(j + 1) + (done && o.name ? ' ' + o.name : ''), x + 7 * u, y - 6 * u);
     } else { const r = 4 * u; g.strokeStyle = 'rgba(180,180,180,.8)'; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }
+    if (since < 420) { const e = 1 - Math.pow(1 - since / 420, 3); g.strokeStyle = 'rgba(255,90,90,' + (1 - .4 * e).toFixed(2) + ')'; g.lineWidth = 2 * u; brk(x, y, (28 - 18 * e) * u, 6 * u); } // lock-on: brackets snap onto him
+    if (since < 800) { g.fillStyle = 'rgba(255,130,130,' + (1 - since / 800).toFixed(2) + ')'; g.font = font(10); g.textAlign = 'center'; g.fillText('LOCK', x, y - 22 * u); g.textAlign = 'left'; g.font = font(11); }
   }
   if (!P.dead) { const x = P.x * k, y = P.y * k; g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(x, y, 4 * u, 0, TAU); g.fill(); g.fillText('YOU', x + 7 * u, y + 4 * u); }
 }
