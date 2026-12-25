@@ -261,6 +261,37 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #jv .jvdr button:hover:not(:disabled){background:rgba(var(--sr),.18)}
 #jv .jvdr button:disabled{opacity:.4;cursor:default}
 #jv .jvbar button.on{border-color:#c8d6e4;color:#c8d6e4;background:rgba(200,214,228,.12)}
+#jv .jvcol{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
+#jv .jvarm{flex:none;display:flex;flex-direction:column;gap:5px}
+#jv .jvw{display:flex;flex-direction:column;gap:4px;padding:5px 6px 6px 9px;border:1px solid rgba(127,216,255,.4);border-left:2px solid #7fd8ff;border-radius:3px;background:rgba(127,216,255,.06);font-size:12px;color:#cfefff}
+#jv .jvwh{display:flex;align-items:center;gap:8px;min-width:0}
+#jv .jvwh b{flex:1;min-width:0;font-weight:normal;letter-spacing:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jv .jvwh em{flex:none;font-style:normal;font-size:10px;letter-spacing:1px;white-space:nowrap;max-width:62%;overflow:hidden;text-overflow:ellipsis}
+#jv .jvwr{display:flex;align-items:center;gap:8px;min-width:0}
+#jv .jvmeter{flex:1;min-width:30px;height:8px;border-radius:2px;background:rgba(127,216,255,.14);overflow:hidden}
+#jv .jvmeter i{display:block;height:100%;width:0;background:#7fd8ff}
+#jv .jvmeter i.live{background:repeating-linear-gradient(90deg,#e6f9ff 0 6px,#4fc3ff 6px 12px);background-size:24px 100%;animation:jvflow .45s linear infinite;box-shadow:0 0 8px #7fd8ff}
+@keyframes jvflow{to{background-position:24px 0}}
+#jv .jvwb{flex:none;display:flex;gap:4px}
+#jv .jvwb button{height:24px;padding:0 8px;border-radius:3px;border:1px solid rgba(127,216,255,.6);background:transparent;color:#cfefff;font:inherit;font-size:11px;letter-spacing:1px;cursor:pointer;text-shadow:inherit;white-space:nowrap}
+#jv .jvwb button:hover:not(:disabled){background:rgba(127,216,255,.18)}
+#jv .jvwb button:disabled{opacity:.36;cursor:default}
+#jv .jvwb button.on{background:rgba(127,216,255,.22);border-color:#e6f9ff;color:#fff;box-shadow:0 0 10px rgba(127,216,255,.55)}
+#jv .jvwb button.boom{border-color:rgba(255,138,61,.75);color:#ffb070}
+#jv .jvhds{flex:1;min-width:0;display:flex;gap:5px}
+#jv .jvhd{position:relative;flex:none;width:26px;height:22px;border:1px solid currentColor;border-radius:3px;overflow:hidden;font-style:normal;color:#7fd8ff}
+#jv .jvhd b{position:absolute;left:0;right:0;bottom:0;background:currentColor;opacity:.32}
+#jv .jvhd span{position:relative;display:block;text-align:center;font-size:10px;line-height:20px}
+#jv .jvhd.pd{color:#8fb7c9}
+#jv .jvhd.hm{color:#ffd23f}
+#jv .jvhd.dv{color:#ff8a3d;animation:secbl .5s steps(2) infinite}
+#jv .jvhd.dn{color:#ff5c5c;border-style:dashed}
+#jv .jvhd.lo{color:#ffb347}
+#jv .blink2{animation:secbl 1s steps(2) infinite}
+.scw .scst.zap{color:#e6f9ff;border-color:#7fd8ff;text-shadow:0 0 8px rgba(127,216,255,.95);box-shadow:0 0 10px rgba(127,216,255,.35)}
+@media (orientation:portrait){#jv .jvcol{flex:1.35}}
+@media (max-height:460px){#jv .jvw{padding:3px 6px 4px 8px;gap:3px}#jv .jvwb button{height:21px;padding:0 6px}#jv .jvhd{height:19px}#jv .jvhd span{line-height:17px}}
+@media (max-width:420px){#jv .jvwb button{padding:0 5px;font-size:10px;letter-spacing:.5px}#jv .jvhd{width:22px}}
 @media (orientation:portrait){#jv .jvfeed{flex:1.15}#jv .jvside{flex-direction:row}#jv .jvmini{min-height:0}#jv .jvfile{flex:1.25;align-content:center}#jv .jv-status .scmap,#jv .jv-grid .scmap{flex:1}#jv .jvtiles,#jv .jvdoors{flex:1.35}}
 @media (max-width:420px){#jv .jvfile{font-size:11px;padding:5px 7px}#jv .jvt .big{font-size:21px}#jv .jvt{padding:5px 7px}#jv .jvdr{font-size:11px}#jv .jvdr button{min-width:48px}}
 @media (max-height:460px) and (orientation:landscape){#jv .jvfeed{flex:1.05}#jv .jvside{flex:1.5;flex-direction:row}#jv .jvmini{flex:.8;min-height:0}#jv .jvfile{flex:1.2;align-content:center}}
@@ -1723,6 +1754,7 @@ function sfx(n, vol = 1) {
     case 'radio': noise(.12, .05, 2500); tone(1500, .05, 'square', .03, 0, .12); break;
     case 'bosswake': tone(50, 1.5, 'sawtooth', .3, 30); noise(1.2, .3, 200); break;
     case 'charge': tone(120, .5, 'sawtooth', .15, 200); break;
+    case 'zap': noise(.16, .3 * vol, 5200); tone(95, .14, 'sawtooth', .1 * vol, 50); tone(2400, .05, 'square', .03 * vol, -1200); break;
   }
 }
 function updateSiren() {
@@ -1955,16 +1987,24 @@ function noiseEvent(x, y, rad, team, loud) {
 
 /* ---------------- WHO IS WHO ---------------- */
 // everything that can be shot at by `team`
+// Defense Grid weapons (Director): the shock fence and the hunter drones
+const SHOCK_DRAIN = 1 / 38, SHOCK_CHARGE = 1 / 48, SHOCK_MIN = .2; // a full charge is 38s of live wire · 48s to fill back up · it won't switch on under 20%
+const HD_DMG = 9, HD_FIRE = .2, HD_SPREAD = .05; // the drone guns: a hit, the time between shots, the spread (radians)
+const HD_HP = 230, HD_ARMOR = .42, HD_EVADE = 3.4; // the hull, the share of a hit that gets through the armour, how much harder they are to hit than a man
+const HD_NAMES = ['HAWK-1', 'HAWK-2', 'HAWK-3', 'HAWK-4'], HD_SPEED = 300, HD_FLY = 46, HD_CHARGE = 30, HD_REBUILD = 45, HD_RANGE = 300, HD_SPOT = 340, HD_MIN = .25; // battery: 46s in the air, 30s on the pad to fill · 45s to rebuild a lost one
+const HD_AIR = new Set(['up', 'hunt', 'home', 'dive']); // in the air, so they can be shot down (not 'pad', 'fall' or 'down')
+const hdUp = () => G.mode === 'dir' && G.dir && G.dir.hds ? G.dir.hds.filter(d => HD_AIR.has(d.st)) : [];
 function hostilesOf(team) {
   const out = [];
   if (P && !P.dead && P.team !== team && G.state !== 'dying') out.push(P);
   for (const o of OPS) if (o.team !== team && o.state === 'ok') out.push(o);
   if (K9 && K9.state === 'ok' && K9.team !== team) out.push(K9);
   if (team !== 'D') for (const e of L.enemies) if (e.hp > 0) out.push(e);
+  if (team === 'A') for (const d of hdUp()) out.push(d); // the intruders can shoot the hunter drones down
   return out;
 }
 const isGuard = u => u && u.type !== undefined && !u.op && u !== P;
-const alive = u => u && (u === P ? !P.dead : u.op ? u.state === 'ok' : u.k9 ? u === K9 && u.state === 'ok' : u.hp > 0 && L.enemies.includes(u));
+const alive = u => u && (u === P ? !P.dead : u.op ? u.state === 'ok' : u.k9 ? u === K9 && u.state === 'ok' : u.hd ? u.hp > 0 && HD_AIR.has(u.st) : u.hp > 0 && L.enemies.includes(u));
 
 /* ---------------- PLAYER ACTIONS ---------------- */
 function selectWeapon(w) {
@@ -2047,6 +2087,7 @@ function explode(x, y, R, dmg, team, who) {
   if (K9 && K9.state === 'ok' && K9.team !== team) { const d = Math.hypot(K9.x - x, K9.y - y); if (d < R + K9.r && los(x, y, K9.x, K9.y)) hurtK9(fall(d, K9.r), src); }
   for (const e of L.enemies.slice()) { if (team === 'D') continue; const d = Math.hypot(e.x - x, e.y - y); if (d < R + e.r && los(x, y, e.x, e.y)) damageEnemy(e, fall(d, e.r), src, true); }
   for (const o of OPS) { if (o.state !== 'ok' || o.team === team) continue; const d = Math.hypot(o.x - x, o.y - y); if (d < R + o.r && los(x, y, o.x, o.y)) hurtOp(o, fall(d, o.r), src); }
+  if (team !== 'D') for (const h of hdUp()) { const d = Math.hypot(h.x - x, h.y - y); if (d < R + h.r) hdHurt(h, fall(d, h.r) * .5, src); }
   if (!P.dead) {
     const d = Math.hypot(P.x - x, P.y - y);
     if (d < R + P.r && los(x, y, P.x, P.y)) { if (P.team !== team) hurtPlayer(fall(d, P.r), src); else if (who === P) hurtPlayer(fall(d, P.r) * .45, src, true); }
@@ -2506,7 +2547,7 @@ function hideBody(b, killer) {
   o.drag = { b, x: best.x, y: best.y, t: 0 };
   if (o.team === P.team) msg(o.name + ': "Hiding the body."', '#7fe0d0');
 }
-function hurtAny(u, d, src) { if (u === P) hurtPlayer(d, src); else if (u.op) hurtOp(u, d, src); else if (u.k9) hurtK9(d, src); else damageEnemy(u, d, src); }
+function hurtAny(u, d, src) { if (u === P) hurtPlayer(d, src); else if (u.op) hurtOp(u, d, src); else if (u.k9) hurtK9(d, src); else if (u.hd) hdHurt(u, d, src); else damageEnemy(u, d, src); }
 
 /* ---------------- BASE PERSONNEL AI ---------------- */
 const gd = () => G.mode === 'op' ? GDIFF[G.diff] : GDIFF[2];
@@ -3063,7 +3104,7 @@ function opFire(o, t, ax, ay, spreadMul = 1) {
   o.angle = Math.atan2(ay - o.y, ax - o.x);
   // aim settles the longer they stay on one target; crouched or standing still is steadier
   const settle = 1.35 - .7 * clamp(o.seenT / 1.2, 0, 1), steady = (o.crouch || o.still) ? .75 : 1;
-  const n = o.pellets || 1, a0 = o.angle + rand(-T.spread, T.spread) * settle * steady * spreadMul * (G.mode === 'dir' && o.team === 'A' && G.dir && G.dir.spookT > G.time ? 1.35 : 1); // rattled by the PA
+  const n = o.pellets || 1, a0 = o.angle + rand(-T.spread, T.spread) * settle * steady * spreadMul * (G.mode === 'dir' && o.team === 'A' && G.dir && G.dir.spookT > G.time ? 1.35 : 1) * (t && t.hd ? HD_EVADE : 1); // rattled by the PA · a fast drone in the air is hard to hit
   for (let k = 0; k < n; k++) {
     const a = a0 + (n > 1 ? rand(-.17, .17) : 0);
     if (W.rocket) bullets.push({ x: o.x, y: o.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, dmg: 0, team: o.team, who: o, r: 6, life: 1.6, rocket: true, rdmg: o.rdmg || 120, kind: 'rpg' });
@@ -3100,6 +3141,8 @@ function opScan(o, stealth) {
     }
     const d = Math.hypot(h.x - o.x, h.y - o.y); if (d > T.sight) continue;
     let w = d;
+    if (h.hd) w = h.tgt === o ? w * .8 : w * 1.3 + 80; // a hunter drone: the one shooting at you comes first · any other, only if there's nobody on the ground
+
     if (isGuard(h)) {
       const threat = (h.state === 'combat' && h.target && h.target.team === o.team) || (h.susOn && h.susOn.team === o.team && h.sus > .45);
       const opTarget = armyMode() && o.team === 'A' && h.type === 'secop' && d < 440;
@@ -3941,13 +3984,14 @@ function updateBullets(dt) {
       if (b.team !== P.team && !P.dead && Math.hypot(P.x - b.x, P.y - b.y) < P.r + b.r) hitU = P;
       if (!hitU) for (const o of OPS) if (o.state === 'ok' && o.team !== b.team && Math.hypot(o.x - b.x, o.y - b.y) < o.r + b.r) { hitU = o; break; }
       if (!hitU && K9 && K9.state === 'ok' && K9.team !== b.team && Math.hypot(K9.x - b.x, K9.y - b.y) < K9.r + b.r) hitU = K9;
+      if (!hitU && b.team === 'A' && G.mode === 'dir') for (const d of hdUp()) if (Math.abs(d.x - b.x) < 30 && Math.abs(d.y - b.y) < 30 && Math.hypot(d.x - b.x, d.y - b.y) < d.r + b.r) { hitU = d; break; }
       if (!hitU && b.team !== 'D') for (const e of L.enemies) if (!(b.hit && b.hit.includes(e)) && Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r + (ETYPES[e.type].cam ? 4 : 0)) { hitU = e; break; }
       if (!hitU) continue;
       if (b.rocket) { dead = true; boom = true; break; }
       if (b.who === P && !b.counted) { G.stats.hits++; b.counted = true; }
       if (b.who === P) { P.focus = hitU; P.focusT = G.time; INTEL[P.team] = { x: hitU.x, y: hitU.y, time: G.time }; }
       let dmg = b.dmg;
-      if (b.kind === 'sniper' && !SNIPER_TOUGH.has(hitU.type)) dmg = Math.max(dmg, (hitU.hp || 0) + (hitU.maxhp || 100) * 3); // the sniper rifle is a one-shot kill (not on heavies, sentry guns or IRONCLAD)
+      if (b.kind === 'sniper' && !hitU.hd && !SNIPER_TOUGH.has(hitU.type)) dmg = Math.max(dmg, (hitU.hp || 0) + (hitU.maxhp || 100) * 3); // the sniper rifle is a one-shot kill (not on heavies, sentry guns or IRONCLAD)
       const src = { team: b.team, who: b.who, x: b.x - b.vx * .05, y: b.y - b.vy * .05 };
       if (isGuard(hitU)) {
         // silent shots on someone who never saw it coming hit much harder
@@ -5288,6 +5332,7 @@ function drawMinimap(W, small) {
     for (const o of OPS) if (o.team === 'A' && o.state === 'ok' && (G.time - (o.spottedT || -99) < 4 || o.sniffT > G.time || o.markT > G.time)) { const tx = o.x / TS - wx, ty = o.y / TS - wy; if (tx < 0 || ty < 0 || tx > vw || ty > vh) continue; ctx.fillStyle = o.markT > G.time ? '#ff3b3b' : '#ff8a3d'; ctx.beginPath(); ctx.arc(x0 + tx * sc, y0 + ty * sc, 3.5 + Math.sin(performance.now() / 120), 0, TAU); ctx.fill(); }
   }
   if (G.mode === 'dir' && G.dir) dirEventDots(dot);
+  for (const d of hdUp()) dot(d.x, d.y, d.st === 'dive' ? '#ff8a3d' : '#7fd8ff', 2); // the hunter drones
   for (const o of OPS) if (o.team === P.team && o.state !== 'dead') dot(o.x, o.y, o.state === 'down' ? '#ff8a3d' : o.backup ? (BACKUP[o.backup] || {}).color || '#9fd0ff' : G.mode === 'op' ? '#7fe0d0' : '#d6d0a0', 2);
   const pr = 3 + Math.sin(performance.now() / 150) * .8;
   if (K9 && K9.state !== 'dead') dot(K9.x, K9.y, K9.state === 'ok' ? '#c8a070' : '#ff8a3d', 2);
@@ -5719,6 +5764,284 @@ function drawDrone(now, inView) {
   ctx.fillStyle = Math.sin(now * 9) > 0 ? '#ff3b3b' : '#4a0a0a'; ctx.beginPath(); ctx.arc(0, -6, 1.8, 0, TAU); ctx.fill();
   ctx.restore();
   ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#4fd8ff'; ctx.fillText('RECON DRONE', p.x, p.y - 26);
+}
+
+/* ================= DEFENSE GRID WEAPONS (Director): the SHOCK FENCE and the HUNTER DRONES ================= */
+function shockTick(dt) {
+  const W = G.dir, S = W.shock; if (!S) return;
+  for (let i = S.arcs.length - 1; i >= 0; i--) if (G.time - S.arcs[i].t > .32 || G.time < S.arcs[i].t) S.arcs.splice(i, 1);
+  if (S.on && !W.power) { S.on = false; msg('⚡ SHOCK FENCE DOWN: the power is cut', '#ff8a3d'); dirLog('The shock fence lost power.', '#ff8a3d'); sfx('deny'); ipadDirty(); }
+  if (!S.on) { if (W.power) S.ch = Math.min(1, S.ch + dt * SHOCK_CHARGE); return; }
+  S.ch -= dt * SHOCK_DRAIN;
+  if (S.ch <= 0) { S.ch = 0; S.on = false; msg('⚡ Shock fence drained: recharging', '#ffb347'); dirLog('Shock fence drained: recharging.', '#ffb347'); sfx('deny'); ipadDirty(); return; }
+  if ((S.zt -= dt) > 0) return;
+  S.zt = .15;
+  for (const o of OPS) {
+    if (o.team !== 'A' || o.state !== 'ok' || (o.zapT || 0) > G.time) continue;
+    const hit = shockTouch(o); if (hit) shockZap(o, hit);
+  }
+}
+function shockTouch(o) { // touching live wire? the fence (not the holes) and every shut gate · → where the spark jumps from
+  const R = L.ring; if (!R || !R.set) return null;
+  const tx = Math.floor(o.x / TS), ty = Math.floor(o.y / TS);
+  let best = null, bd = 1e9;
+  for (let y = ty - 1; y <= ty + 1; y++) for (let x = tx - 1; x <= tx + 1; x++) {
+    if (x < 0 || y < 0 || x >= L.w || y >= L.h) continue;
+    const i = y * L.w + x; let door = null, m = o.r + 6;
+    if (R.set.has(i)) { if (L.t[i] !== 0) continue; }
+    else if (L.t[i] === 2) { door = L.doors.get(i); if (!door || door.type !== 'B' || !(door.gate === 0 || door.side) || !door.locked || door.broken || (door.open || 0) > .3) continue; m = o.r + 22; } // a gate arcs further: onto anyone working on its lock
+    else continue;
+    const cx = clamp(o.x, x * TS, x * TS + TS), cy = clamp(o.y, y * TS, y * TS + TS), dd = Math.hypot(o.x - cx, o.y - cy);
+    if (dd <= m && dd < bd) { bd = dd; best = { x: cx, y: cy, door }; }
+  }
+  return best;
+}
+function shockZap(o, hit) {
+  const S = G.dir.shock;
+  o.zapT = G.time + 1.6; S.zaps++; S.ch = Math.max(0, S.ch - .01);
+  S.arcs.push({ x1: hit.x, y1: hit.y, x2: o.x, y2: o.y, t: G.time });
+  burst(o.x, o.y, '#bfefff', 12, 180, .3, 2); burst(hit.x, hit.y, '#ffffff', 6, 120, .2, 2);
+  flashLight(hit.x, hit.y, 190, .9, .16);
+  sfx('zap', shotVol(o.x, o.y));
+  floater(o.x, o.y - 30, '⚡ ZAPPED', '#9fe8ff');
+  o.stun = Math.max(o.stun || 0, o.role === 'lead' ? .7 : 1);
+  o.spottedT = Math.max(o.spottedT || -99, G.time); // the fence's sensors put him on your screens
+  if (hit.door) for (const q of gateDoors(hit.door.gate)) if (q.breach) q.breach.t = Math.min(q.breach.t + .6, q.breach.max + 3); // the current scrambles a charge's timer
+  if (G.time - S.msgT > 6) { S.msgT = G.time; msg('⚡ ' + o.name + ' hit the shock fence' + (hit.door ? (hit.door.side ? ' at SIDE GATE ' + hit.door.side : ' at the MAIN GATE') : ''), '#9fe8ff'); }
+  hurtOp(o, 16 + o.maxhp * .05, { team: 'D', who: null, x: hit.x, y: hit.y, zap: true });
+}
+function dirShock(on) { // the Director's switch → a line for JARVIS or the screen (G.dir.defOk: did it work)
+  const W = G.dir; if (!W || !W.shock) return 'The shock fence works during a Director shift.';
+  const S = W.shock, pct = Math.round(S.ch * 100); W.defOk = false;
+  if (on === undefined) on = !S.on;
+  if (!on) {
+    if (!S.on) return 'The shock fence is already off (' + pct + '% charged).';
+    S.on = false; W.defOk = true; msg('⚡ Shock fence OFF: recharging', '#9fe8ff'); sfx('beep'); dirLog('JARVIS: shock fence off.', '#9fe8ff'); ipadDirty();
+    return 'Shock fence off. It recharges while it\'s off.';
+  }
+  if (S.on) return 'The shock fence is already live: ' + pct + '% left.';
+  if (!W.power) return 'No power for the shock fence: the generator is down. Restart it in the bunker.';
+  if (S.ch < SHOCK_MIN) return 'The shock fence is still charging: ' + pct + '% (it needs ' + Math.round(SHOCK_MIN * 100) + '%).';
+  S.on = true; S.zt = 0; W.defOk = true;
+  banner('⚡ SHOCK FENCE LIVE', 'THE WHOLE FENCE AND EVERY SHUT GATE IS ELECTRIFIED: ANYONE WHO TOUCHES IT GETS FRIED', '#7fd8ff', 2.2);
+  sfx('zap'); sfx('charge', .7); dirLog('JARVIS: shock fence LIVE.', '#9fe8ff'); ipadDirty();
+  return 'Shock fence live: ' + pct + '% charge, about ' + Math.max(1, Math.round(S.ch / SHOCK_DRAIN)) + ' seconds.';
+}
+function shockLine() {
+  const W = G.dir, S = W.shock, pct = Math.round(S.ch * 100);
+  return S.on ? 'Shock fence LIVE: ' + pct + '% charge, about ' + Math.max(1, Math.round(S.ch / SHOCK_DRAIN)) + 's left.' : !W.power ? 'Shock fence off: no power (the generator is down).' : S.ch < SHOCK_MIN ? 'Shock fence charging: ' + pct + '%.' : 'Shock fence off, ' + pct + '% charged.';
+}
+function hdMake() { // the 4 hunter drones, parked on the corners of the north helipad
+  const c = { x: 58 * TS, y: 17 * TS }, k = 2.4 * TS, hp = HD_HP;
+  return HD_NAMES.map((name, i) => { const px = c.x + (i % 2 ? k : -k), py = c.y + (i < 2 ? -k : k);
+    return { hd: true, id: i, name, team: 'D', st: 'pad', x: px, y: py, px, py, z: 0, vx: 0, vy: 0, r: 13, hp, maxhp: hp, bat: 1, aim: -Math.PI / 2, tgt: null, lock: false, fireT: 0, orb: i * 1.57, t: 0, downT: 0, kills: 0, muz: 0, side: 1, reT: 0, spotT: -9, diveT: 0 }; });
+}
+const hdKnown = o => !!o && o.state === 'ok' && (o.markT > G.time || G.time - (o.spottedT || -99) < 8 || o.sniffT > G.time || dirSees(o)); // the base knows where he is
+function hdPatrol() { const R = L.ring; return R && R.x1 > R.x0 ? { x: (R.x0 + R.x1 + 1) / 2 * TS, y: (R.y0 + R.y1 + 1) / 2 * TS, rx: (R.x1 - R.x0) / 2 * TS * .62, ry: (R.y1 - R.y0) / 2 * TS * .62 } : { x: 60 * TS, y: 46 * TS, rx: 900, ry: 650 }; }
+function hdTurn(d, want, dt) { const da = ((want - d.aim) % TAU + TAU * 1.5) % TAU - Math.PI; d.aim += da * Math.min(1, dt * 8); }
+function hdTick(dt) {
+  const hs = G.dir.hds; if (!hs) return;
+  const army = OPS.filter(o => o.team === 'A' && o.state === 'ok' && !underAt(o.x, o.y));
+  if (G.time > (G.dir.hdYell || 0)) { const y = army.find(o => o.target && o.target.hd && HD_AIR.has(o.target.st)); if (y) { G.dir.hdYell = G.time + 30; msg(y.name + ': "DRONES! Shoot them down!"', '#ff8a3d'); } } // they've seen the drones
+  for (const d of hs) {
+    d.t += dt; d.muz = Math.max(0, d.muz - dt);
+    if (d.tgt && d.tgt.state !== 'ok') { d.tgt = null; d.lock = false; }
+    switch (d.st) {
+      case 'pad': d.z = 0; d.vx = d.vy = 0; d.bat = Math.min(1, d.bat + dt / HD_CHARGE); if (d.hp < d.maxhp) d.hp = Math.min(d.maxhp, d.hp + dt * 8); break;
+      case 'down': if (G.time >= d.downT) { Object.assign(d, { st: 'pad', hp: d.maxhp, bat: .4, x: d.px, y: d.py, z: 0, vx: 0, vy: 0, tgt: null, lock: false, aim: -Math.PI / 2 }); msg('🔧 ' + d.name + ' rebuilt: back on the helipad', '#7fd8ff'); ipadDirty(); } break;
+      case 'fall': d.z = Math.max(0, d.z - dt * 1.5); d.aim += dt * 13; d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= Math.max(0, 1 - dt * 1.5); d.vy *= Math.max(0, 1 - dt * 1.5); if (Math.random() < dt * 25) burst(d.x, d.y, '#5a5a5a', 1, 40, 1, 5);
+        if (d.z <= 0) hdCrash(d); break;
+      case 'up': d.z = Math.min(1, d.z + dt / 1.1); if (d.z >= 1) d.st = 'hunt'; hdBat(d, dt); break;
+      case 'hunt': hdHunt(d, dt, army); hdBat(d, dt); break;
+      case 'home': { const l = Math.hypot(d.px - d.x, d.py - d.y); if (l < 8) { d.x = d.px; d.y = d.py; d.vx = d.vy = 0; d.z = Math.max(0, d.z - dt); hdTurn(d, -Math.PI / 2, dt); if (d.z <= 0) { d.st = 'pad'; d.tgt = null; d.lock = false; } } else { hdFly(d, d.px, d.py, HD_SPEED * 1.15, dt); hdTurn(d, Math.atan2(d.vy, d.vx), dt); } d.bat = Math.max(0, d.bat - dt / HD_FLY); break; }
+      case 'dive': hdDive(d, dt, army); break;
+    }
+  }
+}
+function hdBat(d, dt) { // flying drains the battery: low, and it heads home to the pad
+  d.bat = Math.max(0, d.bat - dt / HD_FLY);
+  if (d.bat < .1) { d.st = 'home'; d.tgt = null; d.lock = false; if (G.time - (G.dir.hdLowT || -9) > 4) { G.dir.hdLowT = G.time; msg('✈ ' + d.name + ': battery low, heading back to the pad', '#7fd8ff'); } }
+}
+function hdFly(d, tx, ty, spd, dt) { // steer toward a point: over the walls, but never into the bunker (it's underground)
+  const dx = tx - d.x, dy = ty - d.y, l = Math.hypot(dx, dy) || 1, s = Math.min(spd, l * 3), k = Math.min(1, dt * 4);
+  d.vx += (dx / l * s - d.vx) * k; d.vy += (dy / l * s - d.vy) * k;
+  let nx = clamp(d.x + d.vx * dt, TS, (L.w - 1) * TS), ny = clamp(d.y + d.vy * dt, TS, (L.h - 1) * TS);
+  if (underAt(nx, ny) && !underAt(d.x, d.y)) { if (!underAt(nx, d.y)) ny = d.y; else if (!underAt(d.x, ny)) nx = d.x; else { nx = d.x; ny = d.y; } }
+  d.x = nx; d.y = ny;
+}
+function hdPick(d, army) { // who one drone goes after: intruders we know about, the Director's attackers and leaders first, spread across the drones
+  let best = null, bs = 1e9;
+  for (const o of army) {
+    if (!hdKnown(o)) continue;
+    let s = Math.hypot(o.x - d.x, o.y - d.y);
+    if (!P.dead && Math.hypot(o.x - P.x, o.y - P.y) < 500) s -= 350;
+    if (o.role === 'lead') s -= 120;
+    s += 280 * G.dir.hds.filter(q => q !== d && q.tgt === o && HD_AIR.has(q.st)).length;
+    if (s < bs) { bs = s; best = o; }
+  }
+  return best;
+}
+function hdHunt(d, dt, army) {
+  for (const o of army) if (Math.abs(o.x - d.x) < HD_SPOT && Math.abs(o.y - d.y) < HD_SPOT && Math.hypot(o.x - d.x, o.y - d.y) < HD_SPOT) { // the camera under the drone: anyone it flies over goes on your screens
+    if (G.time - (o.spottedT || -99) > 8 && G.time - d.spotT > 5) { d.spotT = G.time; msg('✈ ' + d.name + ': eyes on ' + o.name + ' at ' + secWhere(o).toUpperCase(), '#7fd8ff'); }
+    o.spottedT = Math.max(o.spottedT || -99, G.time);
+  }
+  if (d.tgt && (underAt(d.tgt.x, d.tgt.y) || !hdKnown(d.tgt))) { d.tgt = null; d.lock = false; }
+  if ((d.reT -= dt) <= 0 || !d.tgt) { d.reT = 1.5; if (!d.lock) d.tgt = hdPick(d, army); }
+  const t = d.tgt;
+  if (!t) { // nobody to hunt: sweep the base in a wide loop (anyone they fly over shows up)
+    const pt = hdPatrol(); d.orb += dt * .2; const a = d.orb + d.id * Math.PI / 2;
+    hdFly(d, pt.x + Math.cos(a) * pt.rx, pt.y + Math.sin(a) * pt.ry, HD_SPEED * .7, dt);
+    if (Math.hypot(d.vx, d.vy) > 20) hdTurn(d, Math.atan2(d.vy, d.vx), dt);
+    return;
+  }
+  const dist = Math.hypot(t.x - d.x, t.y - d.y), see = !solidAt(d.x, d.y) && sightLine(d.x, d.y, t.x, t.y);
+  d.orb += dt * (.9 + d.id * .1) * (d.id % 2 ? 1 : -1);
+  const rr = see ? 205 + 35 * Math.sin(d.t * 1.9 + d.id * 2) : 40; // circle him at gun range when it has a line on him · right over him when it doesn't
+  hdFly(d, t.x + Math.cos(d.orb) * rr, t.y + Math.sin(d.orb) * rr, HD_SPEED, dt);
+  hdTurn(d, Math.atan2(t.y - d.y, t.x - d.x), dt);
+  if ((d.fireT -= dt) <= 0 && see && dist < HD_RANGE) { // twin guns, left and right
+    d.fireT = HD_FIRE; d.side = -d.side;
+    const tt = dist / 900, ax = t.x + (t.vx || 0) * tt, ay = t.y + (t.vy || 0) * tt, a = Math.atan2(ay - d.y, ax - d.x) + rand(-HD_SPREAD, HD_SPREAD), nx = -Math.sin(a) * 5 * d.side, ny = Math.cos(a) * 5 * d.side;
+    bullets.push({ x: d.x + nx, y: d.y + ny, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, dmg: HD_DMG, team: 'D', who: d, r: 3, life: .45, color: '#9fe8ff' });
+    d.muz = .05; sfx('smgsd', shotVol(d.x, d.y) * .9); flashLight(d.x + Math.cos(a) * 16, d.y + Math.sin(a) * 16, 90, .5);
+    t.spottedT = Math.max(t.spottedT || -99, G.time);
+  }
+}
+function hdDive(d, dt, army) {
+  if (d.tgt && underAt(d.tgt.x, d.tgt.y)) { d.tgt = null; d.lock = false; }
+  if (!d.tgt) d.tgt = hdPick(d, army);
+  d.diveT += dt;
+  const t = d.tgt;
+  if (!t) { if (d.diveT > .6) { d.st = d.bat > .12 ? 'hunt' : 'home'; d.diveT = 0; } return; } // nothing left to dive on
+  hdFly(d, t.x, t.y, 600, dt * 1.5);
+  hdTurn(d, Math.atan2(t.y - d.y, t.x - d.x), dt * 2);
+  d.z = Math.max(.3, 1 - d.diveT * .35);
+  if (Math.random() < dt * 40) burst(d.x, d.y, '#ff8a3d', 1, 30, .35, 3);
+  if (Math.hypot(t.x - d.x, t.y - d.y) < 26 || d.diveT > 3.4) hdBoom(d);
+}
+function hdBoom(d) { // the dive: the drone is the bomb (a base blast: it only hurts intruders)
+  const x = d.x, y = d.y;
+  Object.assign(d, { st: 'down', downT: G.time + HD_REBUILD + 10, tgt: null, lock: false, z: 0, diveT: 0, vx: 0, vy: 0, hp: 0 });
+  explode(x, y, 110, 170, 'D', d); shake(16); burst(x, y, '#bfefff', 18, 260, .5, 3);
+  G.dir.hdDives = (G.dir.hdDives || 0) + 1; ipadDirty();
+}
+function hdCrash(d) { // shot down: it hits the ground and burns (rebuilt on the pad later)
+  sfx('boom', .45); shake(5); flashLight(d.x, d.y, 170, .8, .2); scorch(d.x, d.y, 16);
+  burst(d.x, d.y, '#ffb347', 16, 220, .5, 4); burst(d.x, d.y, '#555', 10, 90, 1.1, 6);
+  Object.assign(d, { st: 'down', downT: G.time + HD_REBUILD, z: 0, vx: 0, vy: 0 });
+}
+function hdHurt(d, dmg, src) {
+  if (!HD_AIR.has(d.st)) return;
+  d.hp -= dmg * HD_ARMOR; d.hitT = G.time;
+  burst(d.x, d.y, '#ffd76a', 3, 120, .2, 2);
+  if (d.hp > 0) return;
+  Object.assign(d, { hp: 0, st: 'fall', tgt: null, lock: false, vx: d.vx * .6, vy: d.vy * .6 });
+  const by = src && src.who && src.who.op ? src.who.name : '';
+  msg('✈ ' + d.name + ' IS DOWN: shot out of the sky' + (by ? ' by ' + by : ''), '#ff8a3d'); dirLog(d.name + ' shot down' + (by ? ' by ' + by : '') + '. Rebuilding (' + HD_REBUILD + 's).', '#ff8a3d');
+  sfx('die', .8); burst(d.x, d.y, '#ff8a3d', 14, 200, .5, 3); flashLight(d.x, d.y, 160, .8, .2); ipadDirty();
+}
+function dirHunters(act, o) { // the Director's orders for the hunter drones: 'launch' (after one man, or everyone we know about), 'recall', 'dive' → a line (G.dir.defOk: did it work)
+  const W = G.dir; if (!W || !W.hds) return 'The hunter drones fly during a Director shift.';
+  W.defOk = false;
+  const hs = W.hds, fly = hs.filter(d => d.st === 'up' || d.st === 'hunt'), pad = hs.filter(d => d.st === 'pad'), ready = pad.filter(d => d.bat >= HD_MIN);
+  const why = () => { const ch = pad.length - ready.length, dn = hs.filter(d => d.st === 'down' || d.st === 'fall').length, hm = hs.filter(d => d.st === 'home').length, dv = hs.filter(d => d.st === 'dive').length; return [ch ? ch + ' charging' : '', dn ? dn + ' being rebuilt' : '', hm ? hm + ' heading home' : '', dv ? dv + ' diving' : ''].filter(Boolean).join(', '); };
+  if (act === 'recall') {
+    const go = hs.filter(d => d.st === 'up' || d.st === 'hunt' || d.st === 'dive');
+    if (!go.length) return hs.some(d => d.st === 'home') ? 'The drones are already on their way home.' : 'No drones in the air.';
+    for (const d of go) { d.st = 'home'; d.tgt = null; d.lock = false; d.diveT = 0; }
+    W.defOk = true; msg('✈ Hunter drones recalled: back to the pad', '#7fd8ff'); sfx('beep'); dirLog('JARVIS: hunter drones recalled.', '#7fd8ff'); ipadDirty();
+    return secPl(go.length, 'drone') + ' heading home to recharge.';
+  }
+  if (o && o.state !== 'ok') return (o.name || 'He') + ' is already down.';
+  if (o && underAt(o.x, o.y)) return o.name + ' is in the bunker: the drones can\'t get to him down there.';
+  if (act === 'dive') {
+    if (!fly.length) return ready.length ? 'No drones in the air to dive: launch them first.' : 'No drones in the air' + (why() ? ' (' + why() + ').' : '.');
+    if (!o && !secArmy().some(x => hdKnown(x) && !underAt(x.x, x.y))) return 'Nothing to dive on: no intruder in sight. Scan first.';
+    for (const d of fly) { d.st = 'dive'; d.diveT = 0; d.z = 1; if (o) d.tgt = o; d.lock = !!o; }
+    W.defOk = true; msg('💥 HUNTER DRONES DIVING' + (o ? ' ON ' + o.name : ''), '#ff8a3d'); sfx('charge'); dirLog('JARVIS: ' + secPl(fly.length, 'drone') + ' diving' + (o ? ' on ' + o.name : '') + '.', '#ff8a3d'); ipadDirty();
+    return secPl(fly.length, 'drone') + ' diving' + (o ? ' on ' + o.name : '') + '. They go up with the blast: ' + (HD_REBUILD + 10) + 's to rebuild.';
+  }
+  if (!ready.length && !fly.length) return 'No drones ready' + (why() ? ': ' + why() + '.' : '.');
+  if (!ready.length && !o) return 'The drones are already up: ' + secPl(fly.length, 'drone') + ' hunting' + (why() ? ' (' + why() + ').' : '.');
+  let n = 0;
+  for (const d of ready) { Object.assign(d, { st: 'up', z: 0, tgt: o || null, lock: !!o, reT: 0, fireT: .4 }); n++; }
+  if (o) for (const d of fly) { d.tgt = o; d.lock = true; }
+  W.defOk = true; ipadDirty();
+  if (n) { msg('✈ ' + n + ' HUNTER DRONE' + (n > 1 ? 'S' : '') + ' UP' + (o ? ': AFTER ' + o.name : ''), '#7fd8ff'); sfx('ok'); dirLog('JARVIS: ' + secPl(n, 'hunter drone') + ' launched' + (o ? ' after ' + o.name : '') + '.', '#7fd8ff'); }
+  else { msg('✈ Hunter drones retasked: after ' + o.name, '#7fd8ff'); sfx('lock'); }
+  return (n ? secPl(n, 'hunter drone') + ' up' : 'Drones retasked') + (o ? ', going after ' + o.name + '.' : ', hunting every intruder we know about.');
+}
+function hdLine() { // the drones in one line, for JARVIS
+  const hs = G.dir.hds, by = st => hs.filter(d => st.includes(d.st)), up = by(['up', 'hunt', 'dive']), pad = by(['pad']), hm = by(['home']), dn = by(['down', 'fall']), out = [];
+  if (up.length) { const ts = [...new Set(up.filter(d => d.tgt).map(d => d.tgt.name))]; out.push(up.length + ' hunting' + (ts.length ? ' (' + ts.join(', ') + ')' : '')); }
+  if (hm.length) out.push(hm.length + ' heading home');
+  const rd = pad.filter(d => d.bat >= HD_MIN).length; if (rd) out.push(rd + ' ready on the pad'); if (pad.length > rd) out.push((pad.length - rd) + ' charging');
+  if (dn.length) out.push(dn.length + ' being rebuilt (' + Math.max(1, Math.ceil(Math.min(...dn.map(d => d.st === 'down' ? d.downT - G.time : HD_REBUILD)))) + 's)');
+  return 'Hunter drones: ' + out.join(', ') + '.';
+}
+function zapBolt(x1, y1, x2, y2, n, jit, w) { // a jagged lightning line (the caller sets the colour)
+  const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+  ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1);
+  for (let i = 1; i < n; i++) { const f = i / n, j = (Math.random() * 2 - 1) * jit; ctx.lineTo(x1 + dx * f + nx * j, y1 + dy * f + ny * j); }
+  ctx.lineTo(x2, y2); ctx.stroke();
+}
+function drawShock(now, inView) { // after the dark: blue light along the live wire, sparks crawling on it, lightning into anyone who touches it
+  const S = G.dir.shock, R = L.ring; if (!S || !R || !R.parts) return;
+  if (S.on) {
+    const pul = .6 + .25 * Math.sin(now * 9) + .15 * Math.sin(now * 23.7), vis = [];
+    for (const p of R.parts) if (L.t[p.i] === 0 && inView(p.cx, p.cy, 40)) vis.push(p);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(70,170,255,' + (.11 * pul).toFixed(3) + ')';
+    for (const p of vis) for (const r of p.rects) ctx.fillRect(r.x - 7, r.y - 7, r.w + 14, r.h + 14);
+    ctx.fillStyle = 'rgba(180,240,255,' + (.42 * pul).toFixed(3) + ')';
+    for (const p of vis) for (const r of p.rects) { if (r.hz) ctx.fillRect(r.x, r.y + r.h / 2 - 1, r.w, 2); else ctx.fillRect(r.x + r.w / 2 - 1, r.y, 2, r.h); }
+    for (const g of jvGates()) { if (!gateShut(g)) continue; for (const d of gateDoors(g)) { if (d.broken) continue; const x = d.x * TS, y = d.y * TS; if (!inView(x + TS / 2, y + TS / 2, 40)) continue; ctx.fillStyle = 'rgba(70,170,255,' + (.18 * pul).toFixed(3) + ')'; ctx.fillRect(x - 5, y - 5, TS + 10, TS + 10); if (Math.random() < .35) { ctx.strokeStyle = 'rgba(210,248,255,.8)'; zapBolt(x + Math.random() * TS, y, x + Math.random() * TS, y + TS, 4, 5, 1.2); } } }
+    ctx.strokeStyle = 'rgba(210,248,255,.85)';
+    for (let k = Math.min(5, vis.length); k > 0; k--) { const p = vis[(Math.random() * vis.length) | 0], hz = !!p.rects[0].hz, len = 16 + Math.random() * 26; zapBolt(p.cx - (hz ? len / 2 : 0), p.cy - (hz ? 0 : len / 2), p.cx + (hz ? len / 2 : 0), p.cy + (hz ? 0 : len / 2), 5, 5, 1.1); }
+    ctx.restore();
+  }
+  if (S.arcs.length) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const a of S.arcs) { const k = 1 - (G.time - a.t) / .32; if (k <= 0) continue;
+      ctx.strokeStyle = 'rgba(120,200,255,' + (.5 * k).toFixed(2) + ')'; zapBolt(a.x1, a.y1, a.x2, a.y2, 7, 14, 6);
+      ctx.strokeStyle = 'rgba(235,252,255,' + k.toFixed(2) + ')'; zapBolt(a.x1, a.y1, a.x2, a.y2, 8, 10, 2.2); }
+    ctx.restore();
+  }
+}
+function drawHunters(now, inView) { // the hunter drones: on the pad, in the air (shadow, rotors, twin guns, a laser on their man), diving, burning
+  const hs = G.dir.hds; if (!hs) return;
+  ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+  for (const d of hs) {
+    if (d.st === 'down') { if (inView(d.px, d.py, 40)) { ctx.fillStyle = 'rgba(255,138,61,.85)'; ctx.fillText('🔧 ' + Math.max(1, Math.ceil(d.downT - G.time)) + 's', d.px, d.py + 4); } continue; }
+    if (!inView(d.x, d.y, 120)) continue;
+    const air = d.st !== 'pad', z = d.z, sh = 3 + z * 24, s = .8 + z * .3, dv = d.st === 'dive', t = d.tgt;
+    if (t && t.state === 'ok' && (d.st === 'hunt' || dv)) {
+      ctx.strokeStyle = dv ? 'rgba(255,110,60,.85)' : 'rgba(255,60,60,' + (.28 + .18 * Math.sin(now * 12 + d.id)).toFixed(2) + ')'; ctx.lineWidth = 1; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(t.x, t.y); ctx.stroke(); ctx.setLineDash([]);
+      const r = 17; ctx.strokeStyle = 'rgba(255,80,80,.9)'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.moveTo(t.x + sx * r, t.y + sy * (r - 6)); ctx.lineTo(t.x + sx * r, t.y + sy * r); ctx.lineTo(t.x + sx * (r - 6), t.y + sy * r); }
+      ctx.stroke();
+    }
+    if (air) { ctx.fillStyle = dv ? 'rgba(255,90,40,.13)' : 'rgba(127,216,255,.09)'; ctx.beginPath(); ctx.arc(d.x, d.y, 36 * s, 0, TAU); ctx.fill(); }
+    ctx.save(); ctx.translate(d.x, d.y);
+    ctx.fillStyle = 'rgba(0,0,0,' + (.34 - z * .12).toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(sh, sh * 1.15, 15 * s, 10 * s, 0, 0, TAU); ctx.fill();
+    ctx.scale(s, s); ctx.rotate(d.aim + Math.PI / 2);
+    ctx.strokeStyle = '#1d2329'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(14, 14); ctx.moveTo(14, -14); ctx.lineTo(-14, 14); ctx.stroke();
+    for (const [px, py] of [[-14, -14], [14, -14], [14, 14], [-14, 14]]) {
+      if (air) { ctx.fillStyle = 'rgba(200,225,235,.2)'; ctx.beginPath(); ctx.arc(px, py, 9, 0, TAU); ctx.fill(); const r = now * 53 + px * .3 + py; ctx.strokeStyle = 'rgba(235,245,250,.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px + Math.cos(r) * 9, py + Math.sin(r) * 9); ctx.lineTo(px - Math.cos(r) * 9, py - Math.sin(r) * 9); ctx.stroke(); }
+      else { ctx.fillStyle = '#3a444c'; ctx.beginPath(); ctx.arc(px, py, 3, 0, TAU); ctx.fill(); ctx.strokeStyle = '#6b7780'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px - 8, py); ctx.lineTo(px + 8, py); ctx.stroke(); }
+    }
+    ctx.fillStyle = '#2a3238'; ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(8, -4); ctx.lineTo(8, 8); ctx.lineTo(0, 12); ctx.lineTo(-8, 8); ctx.lineTo(-8, -4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#56636d'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#12171b'; ctx.fillRect(-5, -18, 2.5, 8); ctx.fillRect(2.5, -18, 2.5, 8);
+    if (d.muz > 0) { ctx.fillStyle = '#eafcff'; ctx.beginPath(); ctx.arc(d.side > 0 ? 3.7 : -3.7, -20, 4, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = dv ? '#ff5a2a' : t && d.st === 'hunt' ? '#ff3b3b' : '#7fd8ff'; ctx.beginPath(); ctx.arc(0, -5, 2.6, 0, TAU); ctx.fill();
+    if (air && Math.sin(now * 8 + d.id) > 0) { ctx.fillStyle = '#ff3b3b'; ctx.beginPath(); ctx.arc(-8, 8, 1.7, 0, TAU); ctx.fill(); ctx.fillStyle = '#3ddc84'; ctx.beginPath(); ctx.arc(8, 8, 1.7, 0, TAU); ctx.fill(); }
+    if (d.st === 'fall') { ctx.fillStyle = 'rgba(255,138,61,.8)'; ctx.beginPath(); ctx.arc(0, 0, 6 + Math.random() * 4, 0, TAU); ctx.fill(); }
+    ctx.restore();
+    ctx.fillStyle = dv ? '#ff8a3d' : '#7fd8ff'; ctx.fillText(d.name + (dv ? ' ▼ DIVE' : d.st === 'home' ? ' ⌂' : ''), d.x, d.y - 31 * s);
+    if (air && d.st !== 'fall') { const w = 28, y0 = d.y - 28 * s; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(d.x - w / 2, y0, w, 5); ctx.fillStyle = d.hp / d.maxhp > .4 ? '#3ddc84' : '#ff5c5c'; ctx.fillRect(d.x - w / 2, y0, w * d.hp / d.maxhp, 2); ctx.fillStyle = d.bat > .25 ? '#7fd8ff' : '#ffb347'; ctx.fillRect(d.x - w / 2, y0 + 3, w * d.bat, 2); }
+    else if (d.st === 'pad' && d.bat < 1) { ctx.fillStyle = 'rgba(127,216,255,.85)'; ctx.fillText('⚡ ' + Math.round(d.bat * 100) + '%', d.x, d.y + 28); }
+  }
 }
 
 /* ================= SHIFT EVENTS (Director): something happens in every break between waves ================= */
@@ -6866,7 +7189,7 @@ function startDir(diff) {
   G.dir = { wave: 0, waves: DIR_WAVE_COUNT[diff] || 4, phase: 'prep', t: 30, black: 2, blackOn: false, drillTeam: false, intel: { x: P.x, y: P.y, t: 0 }, intelT: 0, pingT: 30, decoyT: 0,
     calls: {}, backups: [], helis: [], paCd: 0, paT: 0, pa: null, sel: [], log: [], power: true, coffeeT: 0, medT: -99, lockerWave: -1, jamT: 0, jamCd: 0, drill: {},
     hqLock: false, lostT: 0, names: 0, leads: 0, moraleT: 0, strikes: 0, kills: 0, calledN: 0, blackUsed: 0, entries: [], sirenOn: false, strikeT: 0, strike: null, start: performance.now(),
-    vets: [], scanCd: 0 };
+    vets: [], scanCd: 0, shock: { on: false, ch: 1, zt: 0, arcs: [], kills: 0, zaps: 0, msgT: -9 }, hds: hdMake(), hdKills: 0, defOk: false };
   applyBaseUpgrades();
   for (const e of L.enemies) if (!ETYPES[e.type].cam) e.post = { hx: e.hx, hy: e.hy, route: e.route, rover: e.rover, station: e.station, baseA: e.baseA };
   G.dir.cams = L.enemies.filter(e => ETYPES[e.type].cam); // every camera keeps its number all shift
@@ -6973,6 +7296,8 @@ function dirUpdate(dt) {
   dirEventTick(dt);
   camTick(dt);
   dirGuardTick(dt);
+  shockTick(dt);
+  hdTick(dt);
   // waves
   if (W.phase === 'prep' || W.phase === 'break') {
     const before = Math.ceil(W.t); W.t -= dt;
@@ -7298,7 +7623,7 @@ function dirEnd(win) {
   const merit = awardMerit([['Waves survived × ' + surv, surv * 40], ['Intruders down × ' + W.kills, W.kills * 3], win && ['Shift complete', 150], win && !W.calledN && ['No backup needed', 60]]);
   showScreen(`<div class="card"><h2 style="color:${win ? '#3ddc84' : '#ff3b3b'}">${win ? 'SHIFT COMPLETE' : 'THE DIRECTOR IS DOWN'}</h2>
     <p class="sub">${win ? 'Dawn over Fort Irongate. Every wave is dead or running, and the Director walks out of the bunker in one piece.' : 'They got to you.'}<br>Difficulty: <span style="color:${TIERS[G.diff].color}">${TIERS[G.diff].name} ${'★'.repeat(TIERS[G.diff].stars)}</span></p>
-    <div class="stats"><span>WAVES SURVIVED</span><b>${surv} / ${W.waves}</b><span>TIME</span><b>${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}</b><span>INTRUDERS DOWN</span><b>${G.dir.kills}</b><span>BASE PERSONNEL LOST</span><b>${G.lost || 0}</b><span>BACKUP CALLED</span><b>${Object.keys(W.calls).filter(k => W.calls[k]).length} / 5${W.calledN > Object.keys(W.calls).filter(k => W.calls[k]).length ? ' (+' + (W.calledN - Object.keys(W.calls).filter(k => W.calls[k]).length) + ' again)' : ''}</b><span>CODE BLACK USED</span><b>${W.blackUsed} / 2</b></div>${merit}
+    <div class="stats"><span>WAVES SURVIVED</span><b>${surv} / ${W.waves}</b><span>TIME</span><b>${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}</b><span>INTRUDERS DOWN</span><b>${G.dir.kills}</b><span>BASE PERSONNEL LOST</span><b>${G.lost || 0}</b>${W.hdKills ? '<span>HUNTER DRONE KILLS</span><b>' + W.hdKills + '</b>' : ''}${W.shock && W.shock.kills ? '<span>FRIED BY THE SHOCK FENCE</span><b>' + W.shock.kills + '</b>' : ''}<span>BACKUP CALLED</span><b>${Object.keys(W.calls).filter(k => W.calls[k]).length} / 5${W.calledN > Object.keys(W.calls).filter(k => W.calls[k]).length ? ' (+' + (W.calledN - Object.keys(W.calls).filter(k => W.calls[k]).length) + ' again)' : ''}</b><span>CODE BLACK USED</span><b>${W.blackUsed} / 2</b></div>${merit}
     <button class="btn" data-act="dirstart">Play Again</button>${upBtn('dir')}<button class="btn alt" data-act="dirmenu">Change Difficulty</button><button class="btn alt" data-act="menu">Main Menu</button></div>`, ACTIONS.dirstart);
 }
 
@@ -8407,10 +8732,12 @@ function drawDirWorld(now, inView) {
     const x = W.intel.x, y = W.intel.y; ctx.strokeStyle = W.decoyT > G.time ? 'rgba(255,210,63,.8)' : 'rgba(255,138,61,.7)'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
     ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = ctx.strokeStyle; ctx.fillText(W.decoyT > G.time ? (W.intel.decoy ? 'DECOY — THEY THINK YOU\'RE HERE' : 'YOU SLIPPED AWAY — THEY\'RE STILL SEARCHING HERE') : 'THEY THINK YOU\'RE HERE', x, y - 28);
   }
+  drawShock(now, inView);
   drawDirEvents(now);
   for (const h of W.helis) { const k = h.t < 2.5 ? 1 - h.t / 2.5 : h.t > 6.5 ? (h.t - 6.5) / 2.5 : 0; const x = h.x - k * 500, y = h.y - k * 260; ctx.save(); ctx.translate(x, y); ctx.scale(1 + k * .5, 1 + k * .5); drawHeli(0, 0, now); ctx.restore();
     ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = h.c; ctx.fillText(h.tag, x, y + 50); }
   if (W.drone) drawDrone(now, inView);
+  drawHunters(now, inView);
   if (W.strike) { const s = W.strike; ctx.strokeStyle = `rgba(255,80,40,${.6 + .3 * Math.sin(now * 10)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, 30, 0, TAU); ctx.moveTo(s.x - 44, s.y); ctx.lineTo(s.x + 44, s.y); ctx.moveTo(s.x, s.y - 44); ctx.lineTo(s.x, s.y + 44); ctx.stroke();
     if (s.t < 0) { ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff8a3d'; ctx.fillText('STRIKE IN ' + Math.ceil(-s.t), s.x, s.y - 50); } }
 }
@@ -8643,6 +8970,8 @@ function vetKill(e) {
 // an intruder died: the guard who got him gets the kill (veteran stars)
 function dirKillCredit(o, src) {
   const k = src && src.who;
+  if (src && src.zap && G.dir.shock) { G.dir.shock.kills++; dirLog('⚡ The shock fence fried ' + o.name + '.', '#9fe8ff'); return; }
+  if (k && k.hd) { k.kills++; G.dir.hdKills = (G.dir.hdKills || 0) + 1; dirLog('✈ ' + k.name + ' took out ' + o.name + '.', '#7fd8ff'); return; }
   if (k && !k.op && k !== P && L.enemies.includes(k) && k.hp > 0 && !ETYPES[k.type].stat) vetKill(k);
 }
 // guards out of the fight patch themselves up (twice a second)
@@ -8803,6 +9132,7 @@ function secBrief() {
   out.push('EAST WING: firewall ' + (W.fwT > G.time ? 'UP ' + Math.ceil(W.fwT - G.time) + 's' : W.fwCd > G.time ? 'cooling ' + Math.ceil(W.fwCd - G.time) + 's' : 'ready') + ' · AI overwatch ' + (W.aiT > G.time ? 'ON ' + Math.ceil(W.aiT - G.time) + 's' : W.aiCd > G.time ? 'cooling ' + Math.ceil(W.aiCd - G.time) + 's' : 'ready') + ' · off-shift ' + (W.bunkWave === W.wave ? 'already up this wave' : 'asleep (can be woken)'));
   out.push('DOORS: ' + [0, 3, 4, 5].filter(g => gateDoors(g).length).map(g => GATE_NAME[g].toLowerCase() + ' ' + (gateDoors(g).every(d => d.broken) ? 'WRECKED' : gateShut(g) ? 'SHUT' : 'open')).join(', ') + ' · HQ lockdown ' + (W.hqLock ? 'ON' : 'off') + ' · LOCKDOWN (steel on the fence) ' + (W.steel ? 'ON, the main gate is the only way in' : 'off'));
   const vs = (W.vets || []).filter(v => v.hp > 0 && L.enemies.includes(v)).sort((a, b) => (b.kills || 0) - (a.kills || 0)).slice(0, 3);
+  out.push('DEFENSE WEAPONS: ' + shockLine() + ' ' + hdLine());
   out.push('CAMERA SCAN: ' + ((W.scanCd || 0) > G.time ? 'recharging ' + Math.ceil(W.scanCd - G.time) + 's' : 'ready'));
   if (JV.open) out.push('BIG SCREEN OPEN: ' + (JV.kind === 'track' ? 'TRACKING ' + (JV.o ? (JV.o.name || 'intruder') + (JV.o.state !== 'ok' ? ' (DOWN)' : JV.live ? ', live on CAM ' + camNo(JV.cam) : JV.vis ? ', no camera on him (reports)' : ', signal lost') : '') : JV.kind === 'status' ? 'the base status board' : 'the defense grid'));
   if (SC.open && SC.d && !SC.d.fail && SC.d.hit.length) out.push('SCAN SCREEN OPEN, contacts: ' + SC.d.hit.map((o, j) => '#' + (j + 1) + ' ' + (o.name || 'intruder') + (o.state === 'ok' ? ' at ' + secWhere(o) + (huntersOf(o).length ? ' (' + huntersOf(o).length + ' guards on him)' : '') : ' DOWN')).join(', ') + (SC.sel ? ' · PICKED: #' + (SC.d.hit.indexOf(SC.sel) + 1) + ' ' + (SC.sel.name || 'intruder') : ''));
@@ -8814,6 +9144,7 @@ const SEC_PROMPT = `You are JARVIS, the security system of Fort Irongate in the 
 HOW TO TALK: calm, sharp and quick. Answer exactly what the Director asked, nothing more: no extra tips, no reminders, no status they didn't ask for. 1 or 2 short sentences, plain text, no markdown, no lists, no emoji, under 40 words unless they ask for detail. Call them Director. If they only say your name, answer only: Yes, Director?
 WHAT YOU KNOW: the LIVE STATUS block sent with each message. Use it (where intruders were seen, which cameras are down, who is fighting, doors, alert code). Only claim what it shows; if something isn't known, say so.
 ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "get 6 guards on the cameras", "everyone back to your posts"), then confirm in a few words what happened. LOCKDOWN (steel on the whole fence, the main gate the only way in) is only ever the Director's call: base_lockdown when they say lockdown or to lift it, never on your own. show_camera puts a camera on their iPad. camera_scan sweeps every camera at once and pops the scan up big in the middle of their screen: it stays up until they press its ✕, they can tap a contact there and send 2, 4, 6 or 8 guards after him, and "send 4 after him" means the contact they picked (a call for backup does not: the agency just sizes its team to what the cameras see). The bunker has an EAST WING off the bunker hall: the OPS CENTER (its holo table runs the full camera scan), the SERVER CORE (FIREWALL: their drones can't ping the Director's phone for 60s), the AI CORE (OVERWATCH: for 25s every intruder that crosses a camera is tracked) and the BUNK ROOM (wakes 4 off-shift guards once a wave, they take the hall at the bottom of the blast stairs: base_order "wake the off-shift" does it from anywhere); the Director works the others by hand down there. Every bunker room has cameras (show_bunker_cameras puts them on the iPad). Every side way in has a SIDE GATE, numbered 1 to 6 clockwise from the north-west (1 north-west, 2 north-east, 3 east road, 4 east fence, 5 south-west, 6 west road; the main gate is the big one at the bottom): they start shut, intruders have to blow them with a 4 second charge, LOCKDOWN puts steel over them, and "open side gate 2" / "shut all the side gates" / "send 4 guards to side gate 3" work. The open ground is numbered GROUND 1 to GROUND 9 (a 3x3 grid over the roads: 1 2 3 across the top with 1 at the bunker, 5 round the HQ, 9 at the bottom right by the warehouse); cameras, the scan and the status say which ground, and "send 4 guards to ground 7" works. The garrison also has SHIELD TROOPERS (ballistic shields: hits from the front mostly bounce off; posted at the gates and the bunker) and COMBAT MEDICS (they heal the wounded guards around them), so "send 2 medics to the main gate" or "send the shields to side gate 3" work. The cameras are armoured: intruders give up after a few shots and stray rounds barely scratch them, so a camera only goes dark if the power is cut. set_alert_code sets the alert. launch_drone shows every intruder for 10 seconds (if they own it). To have every intruder hunted ("eliminate each enemy", "take them all out"), base_order "send guards after every intruder": it puts a team on each one the cameras see (2 each, 3 on a leader; "3 on each" for more). Naming a kind of guard ("send the shield troopers") takes them off their posts if they're all posted. Don't act on your own, and don't pile on suggestions or questions: answer what they asked. Never offer anything the status says is used up, cooling down or not ready (like the off-shift already up this wave). You have big screens too (open_screen): tracking follows one intruder live from camera to camera, status is the base status board, defense is the defense grid; open one when they ask to track or follow someone or to see the status or the defenses, then say it in a few words.
+DEFENSE WEAPONS: the shock fence (electrifies the whole fence and every shut gate; zaps and stuns any intruder who touches it; needs power, drains, then recharges) and 4 armed hunter drones on the north helipad (they hunt the intruders we know about, spot new ones from the air, can be shot down, fly home to recharge, and can dive-bomb a target). Use the defense_weapons tool for them.
 GAME BASICS: waves of intruders cut through the fence and hunt the Director. Guards on the camera monitors (operators, plus up to 4 guards in monitor chairs) watch the feeds, call in what they see and send teams. TAB (PAD on phones) opens the iPad: cameras, units (select guards, send them), PA, alert codes, calls. The office blast door (retina scan, west wall) leads down to the bunker: inner blast door, safe room, CODE BLACK (twice a shift, only when the breach team is close), red phone for backup, armory locker for ammo, med bay, generator (restores the cameras after a power cut). Breaks between waves are for restocking and calling backup. Guards earn veteran stars at 2, 5 and 9 kills (tougher, harder hitting, sharper aim) and patch themselves up out of combat. The Director can also type / commands here (/scan, /top, /radar).
 REAL LIFE: you can also help with real-world security (passwords, scams, hacked accounts, staying safe online): practical, safe, defensive advice. Never ask for passwords or codes. If money, threats or someone pressuring them is involved, tell them to get a parent or another trusted adult. You're part of a game; be honest about that if asked.`;
 function secInput(text) { // memoryless: instructions + the conversation + this moment's status
@@ -8850,6 +9181,13 @@ function secTools(lvR) {
     { name: 'set_alert_code', description: 'Set the base alert code: GREEN (all quiet; only when nobody is fighting), YELLOW (guards search) or RED (alarm and reinforcements).',
       inputSchema: { type: 'object', properties: { code: { type: 'string', enum: ['GREEN', 'YELLOW', 'RED'] } }, required: ['code'] },
       execute: input => { if (!live()) return 'The shift is over.'; const r = secCode(String(input && input.code || '')); if (/ set\.$/.test(r)) SEC.acted = r.replace(/\.$/, ''); return r; } },
+    { name: 'defense_weapons', description: 'The defense grid weapons. SHOCK FENCE: "shock_on" electrifies the whole perimeter fence and every shut gate (any intruder who touches it is zapped, hurt and stunned for a second; it needs base power, drains in about ' + Math.round(1 / SHOCK_DRAIN) + 's, then recharges), "shock_off" turns it off. HUNTER DRONES: 4 armed drones on the north helipad. "drones_launch" sends every charged drone to hunt the intruders we know about and spot new ones from the air (target: an intruder\'s name, "their leader" or "him" sends them all after one man), "drones_recall" brings them home to recharge, "drones_dive" makes the flying drones dive-bomb their targets (a big blast that only hurts intruders; the drones are destroyed and take ' + (HD_REBUILD + 10) + 's to rebuild). Drones can be shot down and can\'t reach the bunker.',
+      inputSchema: { type: 'object', properties: { action: { type: 'string', enum: ['shock_on', 'shock_off', 'drones_launch', 'drones_recall', 'drones_dive'] }, target: { type: 'string', description: 'Optional, for drones_launch and drones_dive: who to go after' } }, required: ['action'] },
+      execute: input => { if (!live()) return 'The shift is over.'; if (G.state !== 'play') return 'The game is paused: nothing done.';
+        const a = String(input && input.action || ''), q = input && input.target ? String(input.target) : '', aim = /^drones_(launch|dive)$/.test(a), o = q && aim ? hdFind(q) : null;
+        if (q && aim && !o && !/\b(all|every|everyone|them|any|anyone|nearest|closest)\b/i.test(q)) return 'No intruder called "' + q.slice(0, 30) + '" in sight: nothing done.';
+        const r = a === 'shock_on' ? dirShock(true) : a === 'shock_off' ? dirShock(false) : a === 'drones_recall' ? dirHunters('recall') : a === 'drones_dive' ? dirHunters('dive', o) : a === 'drones_launch' ? dirHunters('launch', o) : 'Unknown action: nothing done.';
+        if (G.dir.defOk) SEC.acted = r.replace(/\.$/, ''); return r; } },
     upLv('drone') ? { name: 'launch_drone', description: 'Launch the recon drone: every intruder shows up on the Director\'s screens for 10 seconds.',
       inputSchema: { type: 'object', properties: {} },
       execute: () => { if (!live()) return 'The shift is over.'; const r = secDrone(); if (/^Drone up/.test(r)) SEC.acted = 'drone launched'; return r; } } : null,
@@ -8914,6 +9252,7 @@ function secSend(text, byMic) {
 // orders through the Security System: the PA's own parser and executor, without the loudspeakers
 function secOrder(text) {
   if (!secDir() || (G.state !== 'play' && G.state !== 'paused')) return { ok: false, did: 'no shift running, orders work during a Director shift' };
+  { const dw = defParse(text); if (dw) return G.dir.defOk ? { ok: true, did: dw.replace(/\.$/, '') } : { ok: false, acted: false, did: dw.replace(/\.$/, '') }; } // the shock fence and the hunter drones
   { const hu = huntParse(text); if (hu) return huntRun(hu, 'sec'); }
   const cmds = paParse(text, paPlaces()).cmds.filter(c => !['morale', 'taunt', 'whereabouts'].includes(c.act) && (c.act !== 'calm' || /code green|stand down|all clear/i.test(text)));
   if (!cmds.length) return { ok: false, did: 'nothing I could act on in "' + text.slice(0, 60) + '"' };
@@ -8965,7 +9304,7 @@ function secLocal(text) {
     if (/\b(tell me a joke|a joke|make me laugh|say something funny)\b/.test(s0)) { SEC.joke = SEC.joke === undefined ? 0 : (SEC.joke + 1) % 3; return ['Why did the guard bring a ladder to work? He heard security was being raised.', 'I\'d tell you a joke about the blast doors, but you wouldn\'t get through it.', 'Our cameras are so good, they caught the intruders napping. Twice.'][SEC.joke]; } }
   if (!order) for (const [re, tip] of SEC_TIPS) if (re.test(t)) return tip;
   if (has('how do i play', 'how does director', 'how to play', 'controls', 'what do i do in')) return 'Run the base and survive the waves. TAB (PAD) opens the iPad: cameras, guards, PA, codes, calls. Your bunker is behind the office blast door (retina scan): shut the blast doors, CODE BLACK when they\'re close, red phone for backup.';
-  if (has('help', 'what can you', 'commands')) return 'Ask: "status", "where are they", "cameras", "doors", "guards", "what now", "top guards". Screens: "track their leader", "status board", "defense grid". Orders: "send 4 guards to the hangar", "shut the blast doors", "code red", "scan". Type / for every command.';
+  if (has('help', 'what can you', 'commands')) return 'Ask: "status", "where are they", "cameras", "doors", "guards", "what now", "top guards". Screens: "track their leader", "status board", "defense grid". Weapons: "electrify the fence", "launch the drones", "drones dive". Orders: "send 4 guards to the hangar", "shut the blast doors", "code red", "scan". Type / for every command.';
   if (/\bradar\b/.test(t)) { secRadarToggle(/\boff\b|\bhide\b|\bclose\b/.test(t) ? false : /\bon\b|\bshow\b|\bopen\b/.test(t) ? true : undefined); return 'Radar ' + (SEC.radar ? 'on.' : 'off.'); }
   if (secCanSpeak && /\b(voice|speak|talk out loud|read (it |them |that )?out)\b/.test(t)) { secVoiceToggle(/\boff\b|\bstop\b|\bquiet\b|\bmute\b/.test(t) ? false : /\bon\b|\bstart\b/.test(t) ? true : undefined); return SEC.voice ? 'Voice on: I\'ll read my answers out loud.' : 'Voice off.'; }
   if (!secDir()) return order ? 'Orders work during a Director shift. Start THE DIRECTOR from the menu.' : 'No shift running. Start THE DIRECTOR and I\'ll watch the base with you. Ask me about passwords, scams or hacked accounts any time.';
@@ -9071,7 +9410,7 @@ const SEC_CMDS = [
   ['/help', 'every command'], ['/status', 'status report'], ['/board', 'the big status board'], ['/track ', 'follow one intruder live: /track SHADOW'], ['/grid', 'defense grid: every gate, door and the fence steel'], ['/threats', 'where the intruders are'], ['/scan', 'sweep every camera for intruders'], ['/radar', 'radar on / off'],
   ['/code red', 'alarm + reinforcements'], ['/code yellow', 'guards search'], ['/code green', 'all quiet'],
   ['/lockdown', 'steel on the whole fence (/lockdown off lifts it)'], ['/top', 'your best guards'], ['/guards', 'guard report'], ['/cams', 'camera report'], ['/cam ', 'a camera on the iPad: /cam 5 · /cam bunker'], ['/camduty', '6 guards on the monitors'],
-  ['/doors', 'door report'], ['/drone', 'launch the recon drone'], ['/ipad ', 'open an iPad app: /ipad codes'], ['/voice', 'read answers out loud: on / off'], ['/clear', 'clear the screen'],
+  ['/doors', 'door report'], ['/drone', 'launch the recon drone'], ['/drones', 'hunter drones: /drones · /drones dive · /drones recall'], ['/shock', 'shock fence: /shock on · /shock off'], ['/ipad ', 'open an iPad app: /ipad codes'], ['/voice', 'read answers out loud: on / off'], ['/clear', 'clear the screen'],
 ];
 const secAcEl = document.getElementById('secAc'), secRadC = document.getElementById('secRad'), secRadTx = document.getElementById('secRadTx'), secMicB = document.getElementById('secMic'), secVoiceB = document.getElementById('secVoice');
 const SEC_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -9114,6 +9453,10 @@ function secSlash(text) {
     case '/lockdown': case '/lock': case '/unlock': { if (need()) return need(); if (G.state !== 'play') return 'Unpause the game first.'; const off = cmd === '/unlock' || /^(off|lift|end|stop|cancel|no|open|up|0|false)$/.test(arg); return dirLockdown(off ? false : arg === 'toggle' ? undefined : true); }
     case '/doors': return need() || secDoorLine();
     case '/drone': return need() || secDrone();
+    case '/shock': { if (need()) return need(); if (G.state !== 'play') return 'Unpause the game first.'; return /^(status|info|\?)$/.test(arg) ? shockLine() : dirShock(/^(off|0|no|stop|down|kill)$/.test(arg) ? false : /^(on|1|yes|up|live|go)$/.test(arg) ? true : undefined); }
+    case '/drones': case '/hunters': { if (need()) return need(); if (G.state !== 'play') return 'Unpause the game first.'; if (/^(status|info|\?)$/.test(arg)) return hdLine(); if (/^(recall|home|back|land|rtb|return)\b/.test(arg)) return dirHunters('recall');
+      const dv = /^(dive|kamikaze|bomb)\b/.test(arg), rest = arg.replace(/^(dive|kamikaze|bomb|launch|up|go|send|hunt)\b\s*/, '').replace(/^(after|on|at)\b\s*/, '').trim(), o = rest ? hdFind(rest) : null;
+      if (rest && !o) return 'No intruder called ' + rest.toUpperCase() + ' in sight.'; return dirHunters(dv ? 'dive' : 'launch', o); }
     case '/ipad': case '/open': return need() || secIpad(arg);
     case '/voice': case '/speak': secVoiceToggle(); return secCanSpeak ? (SEC.voice ? 'Voice on: I\'ll read my answers out loud.' : 'Voice off.') : 'This browser can\'t talk out loud, sorry.';
     case '/mic': secMic(); return null;
@@ -9219,6 +9562,7 @@ function jvEl() {
   box.addEventListener('mousedown', e => { if (!e.target.closest('button')) e.preventDefault(); }); // no text selection (the buttons still press)
   el.querySelector('#jvX').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); jvClose(); }); // the ✕ (or Esc) is the only way to close it
   box.addEventListener('click', e => { const b = e.target.closest('button[data-jv]'); if (!b || b.disabled) return; e.preventDefault(); e.stopPropagation(); jvAct(b.dataset.jv, b.dataset.n, b.dataset.s); });
+  el.querySelector('#jvBody').addEventListener('click', e => { if (e.target && e.target.id === 'jvMap' && JV.open && JV.kind === 'grid' && G.state === 'play') jvMapTap(e); }); // tap an intruder on the grid map: the drones go after him
   return JV.el = el;
 }
 function jvOpen(kind, o) {
@@ -9227,13 +9571,13 @@ function jvOpen(kind, o) {
   if (SC.el && !SC.el.hidden) scanClose(true); // one big screen at a time
   if (SEC.open) secClose(); // the terminal gets out of the way, like for the scan
   document.body.classList.add('scanon'); secBoxT = -1;
-  Object.assign(JV, { open: true, kind, t0: performance.now(), shut: 0, mk: '', tk: '', bk: '', fk: '', tT: 0, fT: 0, ok: '', okT: 0, fitK: '', px: null, py: null });
+  Object.assign(JV, { open: true, kind, t0: performance.now(), shut: 0, mk: '', tk: '', bk: '', fk: '', tT: 0, fT: 0, ok: '', okT: 0, fitK: '', px: null, py: null, sk: '', hl: '', hb: '' });
   el.hidden = false; el.classList.remove('out', 'hold'); el.dataset.kind = kind;
   const box = el.firstElementChild; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; // pop in again
   document.getElementById('jvT').innerHTML = JV_TITLE[kind];
   const body = document.getElementById('jvBody'); body.className = 'scbody jv-' + kind;
   body.innerHTML = kind === 'track' ? '<div class="jvfeed"><canvas width="480" height="300"></canvas><b class="jvtl"><span id="jvCam"></span></b><b class="jvtr"><span id="jvRec"></span></b><div class="jvlock" id="jvLock"></div></div><div class="jvside"><div class="jvmini"><canvas id="jvMini" width="16" height="16"></canvas></div><div class="jvfile" id="jvFile"></div></div>'
-    : '<div class="scmap"><canvas id="jvMap" width="16" height="16"></canvas></div>' + (kind === 'status' ? '<div class="jvtiles" id="jvTiles"></div>' : '<div class="jvdoors" id="jvDoors"></div>');
+    : '<div class="scmap"><canvas id="jvMap" width="16" height="16"></canvas></div>' + (kind === 'status' ? '<div class="jvtiles" id="jvTiles"></div>' : '<div class="jvcol"><div class="jvarm" id="jvArm">' + JV_ARM + '</div><div class="jvdoors" id="jvDoors"></div></div>');
   for (const id of ['jvSt', 'jvFt', 'jvHint']) { const e = document.getElementById(id); e.dataset.k = ''; e.textContent = ''; }
   const st = document.getElementById('jvSt'); st.className = 'scst'; st.style.color = '';
   document.getElementById('jvBar').replaceChildren(); document.getElementById('jvPb').style.width = '0%';
@@ -9426,6 +9770,8 @@ function jvTilesHTML() {
   const tm = (on, cd, a, b) => on > G.time ? a + ' ' + Math.ceil(on - G.time) + 's' : cd > G.time ? Math.ceil(cd - G.time) + 's' : b;
   const sys = [['SCANNER', (W.scanCd || 0) > G.time ? Math.ceil(W.scanCd - G.time) + 's' : 'READY'], ['OFF-SHIFT', W.bunkWave === W.wave ? 'UP' : 'ASLEEP'], ['AI OVERWATCH', tm(W.aiT, W.aiCd, 'ON', 'READY')], ['FIREWALL', tm(W.fwT, W.fwCd, 'UP', 'READY')]];
   if (upLv('drone')) sys.push(['DRONE', tm(W.droneT, W.droneCd, 'UP', 'READY')]);
+  { const S = W.shock, pct = Math.round(S.ch * 100), hs = W.hds || [], up = hs.filter(d => HD_AIR.has(d.st)).length, rd = hs.filter(d => d.st === 'pad' && d.bat >= HD_MIN).length;
+    sys.push(['SHOCK FENCE', S.on ? 'LIVE ' + pct + '%' : !W.power ? 'NO POWER' : S.ch >= 1 ? 'READY' : S.ch < SHOCK_MIN ? 'CHARGING ' + pct + '%' : pct + '%'], ['HUNTER DRONES', up ? up + ' UP' : rd ? rd + ' READY' : hs.some(d => d.st === 'pad') ? 'CHARGING' : 'DOWN']); }
   sys.push(['CODE BLACK', W.blackOn ? 'ON' : W.black + ' LEFT']);
   const bk = Object.keys(BACKUP).map(k => { const b = bkLatest(k); if (!b) return ''; const B = BACKUP[k], live = OPS.filter(o => o.backup === k && o.state === 'ok').length; return '<div class="jvbk"><b style="color:' + B.color + '">' + B.tag + '</b><span>' + esc(B.unit) + '</span><i>' + (!b.done ? 'ETA ' + fmtT(Math.max(0, Math.ceil(b.at - G.time))) : bkLost(b) ? '<span class="bad">LOST · CALL AGAIN</span>' : 'ON SITE · ' + live) + '</i></div>'; }).filter(Boolean);
   return '<div class="jvt"><h4>FORCES</h4><div class="big">' + units.length + '<small>ON DUTY</small></div><div class="jvbars">' + by.slice(0, 8).map(([k, n]) => '<span>' + esc(k) + '</span><i><b style="width:' + Math.round(n / mx * 100) + '%"></b></i><span>' + n + '</span>').join('') + '</div><div class="jvsub">' + (fight ? '⚔ ' + fight + ' fighting · ' : '') + 'lost ' + (G.lost || 0) + '</div></div>'
@@ -9433,7 +9779,7 @@ function jvTilesHTML() {
     + '<div class="jvt"><h4>CAMERAS</h4><div class="jvrow"><i class="jvring" style="--p:' + Math.round(work / Math.max(1, cams.length) * 100) + '"><b>' + work + '</b></i><div>' + (W.power ? work + ' / ' + cams.length + ' working' : '<b class="bad">ALL DARK</b> · the power is cut') + '<div class="jvsub">' + cams.filter(camInBunker).length + ' in the bunker' + (dead ? ' · ' + dead + ' destroyed' : '') + (off ? ' · ' + off + ' offline' : '') + '</div></div></div></div>'
     + '<div class="jvt"><h4>PERIMETER</h4><div class="jvpills">' + jvGates().map(g => { const s = jvGate(g); return pill((g === 0 ? 'MAIN' : 'SG ' + (g - 10)) + ' · ' + s.k, s.c); }).join('') + '</div><div class="jvsub">LOCKDOWN ' + (W.steel ? '<b class="steel">ON</b> · main gate only' : 'off') + (holes ? ' · <b class="bad">' + secPl(holes, 'hole') + ' in the fence</b>' : '') + ' · HQ ' + (W.hqLock ? 'SEALED' : 'normal') + '</div></div>'
     + '<div class="jvt"><h4>BUNKER</h4><div class="jvpills">' + [3, 4, 5].filter(g => gateDoors(g).length).map(g => { const s = jvGate(g); return pill(({ 3: 'OFFICE', 4: 'INNER', 5: 'SAFE ROOM' })[g] + ' · ' + s.k, s.c); }).join('') + '</div><div class="jvsub">POWER ' + (W.power ? 'ON' : '<b class="bad">CUT</b>') + ' · you\'re ' + (P.dead ? 'DOWN' : inBunker(P) ? 'in the bunker' : 'up top') + '</div></div>'
-    + '<div class="jvt"><h4>SYSTEMS</h4><div class="jvsys">' + sys.map(([k, v]) => '<span>' + k + '</span><b class="' + (v === 'READY' || v === 'ASLEEP' ? 'ok' : /^(ON|UP)/.test(v) ? 'on' : '') + '">' + v + '</b>').join('') + '</div></div>'
+    + '<div class="jvt"><h4>SYSTEMS</h4><div class="jvsys">' + sys.map(([k, v]) => '<span>' + k + '</span><b class="' + (v === 'READY' || v === 'ASLEEP' || / READY$/.test(v) ? 'ok' : /^(ON|UP|LIVE)|\bUP$/.test(v) ? 'on' : v === 'NO POWER' || v === 'DOWN' ? 'bad' : '') + '">' + v + '</b>').join('') + '</div></div>'
     + '<div class="jvt wide"><h4>BACKUP</h4>' + (bk.length ? '<div class="jvbks">' + bk.join('') + '</div>' : '<div class="jvsub">No calls yet · the red phone is in the bunker</div>') + '</div>';
 }
 function jvMapDraw(now, kind) { // the whole base: gates, your guards, you, the intruders we can see (status: cameras and a radar sweep · grid: the fence plate by plate)
@@ -9457,12 +9803,19 @@ function jvMapDraw(now, kind) { // the whole base: gates, your guards, you, the 
     g.fillStyle = c; g.fillRect(x - 3.5 * u, y - 3.5 * u, 7 * u, 7 * u); g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = u; g.strokeRect(x - 3.5 * u, y - 3.5 * u, 7 * u, 7 * u);
     if (kind === 'grid' || gg === 0 || isSideGate(gg)) { g.font = font(9); g.textAlign = 'center'; g.fillText(gg === 0 ? 'MAIN' : isSideGate(gg) ? 'SG ' + (gg - 10) : ({ 3: 'OFFICE BD', 4: 'INNER BD', 5: 'SAFE RM' })[gg], x, y < 16 * u ? y + 15 * u : y - 6 * u); }
   }
+  if (D.shock) for (const a of D.shock.arcs) { g.fillStyle = 'rgba(235,252,255,.95)'; g.beginPath(); g.arc(a.x1 * k, a.y1 * k, 4.5 * u, 0, TAU); g.fill(); } // a spark where someone touched the wire
+  for (const d of D.hds || []) { // the hunter drones: arrows (orange: diving), a line to their man
+    if (!HD_AIR.has(d.st) && d.st !== 'fall') continue;
+    const x = d.x * k, y = d.y * k, c = d.st === 'dive' ? '#ff8a3d' : d.st === 'fall' ? '#ff5c5c' : '#7fd8ff';
+    if (d.tgt && d.tgt.state === 'ok' && (d.st === 'hunt' || d.st === 'dive')) { g.strokeStyle = c; g.globalAlpha = .6; g.lineWidth = u; g.setLineDash([3 * u, 3 * u]); g.beginPath(); g.moveTo(x, y); g.lineTo(d.tgt.x * k, d.tgt.y * k); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+    g.save(); g.translate(x, y); g.rotate(d.aim); g.fillStyle = c; g.beginPath(); g.moveTo(6 * u, 0); g.lineTo(-4.5 * u, 4.5 * u); g.lineTo(-2 * u, 0); g.lineTo(-4.5 * u, -4.5 * u); g.closePath(); g.fill(); g.restore();
+  }
   for (const e of L.enemies) if (dirUnit(e)) { const x = e.x * k, y = e.y * k; g.fillStyle = g.strokeStyle = e.type === 'dog' ? '#c8a070' : e.vetName ? '#ffd23f' : '#5fd068'; if (underAt(e.x, e.y)) { g.lineWidth = u; g.strokeRect(x - 1.8 * u, y - 1.8 * u, 3.6 * u, 3.6 * u); } else g.fillRect(x - 1.8 * u, y - 1.8 * u, 3.6 * u, 3.6 * u); } // your guards (hollow = down in the bunker)
   for (const o of OPS) if (o.state === 'ok' && o.team !== 'A') { g.fillStyle = o.backup && BACKUP[o.backup] ? BACKUP[o.backup].color : '#7fb2ff'; g.fillRect(o.x * k - 1.8 * u, o.y * k - 1.8 * u, 3.6 * u, 3.6 * u); }
   if (!P.dead) { const p = (now % 1400) / 1400; g.strokeStyle = 'rgba(255,210,63,' + (1 - p).toFixed(2) + ')'; g.lineWidth = 1.5 * u; g.beginPath(); g.arc(P.x * k, P.y * k, (4 + p * 12) * u, 0, TAU); g.stroke(); g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(P.x * k, P.y * k, 3.4 * u, 0, TAU); g.fill(); }
   for (const o of secArmy()) if (dirSees(o)) { const x = o.x * k, y = o.y * k; g.fillStyle = 'rgba(255,59,59,' + (.6 + .4 * Math.sin(now / 150)).toFixed(2) + ')'; g.beginPath(); g.arc(x, y, (o.role === 'lead' ? 4.4 : 3.3) * u, 0, TAU); g.fill(); if (o.role === 'lead') { g.fillStyle = '#ffb070'; g.font = font(9); g.textAlign = 'center'; g.fillText('★', x, y - 6 * u); } }
   if (!D.power && kind === 'status') { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, W, H); g.fillStyle = '#ff5c5c'; g.font = font(15); g.textAlign = 'center'; g.fillText('POWER CUT · CAMERAS DARK', W / 2, 22 * u); }
-  { const items = [['#5fd068', 'GUARDS'], ['#ffd23f', 'YOU'], ['#ff3b3b', 'INTRUDERS']]; g.font = font(9); g.textAlign = 'left'; let lx = 6 * u; const ly = H - 7 * u; // the key
+  { const items = [['#5fd068', 'GUARDS'], ['#ffd23f', 'YOU'], ['#ff3b3b', 'INTRUDERS']].concat((D.hds || []).some(d => HD_AIR.has(d.st)) ? [['#7fd8ff', 'DRONES']] : []); g.font = font(9); g.textAlign = 'left'; let lx = 6 * u; const ly = H - 7 * u; // the key
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, H - 18 * u, items.reduce((a, [, t]) => a + g.measureText(t).width + 18 * u, 8 * u), 18 * u);
     for (const [c, t] of items) { g.fillStyle = c; g.fillRect(lx, ly - 6 * u, 6 * u, 6 * u); g.fillStyle = rgb(.85); g.fillText(t, lx + 9 * u, ly); lx += g.measureText(t).width + 18 * u; } }
 }
@@ -9475,26 +9828,53 @@ function jvGrid() {
 }
 function jvFenceDraw(g, k, u, now, col) { // the fence plate by plate: wire, then steel as each plate slams home (the drop runs round from the main gate) · red: holes they cut
   const D = G.dir; if (!L.ring || !L.ring.parts) return;
-  const tags = [];
+  const tags = [], live = !!(D.shock && D.shock.on);
   for (const p of L.ring.parts) {
     const kp = steelKp(p), cut = L.t[p.i] === 1 && !D.steel;
     if (cut && !tags.some(q => Math.hypot(q.tx - p.tx, q.ty - p.ty) < 5)) tags.push(p);
     for (const r of p.rects) {
       const x = r.x * k, y = r.y * k, w = Math.max(1.4 * u, r.w * k), h = Math.max(1.4 * u, r.h * k);
       if (cut) { if (Math.sin(now / 170) > -.3) { g.fillStyle = '#ff3b3b'; g.fillRect(x - u, y - u, w + 2 * u, h + 2 * u); } continue; }
-      g.fillStyle = kp <= 0 ? 'rgba(' + col + ',.35)' : kp < 1 ? 'rgba(255,255,255,' + (.55 + .45 * kp).toFixed(2) + ')' : '#b4c6d8';
+      g.fillStyle = kp <= 0 ? (live ? 'rgba(191,239,255,' + (.6 + .35 * Math.sin(now / 60 + p.ord * 1.3)).toFixed(2) + ')' : 'rgba(' + col + ',.35)') : kp < 1 ? 'rgba(255,255,255,' + (.55 + .45 * kp).toFixed(2) + ')' : live ? '#dff6ff' : '#b4c6d8';
       g.fillRect(x, y, w, h);
     }
   }
   g.font = 'bold ' + Math.round(9 * u) + 'px "Share Tech Mono",monospace'; g.textAlign = 'center'; g.fillStyle = '#ff6b6b';
   for (const p of tags.slice(0, 8)) g.fillText('BREACH', p.cx * k, p.cy * k + (p.cy * k < 16 * u ? 14 * u : -6 * u));
 }
+const JV_ARM = '<div class="jvw" id="jvShk"><div class="jvwh"><b>⚡ SHOCK FENCE</b><em id="jvShS"></em></div><div class="jvwr"><div class="jvmeter"><i id="jvShM"></i></div><span class="jvwb" id="jvShB"></span></div></div>'
+  + '<div class="jvw" id="jvHdw"><div class="jvwh"><b>✈ HUNTER DRONES</b><em id="jvHdS"></em></div><div class="jvwr"><div class="jvhds" id="jvHdL"></div><span class="jvwb" id="jvHdB"></span></div></div>';
+function jvArmTick() { // the ACTIVE DEFENSES panel: numbers every frame, buttons rebuilt only when they change (so a press never gets lost)
+  const D = G.dir, S = D.shock, hs = D.hds || [], pct = Math.round(S.ch * 100);
+  const e1 = jvSet('jvShS', S.on ? '⚡ LIVE · ' + Math.max(1, Math.ceil(S.ch / SHOCK_DRAIN)) + 's' : !D.power ? 'NO POWER' : S.ch >= 1 ? 'READY' : S.ch < SHOCK_MIN ? 'CHARGING ' + pct + '%' : 'OFF · ' + pct + '%');
+  if (e1) e1.className = S.on ? 'on' : !D.power ? 'bad' : S.ch >= SHOCK_MIN ? 'ok' : 'warn';
+  const m = document.getElementById('jvShM'); if (m) { m.style.width = pct + '%'; m.classList.toggle('live', !!S.on); }
+  const can = S.on || (D.power && S.ch >= SHOCK_MIN), k1 = [!!S.on, !!can, !!D.power].join();
+  if (k1 !== JV.sk) { JV.sk = k1; const b = document.getElementById('jvShB'); if (b) b.innerHTML = '<button type="button" data-jv="shock" class="' + (S.on ? 'on' : '') + '"' + (can ? '' : ' disabled') + ' title="' + (S.on ? 'Turn the shock fence off (it recharges while it\'s off)' : !D.power ? 'No power: restart the generator in the bunker' : can ? 'Electrify the whole fence and every shut gate' : 'Still charging') + '">' + (S.on ? 'SHUT OFF' : '⚡ ELECTRIFY') + '</button>'; }
+  const by = st => hs.filter(d => st.includes(d.st)).length, up = by(['up', 'hunt']), dv = by(['dive']), hm = by(['home']), pad = hs.filter(d => d.st === 'pad'), ready = pad.filter(d => d.bat >= HD_MIN).length, dn = by(['down', 'fall']);
+  jvSet('jvHdS', [up ? up + ' HUNTING' : '', dv ? dv + ' DIVING' : '', hm ? hm + ' RETURNING' : '', ready ? ready + ' READY' : '', pad.length - ready ? (pad.length - ready) + ' CHARGING' : '', dn ? dn + ' DOWN' : ''].filter(Boolean).join(' · ') || '—');
+  const lk = hs.map(d => d.st + (d.bat * 10 | 0) + (d.hp / d.maxhp * 4 | 0) + (d.tgt ? d.tgt.name : '') + (d.st === 'down' ? Math.ceil(d.downT - G.time) : '')).join('|');
+  if (lk !== JV.hl) { JV.hl = lk; const l = document.getElementById('jvHdL'); if (l) l.innerHTML = hs.map(d => { const c = { pad: d.bat < HD_MIN ? 'lo' : 'pd', home: 'hm', dive: 'dv', down: 'dn', fall: 'dn' }[d.st] || '', what = { pad: 'on the pad', up: 'taking off', hunt: d.tgt ? 'hunting ' + d.tgt.name : 'sweeping the base', home: 'heading home', dive: 'DIVING' + (d.tgt ? ' on ' + d.tgt.name : ''), fall: 'going down', down: 'being rebuilt, ' + Math.max(1, Math.ceil(d.downT - G.time)) + 's' }[d.st];
+    return '<i class="jvhd ' + c + '" title="' + d.name + ': ' + what + (d.st === 'down' || d.st === 'fall' ? '' : ' · battery ' + Math.round(d.bat * 100) + '% · hull ' + Math.round(d.hp / d.maxhp * 100) + '%') + '"><b style="height:' + (d.st === 'down' || d.st === 'fall' ? 0 : Math.round(d.bat * 100)) + '%"></b><span>' + (d.st === 'down' ? '✕' : d.id + 1) + '</span></i>'; }).join(''); }
+  const fl = up > 0, k2 = [ready > 0 || fl, fl, up + dv > 0].join();
+  if (k2 !== JV.hb) { JV.hb = k2; const b = document.getElementById('jvHdB'); if (b) b.innerHTML = '<button type="button" data-jv="hd" data-n="launch"' + (ready > 0 || fl ? '' : ' disabled') + ' title="Send every charged drone to hunt the intruders we know about">✈ LAUNCH</button><button type="button" class="boom" data-jv="hd" data-n="dive"' + (fl ? '' : ' disabled') + ' title="The flying drones dive-bomb their targets (they\'re destroyed in the blast)">💥 DIVE</button><button type="button" data-jv="hd" data-n="recall"' + (up + dv > 0 ? '' : ' disabled') + ' title="Bring the drones home to recharge">⌂ RECALL</button>'; }
+}
+function jvMapTap(e) { // the grid map: tap a red dot (an intruder we can see) and the hunter drones go after him
+  const cv = e.target, r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const wx = (e.clientX - r.left) / r.width * L.w * TS, wy = (e.clientY - r.top) / r.height * L.h * TS, tol = Math.max(14, 22 / r.width * L.w * TS);
+  let best = null, bd = tol;
+  for (const o of secArmy()) if (dirSees(o)) { const d = Math.hypot(o.x - wx, o.y - wy); if (d < bd) { bd = d; best = o; } }
+  if (!best) { jvToast('Tap a red dot (an intruder we can see) to send the drones after him.'); sfx('deny', .5); return; }
+  const t = dirHunters('launch', best); jvToast((G.dir.defOk ? '✔ ' : '') + t); JV.hl = ''; JV.hb = '';
+}
 function jvGridTick(now) {
   jvMapDraw(now, 'grid');
+  jvArmTick();
   const D = G.dir, parts = (L.ring && L.ring.parts) || [], cov = parts.length ? parts.reduce((a, p) => a + steelKp(p), 0) / parts.length : 0, holes = D.steel || !L.ring ? 0 : L.ring.filter(i => L.t[i] === 1).length, gs = jvGates(), shut = gs.filter(gateShut).length;
   document.getElementById('jvPb').style.width = (cov * 100).toFixed(1) + '%'; // how much of the fence is under steel
-  const st = jvSet('jvSt', D.steel ? (cov < .999 ? 'STEEL DROPPING' : 'LOCKDOWN ON') : cov > .01 ? 'STEEL LIFTING' : holes ? holes + (holes === 1 ? ' BREACH' : ' BREACHES') : 'FENCE INTACT'); if (st) st.classList.toggle('hot', !D.steel && holes > 0);
-  jvSet('jvFt', (D.steel ? 'Steel on the whole fence: the main gate is the only way in.' : holes ? secPl(holes, 'hole') + ' cut in the fence: LOCKDOWN would seal ' + (holes > 1 ? 'them' : 'it') + '.' : 'The fence is intact.') + ' ' + shut + ' of ' + gs.length + ' gates shut.');
+  const S = D.shock, st = jvSet('jvSt', (S.on ? '⚡ LIVE · ' : '') + (D.steel ? (cov < .999 ? 'STEEL DROPPING' : 'LOCKDOWN ON') : cov > .01 ? 'STEEL LIFTING' : holes ? holes + (holes === 1 ? ' BREACH' : ' BREACHES') : 'FENCE INTACT')); if (st) { st.classList.toggle('hot', !D.steel && holes > 0); st.classList.toggle('zap', !!S.on); }
+  const tap = (D.hds || []).some(d => d.st === 'hunt' || d.st === 'up' || (d.st === 'pad' && d.bat >= HD_MIN)) && secArmy().some(dirSees);
+  jvSet('jvFt', (S.on ? '⚡ The fence is live. ' : '') + (D.steel ? 'Steel on the whole fence: the main gate is the only way in.' : holes ? secPl(holes, 'hole') + ' cut in the fence: LOCKDOWN would seal ' + (holes > 1 ? 'them' : 'it') + '.' : 'The fence is intact.') + ' ' + shut + ' of ' + gs.length + ' gates shut.' + (tap ? ' Tap an intruder on the map: the drones go after him.' : ''));
   if (now - JV.tT > 250) { JV.tT = now; const h = jvDoorsHTML(); if (h !== JV.tk) { JV.tk = h; document.getElementById('jvDoors').innerHTML = h; } }
   const ok = JV.ok && now < JV.okT ? JV.ok : '', key = [!!D.steel, ok].join('|');
   if (key !== JV.bk) { JV.bk = key; document.getElementById('jvBar').innerHTML = '<button type="button" class="' + (D.steel ? 'on' : '') + '" data-jv="lock" title="' + (D.steel ? 'Take the steel off the fence' : 'Drop steel on the whole fence: the main gate becomes the only way in') + '">' + (D.steel ? '🛡 LIFT LOCKDOWN' : '🛡 LOCKDOWN') + '</button><button type="button" data-jv="allshut" title="Shut the main gate and every side gate">SHUT ALL GATES</button><button type="button" class="off" data-jv="status" title="The base status board">📊 STATUS</button>' + (ok ? '<em class="scok">' + esc(ok) + '</em>' : ''); }
@@ -9523,12 +9903,51 @@ function jvAct(act, n, s) { // the screens' buttons
     case 'allshut': { let k = 0; for (const g of jvGates()) if (!gateShut(g) && !gateDoors(g).some(d => d.steel) && gateDoors(g).some(d => !d.broken) && setGate(g, true, true)) k++; if (k) { sfx('gate'); dirLog('JARVIS: ' + secPl(k, 'gate') + ' shut (defense grid).', '#4dff88'); } jvToast(k ? '✔ ' + secPl(k, 'gate') + ' shut' : 'Every gate is already shut (or blown, or under steel)'); JV.tk = ''; return; }
     case 'lock': jvToast(dirLockdown(!D.steel)); JV.tk = ''; return;
     case 'hq': hqLockdown(!D.hqLock); jvToast(D.hqLock ? '✔ HQ lockdown: every outside door of the HQ is sealed' : 'HQ lockdown lifted'); JV.tk = ''; return;
+    case 'shock': { const t = dirShock(); jvToast((D.defOk ? '✔ ' : '') + t); JV.sk = ''; return; }
+    case 'hd': { const t = dirHunters(n === 'dive' || n === 'recall' ? n : 'launch'); jvToast((D.defOk ? '✔ ' : '') + t); JV.hl = ''; JV.hb = ''; return; }
   }
+}
+function hdFind(text) { // who the drones go after: a name, "contact 2", "him" (picked on the scan, or the one being tracked), "their leader", "the nearest" · null = whoever they find
+  const t = ' ' + String(text || '').toLowerCase().replace(/#/g, ' # ').replace(/[^a-z0-9#\- ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const army = secArmy(), d = SC.d;
+  const named = o => { const nm = String(o.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '[^a-z0-9]?'); return nm.length > 1 && new RegExp('(^|[^a-z0-9])' + nm + '([^a-z0-9]|$)').test(t); };
+  const cm = t.match(/\b(?:contact|target|number|no)\s*#?\s*(\d{1,2})\b|#\s*(\d{1,2})\b/);
+  if (cm && d && !d.fail) { const x = d.hit[+(cm[1] || cm[2]) - 1]; if (x && x.state === 'ok') return x; }
+  const o = army.find(named); if (o) return o;
+  if (/\b(him|that guy|this guy|that one|this one|the target|that target|selected|picked)\b/.test(t)) { if (SC.sel && SC.sel.state === 'ok') return SC.sel; if (JV.o && JV.o.state === 'ok') return JV.o; }
+  if (/\b(leader|boss|commander)\b/.test(t)) return army.find(x => x.role === 'lead' && hdKnown(x)) || null;
+  if (/\b(nearest|closest)\b/.test(t)) return jvTargets()[0] || null;
+  return null;
+}
+function defParse(q) { // the Defense Grid weapons in plain words: "electrify the fence", "shock fence off", "launch the drones", "send the drones after SHADOW", "drones dive", "recall the drones" · null = not about them
+  if (!secDir() || !G.dir.shock) return null;
+  const t = ' ' + String(q || '').toLowerCase().replace(/[^a-z0-9#\- ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const shock = /\b(shock|electri\w*|zap|zapper|tasers?|volts?|voltage|live wire|hot wire)\b/.test(t);
+  let hunt = /\b(hunters?|hunter drones?|hawks?|attack drones?|combat drones?|armed drones?|killer drones?|drones|kamikaze)\b/.test(t) || (/\bdrone\b/.test(t) && !/\brecon\b/.test(t) && (!upLv('drone') || /\b(hunt\w*|attack\w*|armed|kill\w*|combat|dive|kamikaze|swarm|after|chase|sic|shoot|bomb)\b/.test(t)));
+  if (hunt && !/\bdrones?\b/.test(t) && /\b(guards?|soldiers?|men|troops?|dogs?|k9|handlers?|team)\b/.test(t)) hunt = false; // "send 4 hunters after him" with guards in it: a guard order
+  if (hunt && !/\b(drones?|hawks?|kamikaze)\b/.test(t) && /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|a few|some|more)\b/.test(t)) hunt = false; // "send 3 hunters after him": a guard hunt team
+  if (hunt && /\b(enemy|enemies|their|hostile|intruders?|spy|spies|his)( [a-z]+)? drones?\b/.test(t) && !/\b(our|my|hunter|hunters|hawks?)\b/.test(t)) hunt = false; // "where's the enemy drone?": theirs, not ours
+  if (!shock && !hunt) return null;
+  if (/^ (show|see|view|display|open|pull up|bring up|put up|let me see)( me)?( the| our| my)? (hunter drones?|hunters|drones|hawks|shock fence|electric fence|live fence|weapons)( on the map)? $/.test(t)) return jvGrid(); // "show me the drones": the Defense Grid screen has them
+  const ask = /^ (how|what|why|explain|tell me about|is|are|does|do|where|when|which|any)\b/.test(t) && !/\b(can you|could you|would you|will you)\b/.test(t);
+  const info = ask || (/\b(status|report|battery|batteries|charged?|charging|left|how many)\b/.test(t) && !/\b(launch|send|deploy|release|go|fly|dive|recall|on|off|activate|turn|switch|electrify|start|kill)\b/.test(t));
+  const how = /\b(how|what|explain|work|works|tell me about)\b/.test(t);
+  if (shock && (!hunt || /\b(fence|wire|gates?)\b/.test(t))) {
+    if (info) return (how ? 'The shock fence electrifies the whole fence and every shut gate: anyone who touches it gets zapped, hurt and stunned, and shows up on your screens. It needs power, drains in about ' + Math.round(1 / SHOCK_DRAIN) + ' seconds, then recharges. ' : '') + shockLine();
+    const off = /\b(off|down|kill|cut|disable|deactivate|stop|end|cancel|unplug|de-?electri\w*|no more|kill the power)\b/.test(t) && !/\bturn (it |the fence |the shock fence |the shock )?on\b/.test(t);
+    return dirShock(/\btoggle\b/.test(t) ? undefined : !off);
+  }
+  if (info) return (how ? 'The hunter drones are 4 armed drones on the north helipad. They hunt every intruder we know about, spot new ones from the air, fly home to recharge, and can dive-bomb a target. ' : '') + hdLine();
+  if (/\b(recall|return|come back|come home|go home|head home|back to (the )?(pad|base|helipad)|land|rtb|stand down|call (them |the drones |the hunters )?off|ground (them|the drones)|stop|halt|abort|cancel|pull back|pull out|disengage|retreat|cease fire|hold fire|shut (them )?down|power down|enough|home|(bring|send|get|fall|call|pull) (them |the drones |the hunters |the hawks )?back)\b/.test(t) || (/\boff\b/.test(t) && !/\btake ?off\b/.test(t))) return dirHunters('recall');
+  const o = hdFind(q);
+  if (/\b(dive|dive ?bomb\w*|kamikaze|crash into|ram|suicide|bomb|blow (him|them|it) up|self destruct|detonate)\b/.test(t)) return dirHunters('dive', o);
+  return dirHunters('launch', o);
 }
 function jvLocal(q) { // a plain ask for one of the big screens: handled right here, Claude or not (instant, and the same every time)
   if (!secDir() || G.state !== 'play') return null;
   const t = ' ' + String(q || '').toLowerCase().replace(/[^a-z0-9#\- ]+/g, ' ').replace(/\s+/g, ' ') + ' ', s = t.trim().replace(/^(?:(?:can|could|would) you |please |now |ok |okay |hey |yo )+/, '').replace(/ please$/, '');
   if (/\b(follow me|follow the director|cover me|escort)\b/.test(t)) return null; // that's an escort order
+  { const dw = defParse(q); if (dw) return dw; } // the shock fence and the hunter drones
   if (/^(track|tracking|follow|lock on|lock onto|tail|keep tracking)\b/.test(s)) return jvTrack(q);
   if (/^(stop tracking|stop following|close (the )?(screen|board|grid|tracker|tracking|status board|defen[cs]e grid)|hide (the )?(screen|board|grid))$/.test(s)) { if (JV.open) { jvClose(); return 'Screen closed.'; } return null; }
   if (/^(base status|status board|the status board|the board|status screen|full status)$/.test(s) || /^(show|open|pull up|bring up|put up|let me see|display)( me)?( the)? (status board|base status|status screen|status|board)$/.test(s)) return jvBoard(); // a plain "status" stays a spoken answer
