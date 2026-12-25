@@ -89,6 +89,49 @@ body.scr #touch{visibility:hidden}
 }
 #ipad{position:fixed;z-index:13;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));width:min(392px,46vw);background:linear-gradient(#10151a,#090d11);border:9px solid #1b1e23;border-radius:24px;box-shadow:0 0 0 1px #3d434b,0 18px 50px rgba(0,0,0,.8);display:flex;flex-direction:column;overflow:hidden;color:#dde6ee;font-size:12px;touch-action:pan-y;cursor:default}
 @media (orientation:portrait){#ipad{left:max(6px,env(safe-area-inset-left,0px));right:max(6px,env(safe-area-inset-right,0px));top:auto;width:auto;height:min(56vh,560px);bottom:max(6px,env(safe-area-inset-bottom,0px));border-width:7px;border-radius:20px}}
+#sec{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + var(--secb,0px));z-index:21;font-family:'Share Tech Mono',ui-monospace,monospace;--sr:77,255,136;--sg:#4dff88;--sbg:#03160b;pointer-events:none}
+#sec.blue{--sr:96,200,255;--sg:#60c8ff;--sbg:#03101c}
+#secLight{pointer-events:auto;display:flex;align-items:center;gap:7px;height:26px;padding:0 10px 0 8px;border-radius:13px;border:1px solid rgba(var(--sr),.45);background:rgba(2,10,6,.74);color:var(--sg);font:inherit;font-size:11px;letter-spacing:1.5px;cursor:pointer;box-shadow:0 0 10px rgba(var(--sr),.18);text-shadow:0 0 6px rgba(var(--sr),.6)}
+#sec.blue #secLight{background:rgba(2,8,14,.74)}
+#secLight i{width:8px;height:8px;border-radius:50%;background:var(--sg);box-shadow:0 0 8px var(--sg),0 0 16px rgba(var(--sr),.6);animation:secbr 3s ease-in-out infinite}
+#secLight kbd{font:inherit;opacity:.6;letter-spacing:0}
+#secLight:hover,#sec.open #secLight{border-color:var(--sg)}
+#sec.busy #secLight i{animation:secbr .5s ease-in-out infinite}
+#sec.alert #secLight{border-color:#ffb347;color:#ffcf8a;text-shadow:0 0 6px rgba(255,170,70,.7)}
+#sec.alert #secLight i{background:#ffb347;box-shadow:0 0 10px #ffb347;animation:secbl .7s steps(2) infinite}
+@keyframes secbr{50%{opacity:.45}}
+@keyframes secbl{50%{opacity:.15}}
+#secScr{pointer-events:none;position:absolute;left:0;bottom:34px;width:min(360px,calc(100vw - 20px));height:min(300px,calc(100vh - 110px - var(--secb,0px)));height:min(300px,calc(100dvh - 110px - var(--secb,0px)));min-height:120px;display:flex;flex-direction:column;background:var(--sbg);border:2px solid rgba(var(--sr),.55);border-radius:10px;box-shadow:0 0 22px rgba(var(--sr),.22),0 10px 30px rgba(0,0,0,.6);color:var(--sg);text-shadow:0 0 5px rgba(var(--sr),.5);overflow:hidden;cursor:default;clip-path:inset(100% 0 0 0 round 10px);visibility:hidden;transition:clip-path .2s ease-in,visibility 0s .2s}
+#sec.open #secScr{pointer-events:auto;clip-path:inset(0 0 0 0 round 10px);visibility:visible;transition:clip-path .32s cubic-bezier(.2,.9,.25,1)}
+#secScr::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45));z-index:2}
+#secScr::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--sg);box-shadow:0 0 12px var(--sg);opacity:0;z-index:3;pointer-events:none}
+#sec.zip #secScr::after{animation:seczip .32s cubic-bezier(.2,.9,.25,1)}
+@keyframes seczip{from{bottom:0;opacity:1}to{bottom:100%;opacity:.2}}
+.sech{display:flex;align-items:center;gap:8px;padding:6px 7px 6px 11px;border-bottom:1px solid rgba(var(--sr),.3);font-size:12px;letter-spacing:1.5px;position:relative;z-index:1}
+.sech i{flex:1;font-style:normal;opacity:.7;font-size:11px;letter-spacing:1px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sech button,#secForm button{width:30px;height:30px;border:1px solid rgba(var(--sr),.35);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer;flex:none;text-shadow:inherit}
+.sech button:hover,#secForm button:hover{background:rgba(var(--sr),.12)}
+#secLog{flex:1;overflow-y:auto;padding:8px 11px;font-size:13px;line-height:1.42;scrollbar-width:thin;scrollbar-color:rgba(var(--sr),.4) transparent;position:relative;z-index:1;touch-action:pan-y;overscroll-behavior:contain;user-select:text;-webkit-user-select:text}
+#secLog p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+#secLog .you{color:#eafff1}
+#sec.blue #secLog .you{color:#eaf6ff}
+#secLog .you::before{content:'DIRECTOR › ';color:var(--sg);opacity:.75}
+#secLog .cso::before{content:'CSO › ';opacity:.7}
+#secLog .sys{opacity:.62;font-size:12px}
+#secLog .sys::before{content:'· '}
+#secLog .hot{color:#ffb347;opacity:.95;text-shadow:0 0 6px rgba(255,170,70,.55)}
+#secLog .pend::after{content:'▌';animation:secbl .8s steps(2) infinite}
+#secChips{display:flex;gap:6px;padding:0 9px 7px;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1;touch-action:pan-x}
+#secChips button{flex:none;height:28px;padding:0 10px;border:1px solid rgba(var(--sr),.38);border-radius:14px;background:rgba(var(--sr),.06);color:inherit;font:inherit;font-size:11px;letter-spacing:1px;cursor:pointer;text-shadow:inherit}
+#secChips button:hover{background:rgba(var(--sr),.16)}
+#secForm{display:flex;align-items:center;gap:6px;padding:6px 7px 7px 11px;border-top:1px solid rgba(var(--sr),.3);position:relative;z-index:1}
+#secForm span{opacity:.8}
+#secIn{flex:1;min-width:0;height:32px;border:0;outline:0;background:transparent;color:var(--sg);font:inherit;font-size:14px;caret-color:var(--sg);text-shadow:inherit;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#secIn::placeholder{color:rgba(var(--sr),.45)}
+#sec button:focus-visible{outline:1px solid var(--sg);outline-offset:2px}
+#secForm:focus-within{border-top-color:rgba(var(--sr),.7)}
+@media (pointer:coarse){#secIn{font-size:16px}#secLight kbd{display:none}}
+@media (prefers-reduced-motion:reduce){#secScr,#sec.open #secScr{transition:none}#sec.zip #secScr::after,#secLight i{animation:none}}
 #ipad .ipbar{display:flex;justify-content:space-between;padding:3px 12px 2px;font-size:10px;color:#9fb0bf;background:#04060a}
 #ipad .iphead{display:flex;align-items:center;gap:9px;padding:6px 8px 6px 12px;background:#0d1319;border-bottom:1px solid #24303b;font-size:11px;letter-spacing:1px;white-space:nowrap;overflow:hidden}
 #ipad .iphead b{color:#d6a93c;font-family:'Black Ops One',Impact,sans-serif;letter-spacing:2px;font-weight:normal;font-size:14px}
@@ -180,6 +223,12 @@ body.scr #touch{visibility:hidden}
 <div id="panel" class="hidden"></div>
 <div id="cmd" class="hidden"></div>
 <div id="ipad" class="hidden"></div>
+<div id="sec"><div id="secScr" aria-hidden="true">
+  <div class="sech"><b>SECURITY SYSTEM</b><i id="secSt">SYSTEM.1</i><button type="button" data-sec="hue" title="Green / blue screen" aria-label="Switch screen colour">◐</button><button type="button" data-sec="close" title="Close (⌘ or Esc)" aria-label="Close">✕</button></div>
+  <div id="secLog" role="log" aria-live="polite"></div>
+  <div id="secChips"></div>
+  <form id="secForm" autocomplete="off"><span>›</span><input id="secIn" maxlength="280" placeholder="talk to the security system…" enterkeyhint="send" aria-label="Talk to the security system" spellcheck="false"><button type="submit" title="Send" aria-label="Send">⏎</button></form>
+</div><button type="button" id="secLight" aria-label="Security System (tap ⌘)" title="SECURITY SYSTEM — tap ⌘ or `"><i></i><span>SECURITY</span><kbd>⌘</kbd></button></div>
 <div id="screen"><div class="card"><h1>IRONGATE<span>MILITARY BASE</span></h1><p class="sub">Loading…<br><br>If this screen stays like this, the app you opened it in can't run games (for example the iPhone Files preview).<br>Open it in Safari or Chrome instead.</p></div></div>
 
 <script>
@@ -5971,9 +6020,10 @@ function startDir(diff) {
   const lvl = L;
   setTimeout(() => L === lvl && G.state === 'play' && msg('Your iPad runs the base: ' + padKey() + ' — cameras, orders, PA, alert codes, blast doors. Your BUNKER is behind the blast door in your office (west wall).', '#d6a93c'), 3800);
   cine({ key: 'dirin', focus: { x: P.x, y: P.y }, title: 'THE DIRECTOR', sub: bgWord()[0].toUpperCase() + bgWord().slice(1) + '. A whole base. Someone is coming for you tonight.', color: '#d6a93c', dur: 2.6, zoom: 1.25, slow: 1, force: true, tag: '◆ FORT IRONGATE' });
+  secNewShift();
   last = performance.now();
 }
-function dirLog(text, c) { const W = G.dir; if (!W) return; W.log.unshift({ t: G.time, text, c: c || '#c8d0d8' }); if (W.log.length > 40) W.log.length = 40; ipadDirty(); }
+function dirLog(text, c) { const W = G.dir; if (!W) return; W.log.unshift({ t: G.time, text, c: c || '#c8d0d8' }); if (W.log.length > 40) W.log.length = 40; ipadDirty(); secEvent(text, c); }
 function makeIntruder(name, role, tier, x, y, sq) {
   const o = makeOp(name, 'A', role, clamp(tier, 0, 4), x, y, 'smgsd'), B = dirBuff(), lead = role === 'lead';
   o.sq = sq; o.maxhp = o.hp = Math.round(o.maxhp * (lead ? 2.3 : 1.12) * (G.diff <= 2 ? 1.1 : 1) * B.hp);
@@ -7431,6 +7481,287 @@ function ipadTouchEnd(t) {
   if (performance.now() - s.t < 700 && G.state === 'play' && G.mode === 'dir') { const cam = camera(true); dirClick(cam.x + s.x / ZOOM, cam.y + s.y / ZOOM); }
 }
 
+// ---------- SECURITY SYSTEM: the little green screen in the bottom-left corner (tap ⌘, press `, or tap the light)
+// You talk to the base's security chief (the CSO). Inside Claude it's Claude, with the live base status and the base's orders as tools;
+// anywhere else a built-in brain answers the usual questions and passes orders to the PA's parser.
+const secEl = document.getElementById('sec'), secScr = document.getElementById('secScr'), secLogEl = document.getElementById('secLog'), secIn = document.getElementById('secIn');
+const SEC = { open: false, log: [], hist: [], busy: null, unread: 0, blue: false, cool: 0, metaT: 0, metaOk: false, told: false, lift: -1, stick: false, stT: 0, acted: '' };
+try { SEC.blue = localStorage.getItem('irongate.sec') === 'blue'; } catch (e) {}
+secEl.classList.toggle('blue', SEC.blue);
+const SEC_HOT = ['#ff8a3d', '#ff3b3b', '#ff6b6b', '#c070ff', '#ff5a3d'];
+const secDir = () => G.mode === 'dir' && !!G.dir && !!L && !!P;
+const secArmy = () => OPS.filter(o => o.team === 'A' && o.state === 'ok');
+const secWhere = u => roomNameAt(u.x, u.y) || 'the grounds';
+const secCount = list => { const m = {}; for (const k of list) m[k] = (m[k] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+const secPl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+function secLine(who, text, cls) {
+  const m = { who, text: String(text), cls: cls || '', pend: false }; SEC.log.push(m);
+  if (SEC.log.length > 140) SEC.log.splice(0, SEC.log.length - 140);
+  secRender(); return m;
+}
+function secEvent(text, c) { // the shift log, mirrored on the little screen; the light blinks amber for bad news
+  if (/^(PA|SYSTEM\.1): /.test(text)) return;
+  const hot = SEC_HOT.includes(String(c || '').toLowerCase());
+  secLine('sys', text, hot ? 'hot' : '');
+  if (hot && !SEC.open) { SEC.unread++; secEl.classList.add('alert'); }
+}
+function secRender() {
+  if (!SEC.open) return;
+  const box = secLogEl, stick = SEC.stick || box.scrollHeight - box.scrollTop - box.clientHeight < 48, frag = document.createDocumentFragment();
+  for (const m of SEC.log) { const p = document.createElement('p'); p.className = m.who + (m.cls ? ' ' + m.cls : '') + (m.pend ? ' pend' : ''); p.textContent = m.text; frag.appendChild(p); }
+  box.replaceChildren(frag);
+  if (stick) { box.scrollTop = box.scrollHeight; SEC.stick = false; }
+  secStatus();
+}
+function secRenderLast(m) { // a streaming answer: only its own line changes
+  if (!SEC.open) return;
+  const p = secLogEl.lastElementChild; if (!p || SEC.log[SEC.log.length - 1] !== m) return secRender();
+  const stick = secLogEl.scrollHeight - secLogEl.scrollTop - secLogEl.clientHeight < 48;
+  p.textContent = m.text; p.classList.toggle('pend', m.pend);
+  if (stick) secLogEl.scrollTop = secLogEl.scrollHeight;
+}
+const secAI = () => !!PA_AI.fn && PA_AI.state !== 'denied' && performance.now() > PA_AI.cool && performance.now() > SEC.cool;
+function secStatus() {
+  const st = document.getElementById('secSt');
+  const shift = secDir() && G.state !== 'menu', t = SEC.busy ? 'THINKING…' : shift ? (secAI() ? 'CLAUDE · ' : '') + 'CODE ' + G.alert : secAI() ? 'CLAUDE' : 'BUILT-IN';
+  if (st.textContent !== t) st.textContent = t;
+  st.style.color = shift && !SEC.busy ? ({ RED: '#ff6b6b', YELLOW: '#ffd23f', BLACK: '#c98aff' })[G.alert] || '' : '';
+  secEl.classList.toggle('busy', !!SEC.busy);
+}
+function secOpen() {
+  SEC.unread = 0; secEl.classList.remove('alert');
+  if (SEC.open) { if (!fromTouch()) secIn.focus({ preventScroll: true }); return; }
+  SEC.open = true; secEl.classList.add('open', 'zip'); secScr.setAttribute('aria-hidden', 'false');
+  setTimeout(() => secEl.classList.remove('zip'), 420);
+  if (!SEC.log.some(m => m.who === 'cso')) secHello();
+  secChips(); SEC.stick = true; secRender();
+  try { sfx('beep', .35); } catch (e) {}
+  if (!fromTouch()) setTimeout(() => { if (SEC.open) secIn.focus({ preventScroll: true }); }, 60);
+}
+function secClose() {
+  if (!SEC.open) return;
+  SEC.open = false; secEl.classList.remove('open', 'zip'); secScr.setAttribute('aria-hidden', 'true');
+  if (document.activeElement === secIn) secIn.blur();
+}
+const secToggle = () => SEC.open ? secClose() : secOpen();
+function secHello() {
+  secLine('cso', secDir()
+    ? 'SYSTEM.1 online. ' + secPl(dirCams().filter(c => camAlive(c) && !c.off).length, 'camera') + ' up, ' + secPl(L.enemies.filter(dirUnit).length, 'guard') + ' on the base. Ask me anything about security, Director, or give me an order.'
+    : 'SYSTEM.1 online. I\'m your security chief. Start THE DIRECTOR and I\'ll run the base with you. Ask me about passwords, scams and staying safe any time.');
+}
+function secChips() {
+  const list = secDir() && G.state !== 'menu'
+    ? [['STATUS', 'status report'], ['THREATS', 'where are the intruders?'], ['WHAT NOW?', 'what should I do right now?'], ['LOCK IT DOWN', 'lock down the hq and shut the blast doors']]
+    : [['PASSWORDS', 'how do I make a strong password?'], ['IS IT A SCAM?', 'is this a scam: ', 1], ['HOW DO I PLAY?', 'how does Director mode work?']];
+  document.getElementById('secChips').replaceChildren(...list.map(([l, q, fill]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.dataset.q = q; if (fill) b.dataset.fill = '1'; return b; }));
+}
+// what the security chief knows right now (only what the Director could know: cameras, sightings, the HUD)
+function secBrief() {
+  if (!secDir()) return G.state === 'play' || G.state === 'paused' ? 'No Director shift: the player is in ' + ({ op: 'an infiltration mission (attacking a base)', def: 'a base-defense mission' }[G.mode] || 'another mode') + '. No live base feed.' : 'In the menus, no shift running.';
+  const W = G.dir, army = secArmy(), seen = army.filter(dirSees), units = L.enemies.filter(dirUnit), fight = units.filter(e => e.state === 'combat');
+  const cams = dirCams(), dead = cams.filter(c => !camAlive(c)), off = cams.filter(c => camAlive(c) && c.off), out = [];
+  out.push('SHIFT: ' + (TIERS[G.diff] ? TIERS[G.diff].name + ' difficulty · ' : '') + (W.phase === 'wave' ? 'wave ' + W.wave + ' of ' + W.waves + ' in progress, ' + secPl(army.length, 'intruder') + ' left' : 'wave ' + (W.wave + 1) + ' of ' + W.waves + ' arrives in ' + fmtT(W.t)) + ' · alert CODE ' + G.alert + (W.blackOn ? ' (CODE BLACK ON)' : '') + ' · CODE BLACK uses left: ' + W.black + ' · main power ' + (W.power ? 'on' : 'CUT') + (G.state === 'paused' ? ' · GAME PAUSED' : ''));
+  out.push('DIRECTOR: ' + (P.dead ? 'DOWN' : 'in ' + secWhere(P) + (inBunker(P) ? ' (in the bunker)' : '') + ', health ' + Math.round(P.hp) + '/' + P.maxhp + ', armor ' + Math.round(P.armor || 0)));
+  out.push('INTRUDERS SEEN NOW: ' + (seen.length ? secCount(seen.map(secWhere)).map(([k, n]) => n + ' at ' + k).join(', ') : 'none on camera or in sight') + (army.length > seen.length ? ' · ' + (army.length - seen.length) + ' more unseen' : ''));
+  out.push('GUARDS: ' + units.length + ' alive (' + secCount(units.map(e => ETYPES[e.type].name.toLowerCase())).map(([k, n]) => n + ' ' + k).join(', ') + ') · lost this shift: ' + (G.lost || 0) + ' · fighting now: ' + (fight.length ? secCount(fight.map(secWhere)).slice(0, 3).map(([k, n]) => n + ' at ' + k).join(', ') : 'nobody'));
+  out.push('CAMERAS: ' + (W.power ? (cams.length - dead.length - off.length) + ' of ' + cams.length + ' working' : 'ALL DARK, the power is cut (restart the generator in the bunker)') + (dead.length ? ' · destroyed: ' + dead.map(c => 'CAM ' + camNo(c) + ' ' + secWhere(c)).join(', ') : '') + (off.length ? ' · offline: ' + off.map(c => 'CAM ' + camNo(c)).join(', ') : ''));
+  out.push('DOORS: ' + [0, 3, 4, 5].filter(g => gateDoors(g).length).map(g => GATE_NAME[g].toLowerCase() + ' ' + (gateDoors(g).every(d => d.broken) ? 'WRECKED' : gateShut(g) ? 'SHUT' : 'open')).join(', ') + ' · HQ lockdown ' + (W.hqLock ? 'ON' : 'off'));
+  if (W.log && W.log.length) out.push('LAST EVENTS (newest first): ' + W.log.slice(0, 6).map(r => r.text).join(' | '));
+  return out.join('\n');
+}
+const SEC_PROMPT = `You are the CSO (Chief Security Officer) of Fort Irongate in the video game IRONGATE. You speak through SECURITY SYSTEM · SYSTEM.1, a small green terminal in the corner of the player's screen. The player is THE DIRECTOR.
+HOW TO TALK: like a calm, sharp security chief on a radio. Short and direct: 1 to 3 short lines, plain text, no markdown, no lists, no emoji, under 60 words unless they ask for detail. Call them Director.
+WHAT YOU KNOW: the LIVE STATUS block sent with each message. Use it (where intruders were seen, which cameras are down, who is fighting, doors, alert code). Only claim what it shows; if something isn't known, say so.
+ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "everyone back to your posts"), then confirm in a few words what happened. show_camera puts a camera on their iPad. Don't act on your own: suggest it and let them say yes.
+GAME BASICS: waves of intruders cut through the fence and hunt the Director. TAB (PAD on phones) opens the iPad: cameras, units (select guards, send them), PA, alert codes, calls. The office blast door (retina scan, west wall) leads down to the bunker: inner blast door, safe room, CODE BLACK (twice a shift, only when the breach team is close), red phone for backup, armory locker for ammo, med bay, generator (restores the cameras after a power cut). Breaks between waves are for restocking and calling backup.
+REAL LIFE: you can also help with real-world security (passwords, scams, hacked accounts, staying safe online): practical, safe, defensive advice. Never ask for passwords or codes. If money, threats or someone pressuring them is involved, tell them to get a parent or another trusted adult. You're part of a game; be honest about that if asked.`;
+function secInput(text) { // memoryless: instructions + the conversation + this moment's status
+  const live = 'LIVE STATUS:\n' + secBrief() + '\n\nTHE DIRECTOR SAYS: ' + text;
+  const h = SEC.hist.slice(-12).map(x => ({ role: x.role, content: x.content }));
+  if (!h.length) return [{ role: 'user', content: SEC_PROMPT + '\n\n' + live }];
+  h[0] = { role: 'user', content: SEC_PROMPT + '\n\n(earlier) THE DIRECTOR SAID: ' + h[0].content };
+  h.push({ role: 'user', content: live });
+  return h;
+}
+const secClean = t => String(t || '').replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*•]\s+/gm, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 900);
+function secTools(lvR) {
+  if (!secDir()) return null;
+  const live = () => L === lvR && secDir();
+  return [
+    { name: 'base_order', description: 'Carry out one order on the Director\'s base, in plain words, the way the Director would say it over the PA. Examples: "send 4 guards to the motor pool", "search the warehouse", "patrol the helipad", "shut the blast doors", "open the main gate", "lock down the hq", "release the dogs", "code red", "2 spec ops escort me", "everyone back to your posts". Returns what actually happened.',
+      inputSchema: { type: 'object', properties: { order: { type: 'string', description: 'The order in plain words' } }, required: ['order'] },
+      execute: input => { if (!live()) return 'The shift is over: nothing done.'; const r = secOrder(String(input && input.order || '')); if (r.ok) SEC.acted = r.did; return r.did; } },
+    { name: 'show_camera', description: 'Put one camera feed on the Director\'s iPad. Cameras are numbered 1 to ' + dirCams().length + '.',
+      inputSchema: { type: 'object', properties: { number: { type: 'integer', description: 'Camera number' } }, required: ['number'] },
+      execute: input => live() ? secShowCam(+(input && input.number)) : 'The shift is over.' },
+  ];
+}
+function secAsk(text) {
+  const lvR = L, ac = new AbortController(), m = secLine('cso', ''); let done = false, to = 0;
+  m.pend = true; SEC.busy = { t: performance.now(), ac }; SEC.acted = ''; secRender();
+  const finish = (txt, note) => {
+    if (done) return; done = true; clearTimeout(to); SEC.busy = null;
+    m.pend = false; m.text = secClean(txt) || (SEC.acted ? 'Done: ' + SEC.acted + '.' : 'No answer.');
+    SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: m.text }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24);
+    secRender(); if (note) secLine('sys', note);
+    if (!SEC.open) { SEC.unread++; secEl.classList.add('alert'); }
+    try { sfx('radio', .35); } catch (e) {}
+  };
+  const fallback = () => SEC.acted ? 'Done: ' + SEC.acted + '.' : L !== lvR ? 'Line dropped: that shift is over.' : secLocal(text); // never run an order twice, or in the next shift
+  to = setTimeout(() => { try { ac.abort(); } catch (e) {} finish(m.text || fallback(), m.text || L !== lvR ? '' : 'Claude took too long, built-in answer.'); }, 30000);
+  const opts = { modelTier: 'default', signal: ac.signal, cache: false, onText: ({ text: t }) => { if (done || typeof t !== 'string') return; m.text = secClean(t); secRenderLast(m); } };
+  const tools = secTools(lvR); if (tools) opts.tools = tools;
+  let call; try { call = PA_AI.fn(secInput(text), opts); } catch (e) { call = Promise.reject(e); }
+  Promise.resolve(call).then(r => finish((r && r.text) || m.text), err => {
+    if (done) return;
+    const code = err && err.code, part = err && typeof err.text === 'string' ? secClean(err.text) : '';
+    if (code === 'not_granted') PA_AI.state = 'denied'; else if (code === 'rate_limited') SEC.cool = performance.now() + 60000;
+    finish(part || fallback(), part || L !== lvR ? '' : code === 'not_granted' ? 'Claude isn\'t allowed here: built-in brain on.' : code === 'rate_limited' ? 'Claude is busy: built-in brain for a minute.' : 'Couldn\'t reach Claude: built-in answer.');
+  });
+}
+function secSend(text) {
+  text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 280);
+  if (!text) return;
+  if (SEC.busy) { secLine('sys', 'Still working on the last one…'); return; }
+  secLine('you', text); SEC.stick = true; secIn.value = '';
+  if (secAI()) { secAsk(text); return; }
+  const r = secLocal(text); secLine('cso', r); SEC.stick = true; secRender();
+  SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: r }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24);
+}
+// orders through the Security System: the PA's own parser and executor, without the loudspeakers
+function secOrder(text) {
+  if (!secDir() || (G.state !== 'play' && G.state !== 'paused')) return { ok: false, did: 'no shift running, orders work during a Director shift' };
+  const cmds = paParse(text, paPlaces()).cmds.filter(c => !['morale', 'taunt', 'whereabouts'].includes(c.act) && (c.act !== 'calm' || /code green|stand down|all clear/i.test(text)));
+  if (!cmds.length) return { ok: false, did: 'nothing I could act on in "' + text.slice(0, 60) + '"' };
+  const rows = [];
+  for (const c of cmds.slice(0, 4)) { let r = null; try { r = paRun(c, text); } catch (e) { r = null; } if (r) rows.push(r); }
+  const did = rows.map(r => r.fx || r.label).filter(Boolean).join(' · ');
+  for (const r of rows) if (r.fx) msg('📟 SYSTEM.1 · ' + r.fx, '#4dff88');
+  if (rows.length) { dirLog('SYSTEM.1: ' + did, '#4dff88'); ipadDirty(true); }
+  return { ok: rows.length > 0, did: did || 'nothing happened' };
+}
+function secShowCam(n) {
+  const cams = dirCams(), c = cams[Math.round(n) - 1];
+  if (!c) return 'There is no camera ' + n + ' (they go 1 to ' + cams.length + ').';
+  if (G.state !== 'play') return 'Unpause the game first.';
+  if (!IP.open) openIpad('cams'); else if (IP.tab !== 'cams') ipAct('tab', 'cams');
+  dirFeed(c);
+  return 'CAM ' + String(camNo(c)).padStart(2, '0') + ' (' + secWhere(c) + ') is on the iPad' + (camAlive(c) && !c.off && G.dir.power ? '.' : ', but it shows no signal.');
+}
+// ---- the built-in brain (no Claude here): questions it knows, real-life basics, and orders through the PA parser
+const SEC_TIPS = [
+  [/pass ?words?|passcode|pass phrase/, 'Use a different password for every account; a password manager makes that easy. Long beats clever: 4 or 5 random words. And turn on two-factor.'],
+  [/2fa|two.?factor|authenticator|verification code|login code|one.?time code/, 'Turn on two-factor everywhere: email first, then anything with money. An authenticator app beats texts. Never give a login code to anyone; whoever asks is trying to take the account.'],
+  [/scam|phish|fake (site|link|email|account)|prize|gift ?card|giveaway|free robux|free v.?bucks|is this real|legit/, 'Scam signs: rushing you, prizes, asking for codes or passwords, links that look almost right. Don\'t click: go to the site yourself. If money or threats are involved, get a parent or trusted adult.'],
+  [/hacked|got hacked|stolen account|someone (logged|got) in|account (got )?taken/, 'Account taken? From a safe device: change the password, sign out every other session, turn on two-factor, check the recovery email and phone. Money or threats involved: tell a parent or trusted adult.'],
+  [/virus|malware|keylogger|download/, 'Only install apps from the official store or the maker\'s own site, keep your system updated, and never run files people send you out of nowhere.'],
+];
+function secLocal(text) {
+  const t = String(text).toLowerCase(), has = (...w) => w.some(x => t.includes(x));
+  const ask = /\?\s*$/.test(t) || /^(what|where|how|who|is|are|any|anyone|can|could|should|do|does|did|why|when|which|tell|show|status|report|sitrep|update)\b/.test(t);
+  const order = /\b(send|go|move|search|sweep|patrol|attack|hunt|kill|shut|close|open|seal|lock|unlock|release|code (red|yellow|green|black)|escort|cover me|protect me|fall back|retreat|hold|back to)\b/.test(t);
+  if (/^(hi|hey|hello|yo|sup|hiya)\b/.test(t) && t.length < 14) return 'SYSTEM.1 here. Ask me "status", "where are they", "what now", or give me an order.';
+  if (!order) for (const [re, tip] of SEC_TIPS) if (re.test(t)) return tip;
+  if (has('how do i play', 'how does director', 'how to play', 'controls', 'what do i do in')) return 'Run the base and survive the waves. TAB (PAD) opens the iPad: cameras, guards, PA, codes, calls. Your bunker is behind the office blast door (retina scan): shut the blast doors, CODE BLACK when they\'re close, red phone for backup.';
+  if (has('help', 'what can you', 'commands')) return 'Ask: "status", "where are they", "cameras", "doors", "guards", "what now". Orders: "send 4 guards to the hangar", "shut the blast doors", "lock down the hq", "code red", "release the dogs".';
+  if (!secDir()) return order ? 'Orders work during a Director shift. Start THE DIRECTOR from the menu.' : 'No shift running. Start THE DIRECTOR and I\'ll watch the base with you. Ask me about passwords, scams or hacked accounts any time.';
+  const cm = t.match(/\b(?:cam|camera)\s*#?\s*(\d{1,2})\b/);
+  if (cm && has('show', 'open', 'switch', 'view', 'watch', 'put', 'see', 'look', 'pull up', 'go to')) return secShowCam(+cm[1]);
+  if (!order || ask) {
+    if (has('what should', 'what do i', 'what now', 'advice', 'tip', 'plan', 'help me', 'what next', 'suggest', 'am i safe', 'are we safe')) return secAdvice();
+    if (has('camera', 'cams', 'feed', 'cctv', 'monitor')) return secCamLine();
+    if (has('door', 'blast', 'gate', 'lockdown', 'locked')) return secDoorLine();
+    if (has('intruder', 'enem', 'threat', 'hostile', 'tango', 'attacker', 'where are they', 'where is', 'see them', 'them', 'they')) return secThreatLine();
+    if (has('guard', 'soldier', 'troop', 'my men', 'unit', 'team', 'people', 'how many')) return secGuardLine();
+    if (has('status', 'report', 'sitrep', 'how are we', 'going on', 'update', 'situation', 'how is it', "how's it", 'where')) return secStatusLine();
+  }
+  const r = secOrder(text); if (r.ok) return 'Done: ' + r.did + '.';
+  if (ask) return secStatusLine();
+  return 'Didn\'t catch that, Director. Try "status", "where are they", "what now", or an order like "send 4 guards to the hangar".';
+}
+function secStatusLine() {
+  const W = G.dir, army = secArmy(), cams = dirCams(), up = cams.filter(c => camAlive(c) && !c.off).length;
+  return (W.phase === 'wave' ? 'Wave ' + W.wave + '/' + W.waves + ': ' + secPl(army.length, 'intruder') + ' left.' : 'Quiet for now. Wave ' + (W.wave + 1) + '/' + W.waves + ' in ' + fmtT(W.t) + '.') + ' CODE ' + G.alert + '. ' + secPl(L.enemies.filter(dirUnit).length, 'guard') + ' up, ' + (G.lost || 0) + ' lost. Cameras ' + (W.power ? up + '/' + cams.length : 'DARK, the power is cut') + '.';
+}
+function secThreatLine() {
+  const army = secArmy(), seen = army.filter(dirSees);
+  if (!army.length) return G.dir.phase === 'wave' ? 'No intruders left on the base.' : 'Nobody inside the wire. Next wave in ' + fmtT(G.dir.t) + '.';
+  if (!seen.length) return secPl(army.length, 'intruder') + ' on the base, none on camera right now. Check the feeds or send a patrol.';
+  return 'On camera: ' + secCount(seen.map(secWhere)).map(([k, n]) => n + ' at ' + k).join(', ') + '.' + (army.length > seen.length ? ' ' + (army.length - seen.length) + ' more I can\'t see.' : '');
+}
+function secCamLine() {
+  const cams = dirCams(), dead = cams.filter(c => !camAlive(c)), off = cams.filter(c => camAlive(c) && c.off);
+  if (!G.dir.power) return 'Every camera is dark: the power is cut. Restart the generator in the bunker.';
+  return (cams.length - dead.length - off.length) + ' of ' + cams.length + ' cameras working.' + (dead.length ? ' Destroyed: ' + dead.slice(0, 5).map(c => 'CAM ' + camNo(c) + ' (' + secWhere(c) + ')').join(', ') + '.' : '') + (off.length ? ' Offline: ' + off.map(c => 'CAM ' + camNo(c)).join(', ') + '.' : '');
+}
+function secDoorLine() {
+  return [0, 3, 4, 5].filter(g => gateDoors(g).length).map(g => GATE_NAME[g] + ' ' + (gateDoors(g).every(d => d.broken) ? 'WRECKED' : gateShut(g) ? 'SHUT' : 'OPEN')).join(', ') + '. HQ lockdown ' + (G.dir.hqLock ? 'ON' : 'off') + '.';
+}
+function secGuardLine() {
+  const units = L.enemies.filter(dirUnit), fight = units.filter(e => e.state === 'combat');
+  return secPl(units.length, 'guard') + ' alive: ' + secCount(units.map(e => ETYPES[e.type].name.toLowerCase())).slice(0, 4).map(([k, n]) => n + ' ' + k).join(', ') + '. ' + (fight.length ? 'Fighting: ' + secCount(fight.map(secWhere)).slice(0, 2).map(([k, n]) => n + ' at ' + k).join(', ') + '.' : 'Nobody fighting.') + ' Lost: ' + (G.lost || 0) + '.';
+}
+function secAdvice() {
+  const W = G.dir, army = secArmy(), near = army.filter(o => Math.hypot(o.x - P.x, o.y - P.y) < 900), tips = [];
+  if (P.dead) return 'You\'re down, Director. Hang on.';
+  if (P.hp < 40) tips.push('You\'re hurt: get to the bunker med bay.');
+  if (!W.power) tips.push('Power is cut: restart the generator in the bunker to get the cameras back.');
+  if (near.length && !inBunker(P)) tips.push(secPl(near.length, 'intruder') + ' close to you: get behind the office blast door and shut it.');
+  else if (W.phase === 'wave' && army.length && inBunker(P) && gateDoors(3).length && !gateShut(3)) tips.push('Shut the office blast door behind you.');
+  if (!W.blackOn && W.black > 0 && inBunker(P) && army.filter(o => inBunker(o) || Math.hypot(o.x - P.x, o.y - P.y) < 600).length >= 2) tips.push('They\'re at the bunker: CODE BLACK is ready (' + W.black + ' left).');
+  if (W.phase !== 'wave') tips.push('Use the break: restock at the bunker armory locker and call backup on the red phone.');
+  const dark = dirCams().filter(c => !camAlive(c)).length; if (dark >= 3) tips.push(dark + ' cameras are gone: put guards where you\'re blind.');
+  if (!tips.length) tips.push('Hold the line. Watch the cameras, mark what you see, and send guards to it.');
+  return tips.slice(0, 3).join(' ');
+}
+function secNewShift() {
+  SEC.hist = []; if (SEC.busy) { try { SEC.busy.ac.abort(); } catch (e) {} }
+  if (SEC.log.length) secLine('sys', '— NEW SHIFT —');
+  const lvR = L;
+  setTimeout(() => {
+    if (L !== lvR || !secDir()) return;
+    secLine('sys', 'SYSTEM.1: ' + secPl(dirCams().length, 'camera') + ' online, ' + secPl(L.enemies.filter(dirUnit).length, 'guard') + ' on duty.');
+    if (!SEC.told && G.state === 'play') {
+      SEC.told = true; msg('📟 SECURITY SYSTEM, bottom left: ' + (touch.on ? 'tap the green light' : 'tap ⌘ or `') + ' to talk to your security chief', '#4dff88');
+      if (!SEC.open) { secEl.classList.add('alert'); setTimeout(() => { if (!SEC.unread) secEl.classList.remove('alert'); }, 6000); }
+    }
+  }, 7000);
+}
+function secTick() {
+  let y = IP.open ? ipadInset().y : 0; // portrait phones: sit above the iPad
+  const vv = window.visualViewport;
+  if (vv && SEC.open && document.activeElement === secIn) { const kb = Math.round(innerHeight - vv.height - vv.offsetTop); if (kb > 60) y = Math.max(y, kb); } // the on-screen keyboard
+  if (y !== SEC.lift) { SEC.lift = y; secEl.style.setProperty('--secb', y ? (y + 6) + 'px' : '0px'); }
+  if (SEC.open && performance.now() - SEC.stT > 1000) { SEC.stT = performance.now(); secStatus(); }
+}
+// keys: a clean tap of ⌘ (nothing else pressed with it) or the ` key toggles it; Esc closes it
+addEventListener('keydown', e => {
+  if (e.key === 'Meta' || e.key === 'OS') { if (!e.repeat) { SEC.metaT = performance.now(); SEC.metaOk = true; } return; }
+  SEC.metaOk = false; // ⌘ + another key is a shortcut, not a tap
+  const tg = e.target, inSec = tg === secIn, typing = !inSec && tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA');
+  if (typing) return;
+  if ((e.key === '`' || e.code === 'Backquote') && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); secToggle(); return; }
+  if (e.key === 'Escape' && SEC.open && (inSec || G.state === 'play')) { e.preventDefault(); e.stopImmediatePropagation(); secClose(); }
+}, true);
+addEventListener('keyup', e => {
+  if (e.key !== 'Meta' && e.key !== 'OS') return;
+  const tg = e.target, ok = SEC.metaOk && performance.now() - SEC.metaT < 600 && (tg === secIn || !(tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA')));
+  SEC.metaOk = false; SEC.metaT = 0;
+  if (ok) secToggle();
+}, true);
+addEventListener('blur', () => { SEC.metaOk = false; SEC.metaT = 0; });
+addEventListener('pointerdown', () => { SEC.metaOk = false; }, true);
+document.getElementById('secLight').addEventListener('click', e => { e.preventDefault(); try { audioInit(); } catch (x) {} secToggle(); });
+secScr.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.sec === 'close') secClose();
+  else if (b.dataset.sec === 'hue') { SEC.blue = !SEC.blue; secEl.classList.toggle('blue', SEC.blue); try { localStorage.setItem('irongate.sec', SEC.blue ? 'blue' : 'green'); } catch (x) {} }
+  else if (b.dataset.q) { if (b.dataset.fill) { secIn.value = b.dataset.q; secIn.focus(); } else secSend(b.dataset.q); }
+});
+document.getElementById('secForm').addEventListener('submit', e => { e.preventDefault(); secSend(secIn.value); });
+secIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); secSend(secIn.value); } });
+for (const ev of ['mousedown', 'wheel']) secEl.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+
 function frame(t) {
   const dt = clamp((t - last) / 1000, 0, .05); last = t; // never negative: starting a sector can stamp `last` a hair after this frame's timestamp
   if (G.cmdOpen && (G.state !== 'play' || (G.armoury && (P.dead || Math.hypot(G.armoury.x - P.x, G.armoury.y - P.y) > 90)))) closeCmd(); // no menus left hanging over other screens
@@ -7443,11 +7774,12 @@ function frame(t) {
     if (G.dieT <= 0) { if (G.mode === 'dir' && G.dir) dirEnd(false); else deathScreen(); }
   }
   if (IP.open) ipadTick(dt);
+  secTick();
   updateSiren();
   render();
   requestAnimationFrame(frame);
 }
-window.IRON = { G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, paParse, paPlaces, paApply, paHear, paRun, PA_AI, paFromClaude, startRetina, retinaTick, nearInteractable, BLAST_LOOK, doorSVG, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel, medal, MEDALS, meritOp, dirBackupArrive, buyUpgrade, hurtOp, upgradesScreen, winScreen, deathScreen };
+window.IRON = { SEC, secSend, secLocal, secBrief, secOrder, secToggle, secOpen, secClose, secShowCam, G, LEVELS, render, damageEnemy, pickAt, runCmd, cmdList, runTalk, talkList, ETYPES, TIERS, GDIFF, buildLevel, get L() { return L; }, get P() { return P; }, get OPS() { return OPS; }, get SQ() { return SQ; }, startOp, startDef, startDir, dirSpawnWave, dirCodeBlack, dirCall, dirClick, dirOrder, dirPA, ipAct, paParse, paPlaces, paApply, paHear, paRun, PA_AI, paFromClaude, startRetina, retinaTick, nearInteractable, BLAST_LOOK, doorSVG, openIpad, closeIpad, dirUpdate, get IP() { return IP; }, BACKUP, gateShut, setGate, inBunker, k9Cmd, CLASSES, get K9() { return K9; }, update, camera, keys, mouse, touch, solidAt, setAlert, ACTIONS, interact, giveOrder, los, coneMap, takedownTarget, throwGadget, flowDir, bfs, unitPass, tileIdx, hostilesOf, get ZOOM() { return ZOOM; }, hurtPlayer, dirEnd, pause, SAVE, UPGRADES, upLv, saveGame, dirDrone, powerCut, backupEta, levelComplete, defEnd, dirEventFire, dirEventRoll, dirTunnel, medal, MEDALS, meritOp, dirBackupArrive, buyUpgrade, hurtOp, upgradesScreen, winScreen, deathScreen };
 menu();
 requestAnimationFrame(frame);
 </script>
