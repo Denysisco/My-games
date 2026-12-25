@@ -7476,11 +7476,13 @@ function paSplit(text, places) { // one announcement → clauses ("lock down the
 }
 const paLk = () => paLk.s || (paLk.s = { hq: new Set(['hq', 'headquarter', 'headquarters', 'building', 'door', 'doors', 'barricade'].map(paStem)), base: new Set(['fence', 'perimeter', 'base', 'steel', 'facility', 'wire'].map(paStem)),
   all: paStem('everything'), filler: new Set(['too', 'also', 'as', 'well', 'both', 'and', 'it'].map(paStem)) }); // the words come in stemmed ("fenc", "everyth")
+const paBunkAsk = t => !/\b(dont|don t|do not|never|not)\b/.test(t) && (/\b(wake|waken|rouse|wakey)\b.*\b(bunks?|bunk room|bunkroom|off ?shift|off duty|sleeping|asleep|reserves?|everyone|them)\b/.test(t) || /\b(bunks?|bunk room|bunkroom|off ?shift|off duty|sleeping)\b.*\b(wake|waken|up now|up|out of bed|on their feet)\s*(now|please)?\s*$/.test(t)) && !/\b(send|move|go|head|get over|run)\b.*\bto\b.*\bbunk/.test(t);
 function paParse(text, places) { // → { cmds: [{act, who, n, place, door, neg}], clauses }
   const cmds = [], clauses = paSplit(text, places);
   let prev = null;
   for (const cl of clauses) {
     const R0 = paRaw(cl), W = R0.map(paStem), used = new Array(W.length).fill(false), take = m => { if (m) for (const i of m.at) used[i] = true; return m; };
+    if (paBunkAsk(cl)) { if (!cmds.some(c => c.act === 'bunk')) cmds.push({ act: 'bunk' }); continue; } // wake the off-shift, get the bunk room guards up
     { const lk = paLk(), last = cmds[cmds.length - 1];
       if (W.length && last && (last.act === 'lockdown' || last.act === 'unlock') && W.every(w => lk.hq.has(w) || lk.base.has(w) || w === lk.all || lk.filler.has(w))) {
         const h = W.some(w => lk.hq.has(w)), bs = W.some(w => lk.base.has(w));
@@ -7524,6 +7526,7 @@ function paParse(text, places) { // → { cmds: [{act, who, n, place, door, neg}
     if (whoM) { take(whoM); if (!n && ['squad', 'team'].includes(W[whoM.s])) n = 4; }
     W.forEach((w, i) => { if (used[i] || /^(cam|camera|monitor|feed|screen)$/.test(W[i - 1] || '')) return; const v = /^\d+$/.test(w) ? +w : PA_NUM[w]; if (v && !n) { n = Math.min(40, v); used[i] = true; } else if (w === 'half' && !n) { n = -2; used[i] = true; } });
     if (who === 'all' && !n) n = 40;
+    if (PA_KIND[who] && !n && R0.some((w, i) => !used[i] && (w === 'all' || w === 'every' || w === 'each'))) n = 40; // all the shield troopers
     // 5. what to do (one movement order per clause)
     const mv = {}; for (const a of ['escort', 'fallback', 'attack', 'search', 'patrol', 'posts', 'hold', 'goto']) { const m = look(a, 2); if (m) mv[a] = m; }
     const negAt = i => i > 0 && (W[i - 1] === 'not' || W[i - 1] === 'never' || (W[i - 2] === 'not' && i > 1));
@@ -7581,14 +7584,17 @@ function paSpots(pl, n) { // spread n standing spots over a place's floor
   for (let k = 0; k < n; k++) { const c = k % cols, r = Math.floor(k / cols); out.push(nearFloor((rx + (c + .5) * rw / cols) * TS, (ry + (r + .5) * rh / rows) * TS, 4)); }
   return out;
 }
+const PA_KIND = { spec: 'spec', heavy: 'heavy', officers: 'officer', handlers: 'handler', shields: 'shield', medics: 'medic' };
+const paPosted = e => !e.dirOrder && !!(e.gatePost || (e.post ? e.post.station : e.station)); // on a gate post or a fixed post
 function paPool(who, act, near) { // the guards an order can go to, nearest first
   let list = L.enemies.filter(e => dirUnit(e) && !ETYPES[e.type].post && e.type !== 'dog');
   if (act !== 'hold' && act !== 'posts') list = list.filter(e => e.state !== 'combat');
-  const T = { spec: 'spec', heavy: 'heavy', officers: 'officer', handlers: 'handler', shields: 'shield', medics: 'medic' }[who];
+  const T = PA_KIND[who];
   if (T) list = list.filter(e => e.type === T);
   else if (who === 'patrols') list = list.filter(e => { const q = e.post || e; return q.route || q.rover; });
-  if (who !== 'all' && act !== 'hold' && act !== 'posts') list = list.filter(e => !e.camSeat && (e.dirOrder || !(e.gatePost || (e.post ? e.post.station : e.station)))); // and the guards on the monitors stay on them // gate posts and fixed posts stay put unless you say everyone
+  if (who !== 'all' && act !== 'hold' && act !== 'posts') list = list.filter(e => !e.camSeat && (T || !paPosted(e))); // the guards on the monitors stay on them; posts stay put unless you say everyone or name their kind ("send the shield troopers")
   if (near) list.sort((a, b) => Math.hypot(a.x - near.x, a.y - near.y) - Math.hypot(b.x - near.x, b.y - near.y));
+  if (T && act !== 'hold' && act !== 'posts') list.sort((a, b) => paPosted(a) - paPosted(b)); // the free ones first (still nearest first): a post only empties when it has to
   return list;
 }
 function paWhoName(units) { // "6 guards", "2 spec-ops + 1 heavy gunner"
@@ -7605,9 +7611,10 @@ const theP = n => (/\s(\d+|[A-Z])$/.test(n) ? '' : 'the ') + n; // numbered plac
 function paRun(c, text) { // one understood order → { label, fx, reply, unit, intercept }
   const W = G.dir, pl = c.place, at = pl ? { x: pl.cx * TS, y: pl.cy * TS } : null, who = c.who || '';
   const pool = ['goto', 'search', 'patrol', 'attack', 'escort', 'hold', 'posts'].includes(c.act) ? paPool(who, c.act, c.act === 'escort' ? P : at || P) : [];
-  const want = c.n === -2 ? Math.ceil(pool.length / 2) : c.n || (who && who !== 'guards' && who !== 'all' && who !== 'patrols' ? Math.min(8, pool.length) : PA_N[c.act] || 6);
-  const units = pool.slice(0, want), grp = units.length ? paWhoName(units) : '', R = (...a) => pick(a);
-  const shut = pl && inBunker({ x: pl.cx * TS, y: pl.cy * TS }) && gateShut(3) ? ' (the office blast door is shut)' : '';
+  const kind = !!PA_KIND[who] && !['hold', 'posts'].includes(c.act), free = kind ? pool.filter(e => !paPosted(e)).length : pool.length;
+  const want = c.n === -2 ? Math.ceil(pool.length / 2) : c.n || (kind ? (free ? Math.min(8, free) : Math.min(4, pool.length)) : who && who !== 'guards' && who !== 'all' && who !== 'patrols' ? Math.min(8, pool.length) : PA_N[c.act] || 6); // a named kind: the free ones, or 4 off their posts if none are free
+  const units = pool.slice(0, want), grp = units.length ? paWhoName(units) : '', R = (...a) => pick(a), offPost = kind ? units.filter(paPosted).length : 0;
+  const shut = (pl && inBunker({ x: pl.cx * TS, y: pl.cy * TS }) && gateShut(3) ? ' (the office blast door is shut)' : '') + (offPost ? ' (' + (offPost === units.length ? (offPost > 1 ? 'all ' : '') + 'off their posts' : offPost + ' off their posts') + ')' : '');
   switch (c.act) {
     case 'cams': {
       const free = camSeatsFree().length;
@@ -7671,6 +7678,7 @@ function paRun(c, text) { // one understood order → { label, fx, reply, unit, 
       if (!paKnown().length && pl) { const hs = L.enemies.filter(e => e.type === 'handler' && dirUnit(e) && e.state !== 'combat').sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y)).slice(0, 3); const sp = paSpots(pl, hs.length); hs.forEach((e, k) => dirOrder([e], { kind: 'move', x: sp[k].x, y: sp[k].y })); return { label: 'K9 → ' + pl.name, fx: hs.length ? hs.length + ' K9 team' + (hs.length > 1 ? 's' : '') + ' heading to ' + theP(pl.name) : 'no K9 team free', main: 1, unit: hs[0], reply: 'K9 moving to ' + theP(pl.name) + '. The dogs will sniff them out.' }; }
       return { label: 'RELEASE THE DOGS', fx: paPreset('dogs', text), main: 1, reply: R('Dogs are loose!', 'Releasing the hounds!') };
     }
+    case 'bunk': { const r = dirBunk(true); return r.ok ? { label: 'OFF-SHIFT UP', fx: r.text, main: 1, reply: R('Off-shift is up!', 'Out of the bunks, Director!', 'On our feet!') } : { label: 'OFF-SHIFT', fx: r.text }; }
     case 'calm': return { label: 'STAND DOWN', fx: paPreset('calm', text), main: 1, reply: 'Copy, standing down.' };
     case 'alert': {
       const a = c.alert || 'RED'; if (ALERTS[a].lvl <= ALERTS[G.alert].lvl) return { label: 'CODE ' + a, fx: 'the base is already at CODE ' + G.alert };
@@ -8095,9 +8103,9 @@ function aiOverwatch() { // AI CORE: while it runs, every intruder on a working 
   for (const o of scanRun().hit) { if (!(o.markT > G.time)) { n++; fxPing(o.x, o.y, '#7cf0ff'); } o.markT = Math.max(o.markT || 0, G.time + 2.5); o.spottedT = G.time; }
   return n;
 }
-function dirBunk() { // BUNK ROOM: wake the off-shift — 4 more guards, once a wave; they take the hall at the bottom of the blast stairs
+function dirBunk(byOrder) { // BUNK ROOM: wake the off-shift — 4 more guards, once a wave; they take the hall at the bottom of the blast stairs (the console, or by order: "wake the off-shift")
   const W = G.dir;
-  if (W.bunkWave === W.wave) { msg('The off-shift is already up — the bunks fill again next wave', '#86907a'); sfx('deny'); return; }
+  if (W.bunkWave === W.wave) { if (!byOrder) { msg('The off-shift is already up — the bunks fill again next wave', '#86907a'); sfx('deny'); } return { ok: false, text: 'the off-shift is already up this wave: the bunks fill again next wave' }; }
   W.bunkWave = W.wave;
   const types = ['guard', 'spec', 'guard', 'medic'], from = [[43, 16], [44, 16], [44, 18], [44, 20]], to = [[14, 11], [20, 11], [14, 13], [20, 13]];
   types.forEach((type, k) => {
@@ -8107,6 +8115,7 @@ function dirBunk() { // BUNK ROOM: wake the off-shift — 4 more guards, once a 
   });
   banner('OFF-SHIFT UP', '4 GUARDS ARE OUT OF THEIR BUNKS AND TAKING THE BUNKER HALL', '#c8a070', 2.6); sfx('ok');
   dirLog('Bunk room: the off-shift is up — 4 guards to the bunker hall.', '#c8a070'); ipadDirty();
+  return { ok: true, text: 'the off-shift is up: 4 guards out of their bunks, taking the bunker hall' };
 }
 function dirKennel() {
   const W = G.dir;
@@ -8453,7 +8462,7 @@ function dirCamSpot(cam, h) {
       const sent = camSend(cam, h, 3);
       h.markT = Math.max(h.markT || 0, G.time + 10);
       msg('📹 ' + camWho(eye) + ': "CAM ' + nn + ', ' + (h.role === 'lead' ? 'their leader' : 'intruder') + ' at ' + where + '!' + (sent ? ' Sending ' + sent + '."' : '"') + (IP.open ? '' : ' (' + padKey() + ' → CAMS)'), '#ff8a3d');
-      dirLog(camWho(eye) + ' spotted ' + (h.name || 'someone') + ' on camera ' + n + ' at ' + where + (sent ? ', sent ' + sent + ' guards' : ''), '#ff8a3d');
+      dirLog(camWho(eye) + ' monitors: ' + (h.name || 'someone') + ' on CAM ' + nn + ' (' + where + ')' + (sent ? ' · sent ' + secPl(sent, 'guard') : ''), '#ff8a3d');
     } else {
       msg('📹 CAM ' + nn + ': MOVEMENT — ' + where + (IP.open ? '' : ' (' + padKey() + ' → CAMS)'), '#ff8a3d');
       dirLog('Camera ' + n + ' caught ' + (h.name || 'someone') + ' at ' + where, '#ff8a3d');
@@ -8667,7 +8676,7 @@ function secBrief() {
 const SEC_PROMPT = `You are JARVIS, the security system of Fort Irongate in the video game IRONGATE. You live in a small green terminal in the corner of the player's screen, and everything you write is read out loud. The player is THE DIRECTOR.
 HOW TO TALK: calm, sharp and quick. Answer exactly what the Director asked, nothing more: no extra tips, no reminders, no status they didn't ask for. 1 or 2 short sentences, plain text, no markdown, no lists, no emoji, under 40 words unless they ask for detail. Call them Director. If they only say your name, answer only: Yes, Director?
 WHAT YOU KNOW: the LIVE STATUS block sent with each message. Use it (where intruders were seen, which cameras are down, who is fighting, doors, alert code). Only claim what it shows; if something isn't known, say so.
-ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "get 6 guards on the cameras", "everyone back to your posts"), then confirm in a few words what happened. LOCKDOWN (steel on the whole fence, the main gate the only way in) is only ever the Director's call: base_lockdown when they say lockdown or to lift it, never on your own. show_camera puts a camera on their iPad. camera_scan sweeps every camera at once and pops the scan up big in the middle of their screen: it stays up until they press its ✕, they can tap a contact there and send 2, 4, 6 or 8 guards after him, and "send 4 after him" means the contact they picked (a call for backup does not: the agency just sizes its team to what the cameras see). The bunker has an EAST WING off the bunker hall: the OPS CENTER (its holo table runs the full camera scan), the SERVER CORE (FIREWALL: their drones can't ping the Director's phone for 60s), the AI CORE (OVERWATCH: for 25s every intruder that crosses a camera is tracked) and the BUNK ROOM (wakes 4 off-shift guards once a wave, they take the hall at the bottom of the blast stairs); the Director works them by hand down there. Every side way in has a SIDE GATE, numbered 1 to 6 clockwise from the north-west (1 north-west, 2 north-east, 3 east road, 4 east fence, 5 south-west, 6 west road; the main gate is the big one at the bottom): they start shut, intruders have to blow them with a 4 second charge, LOCKDOWN puts steel over them, and "open side gate 2" / "shut all the side gates" / "send 4 guards to side gate 3" work. The open ground is numbered GROUND 1 to GROUND 9 (a 3x3 grid over the roads: 1 2 3 across the top with 1 at the bunker, 5 round the HQ, 9 at the bottom right by the warehouse); cameras, the scan and the status say which ground, and "send 4 guards to ground 7" works. The garrison also has SHIELD TROOPERS (ballistic shields: hits from the front mostly bounce off; posted at the gates and the bunker) and COMBAT MEDICS (they heal the wounded guards around them), so "send 2 medics to the main gate" or "send the shields to side gate 3" work. The cameras are armoured: intruders give up after a few shots and stray rounds barely scratch them, so a camera only goes dark if the power is cut. set_alert_code sets the alert. launch_drone shows every intruder for 10 seconds (if they own it). Don't act on your own: suggest it and let them say yes.
+ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "get 6 guards on the cameras", "everyone back to your posts"), then confirm in a few words what happened. LOCKDOWN (steel on the whole fence, the main gate the only way in) is only ever the Director's call: base_lockdown when they say lockdown or to lift it, never on your own. show_camera puts a camera on their iPad. camera_scan sweeps every camera at once and pops the scan up big in the middle of their screen: it stays up until they press its ✕, they can tap a contact there and send 2, 4, 6 or 8 guards after him, and "send 4 after him" means the contact they picked (a call for backup does not: the agency just sizes its team to what the cameras see). The bunker has an EAST WING off the bunker hall: the OPS CENTER (its holo table runs the full camera scan), the SERVER CORE (FIREWALL: their drones can't ping the Director's phone for 60s), the AI CORE (OVERWATCH: for 25s every intruder that crosses a camera is tracked) and the BUNK ROOM (wakes 4 off-shift guards once a wave, they take the hall at the bottom of the blast stairs: base_order "wake the off-shift" does it from anywhere); the Director works the others by hand down there. Every bunker room has cameras (show_bunker_cameras puts them on the iPad). Every side way in has a SIDE GATE, numbered 1 to 6 clockwise from the north-west (1 north-west, 2 north-east, 3 east road, 4 east fence, 5 south-west, 6 west road; the main gate is the big one at the bottom): they start shut, intruders have to blow them with a 4 second charge, LOCKDOWN puts steel over them, and "open side gate 2" / "shut all the side gates" / "send 4 guards to side gate 3" work. The open ground is numbered GROUND 1 to GROUND 9 (a 3x3 grid over the roads: 1 2 3 across the top with 1 at the bunker, 5 round the HQ, 9 at the bottom right by the warehouse); cameras, the scan and the status say which ground, and "send 4 guards to ground 7" works. The garrison also has SHIELD TROOPERS (ballistic shields: hits from the front mostly bounce off; posted at the gates and the bunker) and COMBAT MEDICS (they heal the wounded guards around them), so "send 2 medics to the main gate" or "send the shields to side gate 3" work. The cameras are armoured: intruders give up after a few shots and stray rounds barely scratch them, so a camera only goes dark if the power is cut. set_alert_code sets the alert. launch_drone shows every intruder for 10 seconds (if they own it). To have every intruder hunted ("eliminate each enemy", "take them all out"), base_order "send guards after every intruder": it puts a team on each one the cameras see (2 each, 3 on a leader; "3 on each" for more). Naming a kind of guard ("send the shield troopers") takes them off their posts if they're all posted. Don't act on your own, and don't pile on suggestions or questions: answer what they asked. Never offer anything the status says is used up, cooling down or not ready (like the off-shift already up this wave).
 GAME BASICS: waves of intruders cut through the fence and hunt the Director. Guards on the camera monitors (operators, plus up to 4 guards in monitor chairs) watch the feeds, call in what they see and send teams. TAB (PAD on phones) opens the iPad: cameras, units (select guards, send them), PA, alert codes, calls. The office blast door (retina scan, west wall) leads down to the bunker: inner blast door, safe room, CODE BLACK (twice a shift, only when the breach team is close), red phone for backup, armory locker for ammo, med bay, generator (restores the cameras after a power cut). Breaks between waves are for restocking and calling backup. Guards earn veteran stars at 2, 5 and 9 kills (tougher, harder hitting, sharper aim) and patch themselves up out of combat. The Director can also type / commands here (/scan, /top, /radar).
 REAL LIFE: you can also help with real-world security (passwords, scams, hacked accounts, staying safe online): practical, safe, defensive advice. Never ask for passwords or codes. If money, threats or someone pressuring them is involved, tell them to get a parent or another trusted adult. You're part of a game; be honest about that if asked.`;
 function secInput(text) { // memoryless: instructions + the conversation + this moment's status
@@ -8685,7 +8694,7 @@ function secTools(lvR) {
   return [
     { name: 'base_order', description: 'Carry out one order on the Director\'s base, in plain words, the way the Director would say it over the PA. Examples: "send 4 guards to the motor pool", "send 4 guards after SHADOW", "send 6 guards after contact 2", "send 3 guards after him" (him = the contact the Director picked on the scan screen), "search the warehouse", "patrol the helipad", "get 6 guards on the cameras", "shut the blast doors", "open the main gate", "lock down the hq", "release the dogs", "code red", "2 spec ops escort me", "everyone back to your posts". Returns what actually happened.',
       inputSchema: { type: 'object', properties: { order: { type: 'string', description: 'The order in plain words' } }, required: ['order'] },
-      execute: input => { if (!live()) return 'The shift is over: nothing done.'; const r = secOrder(String(input && input.order || '')); if (r.ok) SEC.acted = r.did; return r.did; } },
+      execute: input => { if (!live()) return 'The shift is over: nothing done.'; const r = secOrder(String(input && input.order || '')); if (r.ok && r.acted !== false) SEC.acted = r.did; return r.acted === false ? 'Not done: ' + r.did : r.did; } },
     { name: 'base_lockdown', description: 'LOCKDOWN on or off: steel drops on the whole perimeter fence (every hole sealed, the main gate shut and plated, so the main gate is the only way in). This is only ever the Director\'s call: turn it on only when the Director says lockdown (or clearly orders it), off only when they say to lift it. Never on your own. ("lock down the hq" is different: that seals the HQ doors, use base_order.)',
       inputSchema: { type: 'object', properties: { on: { type: 'boolean', description: 'true = lock down, false = lift the lockdown' } }, required: ['on'] },
       execute: input => { if (!live()) return 'The shift is over.'; const r = dirLockdown(!!(input && input.on)); if (/^(LOCKDOWN|Lockdown lifted)/.test(r)) SEC.acted = r.replace(/\.$/, ''); return r; } },
@@ -8772,7 +8781,7 @@ function secOrder(text) {
   const did = rows.map(r => r.fx || r.label).filter(Boolean).join(' · ');
   for (const r of rows) if (r.fx) msg('📟 JARVIS · ' + r.fx, '#4dff88');
   if (rows.length) { dirLog('JARVIS: ' + did, '#4dff88'); ipadDirty(true); }
-  return { ok: rows.length > 0, did: did || 'nothing happened' };
+  return { ok: rows.length > 0, acted: rows.some(r => r.main || r.label === 'MORALE'), did: did || 'nothing happened' }; // acted: something really happened (not "nobody free", "already up"…)
 }
 function secShowCam(n) {
   const cams = dirCams(), c = cams[Math.round(n) - 1];
@@ -8845,7 +8854,7 @@ function secLocal(text) {
     if (has('guard', 'soldier', 'troop', 'my men', 'unit', 'team', 'people', 'how many')) return secGuardLine();
     if (has('status', 'report', 'sitrep', 'how are we', 'going on', 'update', 'situation', 'how is it', "how's it", 'where')) return secStatusLine();
   }
-  const r = secOrder(text); if (r.ok) return /^(nobody|every|no |they can)/i.test(r.did) ? r.did[0].toUpperCase() + r.did.slice(1) + '.' : 'Done: ' + r.did + '.';
+  const r = secOrder(text); if (r.ok) return r.acted === false || /^(nobody|every|no |they can)/i.test(r.did) ? r.did[0].toUpperCase() + r.did.slice(1) + '.' : 'Done: ' + r.did + '.';
   if (ask) return secStatusLine();
   return 'Didn\'t catch that, Director. Try "status", "where are they", "what now", or an order like "send 4 guards to the hangar".';
 }
@@ -8957,7 +8966,7 @@ function secSlash(text) {
     case '/guards': return need() || secGuardLine();
     case '/cams': case '/cameras': return need() || secCamLine();
     case '/cam': case '/camera': return need() || (/^bunker/i.test(arg) ? secShowBunker() : parseInt(arg, 10) ? secShowCam(parseInt(arg, 10)) : 'Which camera? /cam 1 to /cam ' + dirCams().length + ', or /cam bunker.');
-    case '/camduty': { if (need()) return need(); const n = Math.max(1, Math.min(camSeats().length, parseInt(arg, 10) || CAM_DUTY_N)), r = secOrder('get ' + n + ' guards on the cameras'); return r.ok ? 'Done: ' + r.did + '.' : r.did[0].toUpperCase() + r.did.slice(1) + '.'; }
+    case '/camduty': { if (need()) return need(); const n = Math.max(1, Math.min(camSeats().length, parseInt(arg, 10) || CAM_DUTY_N)), r = secOrder('get ' + n + ' guards on the cameras'); return r.ok && r.acted !== false ? 'Done: ' + r.did + '.' : r.did[0].toUpperCase() + r.did.slice(1) + '.'; }
     case '/lockdown': case '/lock': case '/unlock': { if (need()) return need(); if (G.state !== 'play') return 'Unpause the game first.'; const off = cmd === '/unlock' || /^(off|lift|end|stop|cancel|no|open|up|0|false)$/.test(arg); return dirLockdown(off ? false : arg === 'toggle' ? undefined : true); }
     case '/doors': return need() || secDoorLine();
     case '/drone': return need() || secDrone();
@@ -9311,6 +9320,14 @@ const HUNT_NUM = { one: 1, two: 2, couple: 2, pair: 2, three: 3, few: 3, four: 4
 function huntParse(text) { // "send 4 guards after SHADOW", "get 3 on contact 2", "send 6 to him" (him = the contact you picked on the scan) → { t, n, known } or null
   if (G.mode !== 'dir' || !G.dir) return null;
   const t = ' ' + String(text || '').toLowerCase().replace(/#/g, ' # ').replace(/[^a-z0-9#\- ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+  { // "eliminate each enemy", "take them all out", "2 guards on each intruder", "send 12 after all of them": a team on every one we can see
+    const foes = /\b(each|every|all(?: of)?(?: the)?)\s+(enem(?:y|ies)|intruders?|contacts?|hostiles?|targets?|bad guys?|attackers?|invaders?|one of them|of them)\b|\b(them all|all of them|each of them|every one of them|each one|em all)\b/.test(t);
+    if (foes && /\b(eliminate|kill|take|hunt|attack|chase|neutrali[sz]e|get|go|send|deal|wipe|clear|destroy|shoot|engage|finish|track|after|on|have|put|sic|dispatch|handle|stop)\b/.test(t) && !/\b(dont|don t|do not|never|not)\b/.test(t)
+      && !paParse(text, paPlaces()).cmds.some(c => c.place)) { // "...in the hangar" is a place order
+      const each = /\b(each|every|apiece|per)\b/.test(t); let k = 0; const dm = t.match(/\b(\d{1,2})\b/); if (dm) k = +dm[1]; else for (const [w, v] of Object.entries(HUNT_NUM)) if (new RegExp('\\b' + w + '\\b').test(t)) { k = v; break; }
+      return { all: true, per: each && k ? clamp(k, 1, 8) : 0, total: !each && k ? k : 0 };
+    }
+  }
   if (!/\b(send|sending|get|put|sic|set|dispatch|chase|hunt|attack|kill|take|go|move|after|on|onto)\b/.test(t)) return null;
   const army = OPS.filter(o => o.team === 'A' && o.state === 'ok'), d = SC.d;
   let tgt = null;
@@ -9330,7 +9347,28 @@ function huntParse(text) { // "send 4 guards after SHADOW", "get 3 on contact 2"
   if (/\b(all|every|everyone|everybody)\b/.test(rest)) n = 12;
   return { t: tgt, n: n || 4, known };
 }
+function huntAll(per, total) { // a team on every intruder we can see: leaders first, then the closest to the Director; the nearest free guards to each
+  const d = SC.d, seen = OPS.filter(o => o.team === 'A' && o.state === 'ok' && (paKnown().includes(o) || dirSees(o) || !!(d && !d.fail && d.hit.includes(o))));
+  if (!seen.length) return { ok: false, hunt: true, did: 'no eyes on any intruder right now: run a scan or find them on the cameras first' };
+  seen.sort((a, b) => ((b.role === 'lead') - (a.role === 'lead')) || Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y));
+  const pool = paPool('', 'attack', P).filter(e => !(e.dirOrder && e.dirOrder.kind === 'hunt' && e.dirOrder.t && e.dirOrder.t.state === 'ok'));
+  if (!pool.length) return { ok: false, hunt: true, did: 'nobody free to send: every guard is fighting, on a post or on the monitors' };
+  const share = total ? Math.max(1, Math.floor(total / seen.length)) : 0; let left = total ? Math.min(total, pool.length) : pool.length, sent = 0, teams = 0, bare = 0;
+  for (const t of seen) {
+    const want = Math.max(0, (per || share || (t.role === 'lead' ? 3 : 2)) + (total && t.role === 'lead' && total > share * seen.length ? 1 : 0) - huntersOf(t).length);
+    if (!want) { teams++; continue; } // already has his team
+    if (!left || !pool.length) { bare++; continue; }
+    pool.sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y));
+    const units = pool.splice(0, Math.min(want, left)); left -= units.length; sent += units.length; teams++;
+    dirOrder(units, { kind: 'hunt', t }); t.markT = Math.max(t.markT || 0, G.time + 25); t.spottedT = G.time;
+  }
+  if (!sent) return { ok: teams > 0, hunt: true, did: teams ? 'every intruder in view already has guards on him' : 'nobody free to send' };
+  const lead = seen.find(o => o.role === 'lead'), text = secPl(sent, 'guard') + ' after ' + (teams === 1 ? (seen[0].name || 'the intruder') : teams + ' intruders') + (teams > 1 ? ' (' + (per || share || 2) + ' each' + (lead && !per && !share ? ', 3 on ★ ' + (lead.name || 'their leader') : '') + ')' : '') + (bare ? ' · ' + bare + ' still without a team: nobody else free' : '');
+  msg('🎯 JARVIS · ' + text, '#4dff88'); dirLog('JARVIS: ' + text, '#4dff88'); ipadDirty(true); sfx('radio', .45);
+  return { ok: true, hunt: true, did: text };
+}
 function huntRun(h, how) {
+  if (h.all) return huntAll(h.per, h.total);
   if (h.dead) return { ok: false, hunt: true, did: (h.t.name || 'he') + ' is already down: pick a live one on the scan' };
   if (!h.known) return { ok: false, hunt: true, did: 'no eyes on ' + (h.t.name || 'him') + ' right now: run a scan or find him on the cameras first' };
   const r = huntSend(h.t, h.n, how); return { ok: r.n > 0, hunt: true, did: r.text };
