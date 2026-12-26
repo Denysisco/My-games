@@ -845,12 +845,12 @@ function dirDef() {
   d.bunker = [7, 6, 56, 16]; d.exit = [56, 8];
   // props: the old helipad, the guard room's furniture, the old ops room's screens go; the new rooms get theirs
   const inR = (q, x0, y0, x1, y1) => q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1;
-  d.deco = d.deco.filter(q => !(q[4] === 'runway' || q[4] === 'helipad' || q[4] === 'opsholo' || q[4] === 'opswall' || (['truck', 'crate'].includes(q[4]) && inR(q, 47, 11, 64, 22)) || (['table', 'gunrack', 'bunk', 'pillar'].includes(q[4]) && inR(q, 39, 50, 56, 56))));
+  d.deco = d.deco.filter(q => !(q[4] === 'runway' || q[4] === 'helipad' || q[4] === 'opsholo' || q[4] === 'opswall' || (q[4] === 'rack' && q[0] === 46 && q[1] === 12) || (['truck', 'crate'].includes(q[4]) && inR(q, 47, 11, 64, 22)) || (['table', 'gunrack', 'bunk', 'pillar'].includes(q[4]) && inR(q, 39, 50, 56, 56))));
   for (const q of d.deco) if (q[4] === 'tvwall' && q[0] === 33 && q[1] === 19) q[1] = 20; // the office's screen moves down, clear of the archway
   d.deco.push(
     [65, 8, 18, 1, 'runway'], [54, 6, 5, 5, 'helipad'],
-    // OPS CENTER: a wall of screens, the holo table in the middle, server racks at the ends
-    [49, 12, 13, 1, 'opswall'], [53, 13, 5, 2, 'opsholo'], [48, 13, 1, 2, 'srack'], [62, 13, 1, 2, 'srack'],
+    // OPS CENTER: a wall of screens, the holo table in the middle, two server racks at the east end (the west end is the way in from the EAST WING)
+    [49, 12, 13, 1, 'opswall'], [53, 13, 5, 2, 'opsholo'], [61, 13, 1, 2, 'srack'], [62, 13, 1, 2, 'srack'],
     // DRONE BAY: the launch pad, racks of spare drones, the charging bench
     [50, 18, 3, 3, 'dronepad'], [54, 18, 1, 3, 'dronerack'], [48, 18, 1, 3, 'dronerack'], [49, 21, 5, 1, 'dbench'],
     // BUNKER VAULT: the gold on its pallet, two strongboxes, the cash cage
@@ -6256,8 +6256,42 @@ function hdBat(d, dt) { // flying drains the battery: low, and it heads home to 
   d.bat = Math.max(0, d.bat - dt / HD_FLY);
   if (d.bat < .1) { d.st = 'home'; d.tgt = null; d.lock = false; d.search = false; d.wp = null; if (G.time - (G.dir.hdLowT || -9) > 4) { G.dir.hdLowT = G.time; msg('✈ ' + d.name + ': battery low, heading back to the pad', '#7fd8ff'); } }
 }
-function hdFly(d, tx, ty, spd, dt) { // steer toward a point: over the walls, but never into the bunker (it's underground)
-  const dx = tx - d.x, dy = ty - d.y, l = Math.hypot(dx, dy) || 1, s = Math.min(spd, l * 3), k = Math.min(1, dt * 4);
+function hdClear(x0, y0, x1, y1) { // a straight flight between two points that never crosses the underground bunker
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 12);
+  for (let i = 1; i <= n; i++) { const f = i / n; if (underAt(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f)) return false; }
+  return true;
+}
+function hdNav(tx, ty) { // how many tiles to the target tile over the surface (drones never cross the bunker): a distance field, kept a few seconds per target tile
+  const W = G.dir, w = L.w, h = L.h, key = clamp(Math.floor(ty / TS), 0, h - 1) * w + clamp(Math.floor(tx / TS), 0, w - 1), U = L.under;
+  const C = W.hdNav || (W.hdNav = new Map()), c = C.get(key); if (c && G.time - c.t < 3) return c.d;
+  const d = new Int16Array(w * h).fill(-1), q = new Int32Array(w * h); let qh = 0, qt = 0; d[key] = 0; q[qt++] = key;
+  while (qh < qt) {
+    const i = q[qh++], x = i % w, nd = d[i] + 1;
+    if (x > 0 && d[i - 1] < 0 && U[i - 1] !== 1) { d[i - 1] = nd; q[qt++] = i - 1; }
+    if (x < w - 1 && d[i + 1] < 0 && U[i + 1] !== 1) { d[i + 1] = nd; q[qt++] = i + 1; }
+    if (i >= w && d[i - w] < 0 && U[i - w] !== 1) { d[i - w] = nd; q[qt++] = i - w; }
+    if (i < w * (h - 1) && d[i + w] < 0 && U[i + w] !== 1) { d[i + w] = nd; q[qt++] = i + w; }
+  }
+  C.set(key, { t: G.time, d }); if (C.size > 16) C.delete(C.keys().next().value);
+  return d;
+}
+function hdSteer(d, tx, ty) { // where to aim: straight at the target when the way is clear, else the farthest tile along the way round the bunker that it can fly to in a straight line
+  if (!L.under || underAt(d.x, d.y) || hdClear(d.x, d.y, tx, ty)) return null;
+  const f = hdNav(tx, ty), w = L.w; let i = Math.floor(d.y / TS) * w + Math.floor(d.x / TS), best = null, first = null;
+  if (!(f[i] > 0)) return null; // no way round over the surface: straight on (it slides along the edge)
+  for (let k = 0; k < 16 && f[i] > 0; k++) {
+    const x = i % w; let nb = -1, nv = f[i];
+    for (const j of [i - 1, i + 1, i - w, i + w]) if (j >= 0 && j < f.length && Math.abs(j % w - x) <= 1 && f[j] >= 0 && f[j] < nv) { nv = f[j]; nb = j; }
+    if (nb < 0) break; i = nb;
+    const cx = (i % w + .5) * TS, cy = (Math.floor(i / w) + .5) * TS; if (!first) first = [cx, cy];
+    if (hdClear(d.x, d.y, cx, cy)) best = [cx, cy]; else if (best) break;
+  }
+  return best || first;
+}
+function hdFly(d, tx, ty, spd, dt) { // steer toward a point: over the walls, but never into the bunker (it's underground): round it when it's in the way
+  if ((d.navT = (d.navT || 0) - dt) <= 0) { d.navT = .2; d.nav = hdSteer(d, tx, ty); }
+  const left = Math.hypot(tx - d.x, ty - d.y), ax = d.nav ? d.nav[0] : tx, ay = d.nav ? d.nav[1] : ty;
+  const dx = ax - d.x, dy = ay - d.y, l = Math.hypot(dx, dy) || 1, s = Math.min(spd, left * 3), k = Math.min(1, dt * 4);
   d.vx += (dx / l * s - d.vx) * k; d.vy += (dy / l * s - d.vy) * k;
   let nx = clamp(d.x + d.vx * dt, TS, (L.w - 1) * TS), ny = clamp(d.y + d.vy * dt, TS, (L.h - 1) * TS);
   if (underAt(nx, ny) && !underAt(d.x, d.y)) { if (!underAt(nx, d.y)) ny = d.y; else if (!underAt(d.x, ny)) nx = d.x; else { nx = d.x; ny = d.y; } }
@@ -7266,7 +7300,7 @@ const DIR_WAVES = [
   { name: 'RECON CELL',    sub: 'a small team testing the fence',          squads: [4],       tier: -1 },
   { name: 'STRIKE TEAMS',  sub: 'two teams from two directions',          squads: [4, 4],    tier: -1 },
   { name: 'HEAVY ASSAULT', sub: 'machine gunners, and they come in loud', squads: [5, 4],    tier: 0, heavy: 2, loud: true },
-  { name: 'BLACKOUT',      sub: 'special forces cut the power first',     squads: [4, 4],    tier: 0, blackout: true },
+  { name: 'BLACKOUT',      sub: 'saboteurs cut the power first',          squads: [4, 4],    tier: 0, blackout: true },
   { name: 'FINAL PUSH',    sub: 'everything they have left',              squads: [5, 4, 4], tier: 0, heavy: 2, loud: true },
   { name: 'NO SURRENDER',  sub: 'elite hit squads, three at once',        squads: [5, 5, 5], tier: 1, heavy: 3, loud: true },
 ];
@@ -8747,10 +8781,10 @@ function paRun(c, text) { // one understood order → { label, fx, reply, unit, 
     case 'attack': {
       const known = paKnown(), there = pl ? known.filter(o => paIn(pl, o, 4)) : known;
       if (!there.length) {
-        if (pl && units.length) { const cap = sfw ? 12 : 6, sp = paSpots(pl, Math.min(units.length, cap)); units.slice(0, cap).forEach((e, k) => { if (!e.post) e.post = { hx: e.hx, hy: e.hy, route: e.route, rover: e.rover, station: e.station, baseA: e.baseA }; e.dirOrder = null; e.station = false; e.state = 'search'; e.searchT = 0; e.sus = 1; e.invX = sp[k].x; e.invY = sp[k].y; guardPathTo(e, sp[k].x, sp[k].y); }); return { label: 'ATTACK ▸ ' + theP(pl.name), fx: 'no eyes on them there yet — ' + paWhoName(units.slice(0, 6)) + ' sweeping ' + theP(pl.name), main: 1, unit: units[0], reply: R('Moving in on ' + theP(pl.name) + '. Weapons hot.', 'Copy — clearing ' + theP(pl.name) + '.') }; }
+        if (pl && units.length) { const cap = sfw ? units.length : 6, sp = paSpots(pl, Math.min(units.length, cap)); units.slice(0, cap).forEach((e, k) => { if (!e.post) e.post = { hx: e.hx, hy: e.hy, route: e.route, rover: e.rover, station: e.station, baseA: e.baseA }; e.dirOrder = null; e.station = false; e.state = 'search'; e.searchT = 0; e.sus = 1; e.invX = sp[k].x; e.invY = sp[k].y; guardPathTo(e, sp[k].x, sp[k].y); }); return { label: 'ATTACK ▸ ' + theP(pl.name), fx: 'no eyes on them there yet — ' + paWhoName(units.slice(0, 6)) + ' sweeping ' + theP(pl.name), main: 1, unit: units[0], reply: R('Moving in on ' + theP(pl.name) + '. Weapons hot.', 'Copy — clearing ' + theP(pl.name) + '.') }; }
         return { label: 'ATTACK', fx: 'nobody has eyes on an intruder — mark one on the cameras, or name a place' };
       }
-      const ts = there.slice(0, 4), per = Math.max(1, Math.min(sfw ? 12 : 4, Math.ceil(want / ts.length))); let n = 0; const sent = new Set();
+      const ts = there.slice(0, 4), per = Math.max(1, sfw ? Math.ceil(want / ts.length) : Math.min(4, Math.ceil(want / ts.length))); let n = 0; const sent = new Set();
       for (const t of ts) { dirMark(t, true); for (const e of pool.filter(e => !sent.has(e)).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y)).slice(0, per)) { dirOrder([e], { kind: 'hunt', t }); sent.add(e); n++; } }
       return { label: 'ATTACK ▸ ' + ts.map(o => o.name).join(', '), fx: (sfw ? paWhoName([...sent]) : n + ' guard' + (n === 1 ? '' : 's')) + ' hunting ' + ts.map(o => o.name).join(', '), main: 1, unit: [...sent][0], reply: R('Weapons free! Going after ' + ts[0].name + '.', 'Engaging. We\'ve got ' + ts[0].name + '.', 'Copy — hunting them down.') };
     }
@@ -8758,7 +8792,7 @@ function paRun(c, text) { // one understood order → { label, fx, reply, unit, 
       return { label: 'FALL BACK → HQ', fx: paPreset('fallback', text), main: 1, reply: R('Falling back to the HQ!', 'Copy, pulling back.') };
     case 'hold': {
       if (who === 'bodyguards') { giveOrder({ kind: 'hold' }); return { label: 'BODYGUARDS HOLD', fx: 'your bodyguards hold', main: 1 }; }
-      if (who && who !== 'all' && who !== 'guards') { const n = dirOrder(pool, { kind: 'hold' }); return { label: 'HOLD ▸ ' + (pool.length ? paWhoName(pool) : who), fx: n + ' holding', main: 1, unit: pool[0], reply: 'Holding position.' }; }
+      if (who && who !== 'all' && who !== 'guards') { const n = dirOrder(pool, { kind: 'hold' }); return { label: 'HOLD ▸ ' + (pool.length ? paWhoName(pool) : who), fx: sfw && pool.length ? paWhoName(pool) + ' holding where they are' : n + ' holding', main: 1, unit: pool[0], reply: 'Holding position.' }; }
       return { label: 'HOLD ▸ everyone', fx: paPreset('hold', text), main: 1, reply: R('Holding position.', 'Copy, nobody moves.', 'Freezing here, Director.') };
     }
     case 'escort': {
@@ -9847,7 +9881,7 @@ ACTIONS: when the Director tells you to do something on the base, call base_orde
 DEFENSE WEAPONS: the shock fence (electrifies the whole fence and every shut gate; zaps and stuns any intruder who touches it; needs power, drains, then recharges) and 4 armed hunter drones, HAWK-1 to HAWK-4, on the north helipad (they hunt the intruders we know about, spot new ones from the air, can be shot down, fly home to recharge, and can dive-bomb a target). Use the defense_weapons tool for them: all of them or chosen ones (drone: "HAWK-2"), sent after a man (a search if nobody has seen him), told to hold over a place (drones_goto, place: "helipad", "main gate", "side gate 3", "ground 4" or "me"), recalled, or dived. The Director can also pick a drone on the defense grid and tap the map to send it. SEARCHLIGHTS: 7 searchlights (two on the main-gate towers, five on poles along the fence and roads) sweep the base; one that catches an intruder in its beam locks on for a few seconds and puts him on the Director's screens. They need power.
 NAMES: the squad leaders are named on the Director's top panel (SQUAD LEADERS in the status), so you know them even when nobody has seen them, and any intruder the Director names can be searched for: base_order "send 10 guards to search for BLACKJACK" sends a search team that finds him, and defense_weapons can send a drone to search. Never refuse an order because he hasn't been scanned or seen.
 SQUADS: three elite squads wait in their own rooms in the security office and only move when the Director names them (a plain "send 6 guards" never takes them): 1-ALPHA (8 strikers, the fast assault team), 2-BETA (6 rescue shields: they form a shield wall round the Director, heal him and get downed bodyguards back up), 3-DELTA (6 recon snipers: long range, and every intruder they see shows up on the Director's screens). Order them by name through base_order: "alpha go after BLACKJACK", "send delta to the helipad", "beta rescue me", "alpha and delta search the hangar", "all squads back to your rooms". YOUR SQUADS in the status says where they are.
-GAME BASICS: waves of intruders cut through the fence and hunt the Director. Guards on the camera monitors (operators, plus up to 4 guards in monitor chairs) watch the feeds, call in what they see and send teams. TAB (PAD on phones) opens the iPad: cameras, units (select guards, send them), PA, alert codes, calls. The office blast door (retina scan, west wall) leads down to the bunker: inner blast door, safe room, CODE BLACK (twice a shift, only when the breach team is close), red phone for backup, armory locker for ammo, med bay, generator (restores the cameras after a power cut). Breaks between waves are for restocking and calling backup. Guards earn veteran stars at 2, 5 and 9 kills (tougher, harder hitting, sharper aim) and patch themselves up out of combat. The Director can also type / commands here (/scan, /top, /radar).
+GAME BASICS: waves of intruders cut through the fence and hunt the Director. Guards on the camera monitors (operators, plus up to 4 guards in monitor chairs) watch the feeds, call in what they see and send teams. TAB (PAD on phones) opens the iPad: cameras, units (select guards, send them), PA, alert codes, calls. The office blast door (retina scan, west wall) leads down to the bunker: inner blast door, safe room, CODE BLACK (twice a shift, only when the breach team is close), red phone for backup (the Director can also just say "call backup" or "call the FBI" to Jarvis: the game puts that call through instantly, before it reaches you, same rules: only from the bunker, one live team per agency; you can't place calls yourself, so if they ask in other words, tell them to say it that way), armory locker for ammo, med bay, generator (restores the cameras after a power cut). Breaks between waves are for restocking and calling backup. Guards earn veteran stars at 2, 5 and 9 kills (tougher, harder hitting, sharper aim) and patch themselves up out of combat. The Director can also type / commands here (/scan, /top, /radar).
 REAL LIFE: you can also help with real-world security (passwords, scams, hacked accounts, staying safe online): practical, safe, defensive advice. Never ask for passwords or codes. If money, threats or someone pressuring them is involved, tell them to get a parent or another trusted adult. You're part of a game; be honest about that if asked.`;
 function secInput(text, doT) { // memoryless: instructions + the conversation + this moment's status
   const live = 'LIVE STATUS:\n' + secBrief() + (doT && doT.length ? '\n\n' + secDoHelp(doT) : '') + '\n\nTHE DIRECTOR SAYS: ' + text;
@@ -10163,6 +10197,7 @@ function secLocal(text) {
   if (!order || ask) {
     { const w = ask || /\b(found|seen|spotted|any sign)\b/.test(t) ? secWho(t) : null; if (w) return w; } // one intruder by name, or a squad's leader ("have we found SHADOW")
     if (/\b(search ?lights?|spot ?lights?|flood ?lights?)\b/.test(t)) return secSlLine();
+    if (/\b(backup|back-up|fbi|feds|cia|secret service|national guard|governor|rangers?|red phone)\b/.test(t)) return secBackupLine(); // "is backup coming?", "where are the rangers?"
     if (sqIn(' ' + t.replace(/[^a-z0-9\- ]+/g, ' ') + ' ') && !/\b(leader|boss|commander|captain)\b/.test(t)) return secSquadLine(t); // "where's alpha?", "squads?", "how is the rescue team"
     if (has('what should', 'what do i', 'what now', 'advice', 'tip', 'plan', 'help me', 'what next', 'suggest', 'am i safe', 'are we safe')) return secAdvice();
     if (has('camera', 'cams', 'feed', 'cctv', 'monitor')) return secCamLine();
@@ -10272,7 +10307,7 @@ function secTick() {
 const SEC_CMDS = [
   ['/help', 'every command'], ['/status', 'status report'], ['/brain', 'which brain answers (Claude or built-in), and why; /brain test checks the line'], ['/board', 'the big status board'], ['/track ', 'follow one intruder live: /track SHADOW'], ['/grid', 'defense grid: every gate, door and the fence steel'], ['/threats', 'where the intruders are'], ['/scan', 'sweep every camera for intruders'], ['/radar', 'radar on / off'],
   ['/code red', 'alarm + reinforcements'], ['/code yellow', 'guards search'], ['/code green', 'all quiet'],
-  ['/lockdown', 'steel on the whole fence (/lockdown off lifts it)'], ['/top', 'your best guards'], ['/squads', 'your 3 squads: where they are'], ['/rescue', '2-BETA: a shield wall round you'], ['/guards', 'guard report'], ['/cams', 'camera report'], ['/cam ', 'a camera on the iPad: /cam 5 · /cam bunker'], ['/camduty', '6 guards on the monitors'],
+  ['/lockdown', 'steel on the whole fence (/lockdown off lifts it)'], ['/top', 'your best guards'], ['/squads', 'your 3 squads: where they are'], ['/rescue', '2-BETA: a shield wall round you'], ['/backup', 'backup: who is coming, who you can call'], ['/guards', 'guard report'], ['/cams', 'camera report'], ['/cam ', 'a camera on the iPad: /cam 5 · /cam bunker'], ['/camduty', '6 guards on the monitors'],
   ['/doors', 'door report'], ['/drone', 'launch the recon drone'], ['/drones', 'hunter drones: /drones · /drones dive · /drones recall · /drones hawk-2 to the helipad'], ['/shock', 'shock fence: /shock on · /shock off'], ['/ipad ', 'open an iPad app: /ipad codes'], ['/voice', 'read answers out loud: on / off'], ['/clear', 'clear the screen'],
 ];
 const secAcEl = document.getElementById('secAc'), secRadC = document.getElementById('secRad'), secRadTx = document.getElementById('secRadTx'), secMicB = document.getElementById('secMic'), secVoiceB = document.getElementById('secVoice');
@@ -10311,6 +10346,7 @@ function secSlash(text) {
     case '/code': return secCode(arg);
     case '/top': case '/vets': case '/veterans': case '/best': return need() || secTopLine();
     case '/squads': case '/squad': return need() || secSquadLine(arg);
+    case '/backup': case '/calls': return need() || secBackupLine();
     case '/rescue': { if (need()) return need(); const r = secOrder('beta rescue me'); return r.ok ? 'Done: ' + r.did + '.' : r.did[0].toUpperCase() + r.did.slice(1) + '.'; }
     case '/guards': return need() || secGuardLine();
     case '/cams': case '/cameras': return need() || secCamLine();
@@ -10847,9 +10883,46 @@ function defParse(q) { // the Defense Grid weapons in plain words: "electrify th
   if (dive) return dirHunters('dive', o);
   return dirHunters('launch', o);
 }
+// backup by voice: "call backup", "call the FBI", "we need backup", "get the Rangers in". The red phone's own rules: only from the bunker, one live team per agency
+const BK_RX = { ss: /\b(secret service|usss|counter assault)\b/, fbi: /\b(fbi|feds|hostage rescue|hrt)\b/, cia: /\b(cia|the agency|special activities)\b/, ng: /\b(national guard|guard qrf|governor|guardsmen)\b/, rng: /\b(rangers?|75th|the general)\b/ };
+const bkFree = k => { const b = bkLatest(k); return !b || bkLost(b); };
+function bkBusyText(k) {
+  const B = BACKUP[k], b = bkLatest(k); if (!b) return B.who + ' has not been called';
+  if (!b.done) return B.who + ' is on the way (ETA ' + fmtT(Math.max(0, Math.ceil(b.at - G.time))) + ')';
+  const team = bkTeam(b); return B.who + ' has a team on site (' + team.filter(o => o.state === 'ok').length + '/' + team.length + ' up): you can call again when they are all down';
+}
+function jvBackup(q, t, s) {
+  const named = BACKUP_ORDER.filter(k => BK_RX[k].test(t)), generic = /\b(backup|back-up|the cavalry|outside help)\b/.test(t);
+  if (!named.length && !generic) return null;
+  if (/\b(send|move|put|deploy|dispatch|station)\b/.test(t)) return null; // "send backup to the main gate" stays a guard order
+  if (/\b(dont|don t|do not|never|cancel|call off|hold off|without|forget)\b/.test(t) || /\bno (backup|back-up|need)\b/.test(t)) return null;
+  const callFirst = /^(call|calling|request|requesting|get|bring|radio|phone|ring|dial|summon|contact|hit up|i need|we need|need|i want|we want|backup|back-up|the cavalry)\b/.test(s);
+  const askish = /^(should|shall|can i|could i|may i|do i|do we|did|what|whats|who|whos|where|wheres|how|is|are|does|why|when|which|will|would it|if|has|have)\b/.test(s) || /\b(status|eta|on the way|here yet|arriv\w*|available|how long|how many|left)\b/.test(t);
+  if (!callFirst && (askish || !/\b(call|request|need|get|bring|radio|phone|ring|dial|summon|contact)\b/.test(t))) return null; // a question: the brain answers it
+  if (/^(backup|back-up|the cavalry)\b/.test(s) && askish) return null; // "backup status", "backup eta"
+  const all = /\b(all|every|everyone|everybody)\b/.test(t) && (generic || /\bagenc(y|ies)\b/.test(t));
+  const want = named.length ? named : all ? BACKUP_ORDER.filter(bkFree) : BACKUP_ORDER.filter(bkFree).slice(0, 1);
+  if (!want.length) return 'Every agency already has a team out: ' + BACKUP_ORDER.map(bkBusyText).join('; ') + '.';
+  if (!inBunker(P)) return 'The secure line only works from the red phone in the BUNKER, Director (through the blast door in your office). Ask me again from down there and I\'ll put the call through.';
+  const out = []; let one = null;
+  for (const k of want) {
+    if (!bkFree(k)) { out.push(bkBusyText(k)); continue; }
+    const n0 = G.dir.backups.length; dirCall(k); const b = G.dir.backups.length > n0 ? G.dir.backups[G.dir.backups.length - 1] : null;
+    if (!b) { out.push(BACKUP[k].who + ': the call did not go through'); continue; }
+    const B = BACKUP[k], who = BK_WHO[k] || 'operator'; one = b;
+    out.push('Calling ' + B.who + ': ' + B.unit + ', ' + b.n + ' ' + who + (b.n > 1 ? 's' : '') + (b.grade ? ' (' + TIERS[b.tier].name + ' grade)' : '') + ', ETA ' + fmtT(b.eta));
+  }
+  return out.join('. ') + (want.length === 1 && one && one.why ? ' (' + one.why + ')' : '') + '.';
+}
+function secBackupLine() { // "is backup coming?", "who can I call?", /backup
+  if (!G.dir) return 'Backup calls work during a Director shift.';
+  const out = BACKUP_ORDER.filter(k => !bkFree(k)).map(bkBusyText), free = BACKUP_ORDER.filter(bkFree).map(k => BACKUP[k].who + ' (' + fmtT(backupEta(k)) + ')');
+  return (out.length ? out.join('; ') + '. ' : 'No backup called yet. ') + (free.length ? 'You can call ' + free.join(', ') + '. ' + (inBunker(P) ? 'Say "call backup" or name one: "call the FBI".' : 'The secure line only works from the red phone in the BUNKER: say "call backup" once you\'re down there.') : 'Every agency already has a team out.');
+}
 function jvLocal(q) { // a plain ask for one of the big screens: handled right here, Claude or not (instant, and the same every time)
   if (!secDir() || G.state !== 'play') return null;
   const t = ' ' + String(q || '').toLowerCase().replace(/[^a-z0-9#\- ]+/g, ' ').replace(/\s+/g, ' ') + ' ', s = t.trim().replace(/^(?:(?:can|could|would) you |please |now |ok |okay |hey |yo )+/, '').replace(/ please$/, '');
+  { const bk = jvBackup(q, t, s); if (bk) return bk; } // "call backup", "call the FBI": the red phone, by voice
   if (/\b(follow me|follow the director|cover me|escort)\b/.test(t) && !hdIds(t).length && !/\b(drones?|hawks?)\b/.test(t)) return null; // that's an escort order (unless it's for the drones: "HAWK-4 cover me")
   { const dw = defParse(q); if (dw) return dw; } // the shock fence and the hunter drones
   if (/^(track(?! down)|tracking|follow|lock on|lock onto|tail|keep tracking)\b/.test(s)) return jvTrack(q);
