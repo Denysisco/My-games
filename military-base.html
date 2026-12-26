@@ -10197,7 +10197,7 @@ function secLocal(text) {
   if (!order || ask) {
     { const w = ask || /\b(found|seen|spotted|any sign)\b/.test(t) ? secWho(t) : null; if (w) return w; } // one intruder by name, or a squad's leader ("have we found SHADOW")
     if (/\b(search ?lights?|spot ?lights?|flood ?lights?)\b/.test(t)) return secSlLine();
-    if (/\b(backup|back-up|fbi|feds|cia|secret service|national guard|governor|rangers?|red phone)\b/.test(t)) return secBackupLine(); // "is backup coming?", "where are the rangers?"
+    if (/\b(backup|back-up|fbi|feds|cia|secret service|national guard|governor|rangers|ranger qrf|army rangers?|red phone)\b/.test(t)) return secBackupLine(); // "is backup coming?", "where are the rangers?"
     if (sqIn(' ' + t.replace(/[^a-z0-9\- ]+/g, ' ') + ' ') && !/\b(leader|boss|commander|captain)\b/.test(t)) return secSquadLine(t); // "where's alpha?", "squads?", "how is the rescue team"
     if (has('what should', 'what do i', 'what now', 'advice', 'tip', 'plan', 'help me', 'what next', 'suggest', 'am i safe', 'are we safe')) return secAdvice();
     if (has('camera', 'cams', 'feed', 'cctv', 'monitor')) return secCamLine();
@@ -10884,7 +10884,7 @@ function defParse(q) { // the Defense Grid weapons in plain words: "electrify th
   return dirHunters('launch', o);
 }
 // backup by voice: "call backup", "call the FBI", "we need backup", "get the Rangers in". The red phone's own rules: only from the bunker, one live team per agency
-const BK_RX = { ss: /\b(secret service|usss|counter assault)\b/, fbi: /\b(fbi|feds|hostage rescue|hrt)\b/, cia: /\b(cia|the agency|special activities)\b/, ng: /\b(national guard|guard qrf|governor|guardsmen)\b/, rng: /\b(rangers?|75th|the general)\b/ };
+const BK_RX = { ss: /\b(secret service|usss|counter assault)\b/, fbi: /\b(fbi|feds|hostage rescue|hrt)\b/, cia: /\b(cia|the agency|special activities)\b/, ng: /\b(national guard|guard qrf|governor|guardsmen)\b/, rng: /\b(rangers|ranger qrf|army rangers?|75th|the general)\b/ }; // not a lone "ranger": a K9 can be called RANGER
 const bkFree = k => { const b = bkLatest(k); return !b || bkLost(b); };
 function bkBusyText(k) {
   const B = BACKUP[k], b = bkLatest(k); if (!b) return B.who + ' has not been called';
