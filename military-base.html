@@ -371,7 +371,8 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 @media (prefers-reduced-motion:reduce){#secScr,#sec.open #secScr{transition:none}#sec.zip #secScr::after,#secLight i{animation:none}}
 #ipad .ipbar{display:flex;justify-content:space-between;padding:3px 12px 2px;font-size:10px;color:#9fb0bf;background:#04060a}
 #ipad .iphead{display:flex;align-items:center;gap:9px;padding:6px 8px 6px 12px;background:#0d1319;border-bottom:1px solid #24303b;font-size:11px;letter-spacing:1px;white-space:nowrap;overflow:hidden}
-#ipad .iphead b{color:#d6a93c;font-family:'Black Ops One',Impact,sans-serif;letter-spacing:2px;font-weight:normal;font-size:14px}
+#ipad .iphead b{color:#d6a93c;font-family:'Black Ops One',Impact,sans-serif;letter-spacing:2px;font-weight:normal;font-size:14px;flex:none}
+#ipad .iphead>span{min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:.4px}
 #ipad .ipx{margin-left:auto;flex:none;font:inherit;background:#2a1414;color:#ff9a9a;border:1px solid #5a2a2a;border-radius:9px;width:34px;height:30px;cursor:pointer;font-size:14px}
 #ipad .iptabs{display:flex;background:#080b0e;border-bottom:1px solid #24303b}
 #ipad .iptabs button{flex:1;font:inherit;font-size:10px;color:#9fb0bf;background:none;border:none;border-bottom:2px solid transparent;padding:9px 1px;cursor:pointer;white-space:nowrap;position:relative}
@@ -1005,7 +1006,7 @@ function makeEnemy(type, x, y, extra, gd) {
     state: 'patrol', sus: 0, target: null, lastX: x, lastY: y, invX: x, invY: y, pf: null, pfKey: -1, pfT: 0, route: null, wp: 0, sleep: false,
     alarmT: 0, lostT: 0, searchT: 0, percT: Math.random() * .15, seen: null, susOn: null, stun: 0, cd: rand(.4, 1.2), flash: 0, flash2: 0, bang: 0, anim: Math.random() * 10,
     lookT: rand(1, 3), burstN: 0, aimT: 0, wt: 0, strafe: Math.random() < .5 ? 1 : -1, off: false,
-    phase: 0, patT: 3, pat: 'walk', chargeT: 0, cvx: 0, cvy: 0, summonT: 8, burst: 0, burstT: 0, awakeMsg: false };
+    phase: 0, patT: 3, pat: 'walk', chargeT: 0, cvx: 0, cvy: 0, summonT: 8, burst: 0, burstT: 0, awakeMsg: false, gdx: 0, gdy: 0, jamT: 0, jamP: 0, jamGhost: 0 };
   if (Array.isArray(extra)) { e.route = extra.map(([wx, wy]) => ({ x: (wx + .5) * TS, y: (wy + .5) * TS })); e.angle = Math.atan2(e.route[0].y - y, e.route[0].x - x) || 0; }
   else if (typeof extra === 'number') e.angle = extra * Math.PI / 180;
   else if (extra === 'sleep') { e.sleep = true; e.angle = Math.PI / 2; }
@@ -1942,9 +1943,12 @@ function flowDir(e, field) {
 // per-guard path to a point (used to investigate noises and chase someone who isn't the main focus)
 function guardPathTo(e, x, y) {
   const key = tileIdx({ x, y });
-  if (e.pf && e.pfKey === key) return;
+  if (e.pf && e.pfKey === key) { if (e.pfEp === L.doorEp || !(L.pfBudget > 0)) return; L.pfBudget--; } // a door changed: refresh this path, a couple of dozen a frame (no stutter when the steel lands)
   if (!e.pf) e.pf = new Uint16Array(L.w * L.h);
-  bfs(key, enemyPassable, e.pf, 150); e.pfKey = key;
+  const s = L.pfSrc; // a guard who has just worked out the way to the same spot: copy his (much cheaper than searching again)
+  if (s && s !== e && s.pf && s.pfKey === key && s.pfEp === L.doorEp && G.time - s.pfT < .5) e.pf.set(s.pf);
+  else { bfs(key, enemyPassable, e.pf, 400); L.pfSrc = e; e.pfT = G.time; } // the longest walk on the base is ~175 steps
+  e.pfKey = key; e.pfEp = L.doorEp;
 }
 
 /* ---------------- AUDIO ---------------- */
@@ -2232,10 +2236,10 @@ function noiseEvent(x, y, rad, team, loud) {
     const d = Math.hypot(e.x - x, e.y - y); if (d > rad) continue;
     if (e.sleep) { if (loud || d < rad * .5) { e.sleep = false; e.bang = .6; } else continue; }
     if (e.state === 'combat') continue;
-    const err = d * .15;
-    e.sus = Math.max(e.sus, loud ? .95 : .55); e.invX = x + rand(-err, err); e.invY = y + rand(-err, err);
+    const err = d * .15, same = G.time - (e.invST ?? -99) < 3 && Math.hypot(x - e.invSX, y - e.invSY) < 64 && e.invX === e.invJX && e.invY === e.invJY; // the same noise again (and he's still heading where it sent him): keep the same spot
+    e.sus = Math.max(e.sus, loud ? .95 : .55); if (!same) { e.invX = e.invJX = x + rand(-err, err); e.invY = e.invJY = y + rand(-err, err); e.invSX = x; e.invSY = y; } e.invST = G.time;
     if (e.state !== 'search') e.state = 'suspicious';
-    e.susT = 0; guardPathTo(e, e.invX, e.invY); heard++;
+    e.susT = 0; heard++; // (the path there is worked out when he moves)
   }
   if (heard && loud && team !== 'D' && G.alert === 'GREEN') setAlert('YELLOW', 'GUNFIRE HEARD');
   return heard;
@@ -2883,7 +2887,7 @@ function enterCombat(e, h, startle) {
 function radioNearby(e, x, y) {
   for (const o of L.enemies) {
     if (o === e || ETYPES[o.type].stat || o.state === 'combat' || o.sleep) continue;
-    if (Math.hypot(o.x - e.x, o.y - e.y) < (eliteGuards() ? 560 : 380) * (e.type === 'spec' || o.type === 'spec' ? 1.4 : 1)) { o.state = 'search'; o.searchT = 0; o.sus = 1; o.invX = x; o.invY = y; guardPathTo(o, x, y); }
+    if (Math.hypot(o.x - e.x, o.y - e.y) < (eliteGuards() ? 560 : 380) * (e.type === 'spec' || o.type === 'spec' ? 1.4 : 1)) { o.state = 'search'; o.searchT = 0; o.sus = 1; o.invX = x; o.invY = y; }
   }
 }
 function enemyFire(e, a, spd, dmg, color = '#ff6b3d', r = 4, extra) {
@@ -2953,7 +2957,7 @@ function updateCamera(e, dt) {
           for (const o of L.enemies) if (!ETYPES[o.type].stat && !ETYPES[o.type].post && !o.sf && o.state !== 'combat' && !o.sleep && Math.hypot(o.x - h.x, o.y - h.y) < 1000) { o.state = 'search'; o.searchT = 0; o.sus = 1; o.invX = h.x + rand(-40, 40); o.invY = h.y + rand(-40, 40); guardPathTo(o, o.invX, o.invY); }
         }
         if (ALERTS[G.alert].lvl < 2) setAlert('RED', sec.length ? 'SECURITY ROOM: INTRUDERS ON CAMERA' : 'A CAMERA SPOTTED INTRUDERS', h.x, h.y);
-        else for (const o of L.enemies) if (!ETYPES[o.type].stat && !o.sf && o.state !== 'combat' && Math.hypot(o.x - h.x, o.y - h.y) < 600) { o.state = 'search'; o.sus = 1; o.invX = h.x; o.invY = h.y; guardPathTo(o, h.x, h.y); }
+        else for (const o of L.enemies) if (!ETYPES[o.type].stat && !o.sf && o.state !== 'combat' && Math.hypot(o.x - h.x, o.y - h.y) < 600) { o.state = 'search'; o.sus = 1; o.invX = h.x; o.invY = h.y; }
       }
     } else G.lastContact = G.time;
   } else {
@@ -3041,7 +3045,8 @@ function updateGuard(e, dt) {
   const goTo = (x, y, sp) => {
     const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy);
     if (d < 8) return true;
-    if (d < 64 || los(e.x, e.y, x, y)) { mvx = dx / d * sp; mvy = dy / d * sp; }
+    sp = Math.min(sp, d / (T.speed * 1.3 * dt + 1e-6)); // never step past the spot: a calm guard far off is updated in big steps, and a running dog used to bounce around his waypoint for ever
+    if (los(e.x, e.y, x, y)) { mvx = dx / d * sp; mvy = dy / d * sp; } // a clear line: straight there (close by isn't enough: a wall in between means the path)
     else { guardPathTo(e, x, y); const f = flowDir(e, e.pf); if (f) { mvx = f.x * sp; mvy = f.y * sp; } else { mvx = dx / d * sp; mvy = dy / d * sp; } }
     e.angle = turnTo(e.angle, Math.atan2(mvy, mvx), 5 * dt);
     return false;
@@ -3206,14 +3211,22 @@ function updateGuard(e, dt) {
   { const gdg = !T.stat && !T.post && grenadeDodge(e); if (gdg) { mvx = gdg.x * 1.5; mvy = gdg.y * 1.5; spd = Math.max(spd, T.speed * 1.2); } }
   if (T.squad && e.dirOrder && e.state !== 'combat') spd *= 1.25; // the squads move at the double when they're called out
   // separation
-  for (const o of L.enemies) if (o !== e && !ETYPES[o.type].cam) { // cameras hang on the wall: walk under them
+  const gl = Math.hypot(mvx, mvy), want = !T.stat && !T.post && e.state !== 'combat' && gl > .3, gx = want ? mvx / gl : 0, gy = want ? mvy / gl : 0, x0 = e.x, y0 = e.y; // where he's trying to go
+  e.gdx = gx; e.gdy = gy; // (the others read it: is he coming my way?)
+  const goingE = !!(e.dirOrder && e.state !== 'combat'), idleE = !e.dirOrder && e.state !== 'combat';
+  if (!(e.jamGhost > 0)) for (const o of L.enemies) if (o !== e && !ETYPES[o.type].cam) { // cameras hang on the wall: walk under them
     const ox = e.x - o.x, oy = e.y - o.y, d = Math.hypot(ox, oy), m = e.r + o.r + 2;
-    if (d < m && d > 0) { mvx += ox / d * (m - d) / m * 1.5; mvy += oy / d * (m - d) / m * 1.5; }
+    if (d < m && d > 0 && !(o.jamGhost > 0)) { const k = idleE && o.dirOrder && o.state !== 'combat' ? 3 : goingE && !o.dirOrder && o.state !== 'combat' ? .3 : 1; mvx += ox / d * (m - d) / m * 1.5 * k; mvy += oy / d * (m - d) / m * 1.5 * k; // whoever's just standing there makes way for someone on an order
+      if (want && gx * ox + gy * oy < 0 && o.gdx * gx + o.gdy * gy < .3) { const sd = (m - d) / m * .9; mvx -= gy * sd; mvy += gx * sd; } } // he's in my way and not going my way: step to the right and pass him, like people in a hallway
   }
   for (const u of [P, ...OPS]) { if (!u || u.dead || u.state && u.state !== 'ok') continue; const ox = e.x - u.x, oy = e.y - u.y, d = Math.hypot(ox, oy), m = e.r + u.r; if (d < m && d > 0) { e.x += ox / d * (m - d) * .5; e.y += oy / d * (m - d) * .5; collide(e); } }
   const ml = Math.hypot(mvx, mvy); if (ml > 1) { mvx /= ml; mvy /= ml; }
   if (ml > .01) e.walk = (e.walk || 0) + dt * 10 * ml;
   moveCircle(e, mvx * spd * dt, mvy * spd * dt);
+  // wedged: trying to walk but hardly a step the way he wants in 2 s (nose to nose in a one-tile door, shoved backwards, stuck in a crowd at a gate): he squeezes past the others for a moment
+  if (want) { e.jamP = (e.jamP || 0) + (e.x - x0) * gx + (e.y - y0) * gy; e.jamT = (e.jamT || 0) + dt; if (e.jamT >= 2) { if (e.jamP < 16) e.jamGhost = 1.5; e.jamT = 0; e.jamP = 0; } }
+  else { e.jamT = 0; e.jamP = 0; }
+  if (e.jamGhost > 0) e.jamGhost -= dt;
 }
 // ELITE guards fall back to a medkit when they're badly hurt: returns which way to run, or null
 function guardHeal(e) {
@@ -3221,7 +3234,7 @@ function guardHeal(e) {
   if (!L.items.includes(hg)) { e.healGoal = null; return null; }
   const hd = Math.hypot(hg.x - e.x, hg.y - e.y);
   if (hd < e.r + 12) { L.items.splice(L.items.indexOf(hg), 1); e.hp = Math.min(e.maxhp, e.hp + e.maxhp * .6); e.healGoal = null; floater(e.x, e.y - 20, '+HEAL', '#ff4d6d'); return null; }
-  if (hd < 64 || los(e.x, e.y, hg.x, hg.y)) return { x: (hg.x - e.x) / hd, y: (hg.y - e.y) / hd };
+  if (los(e.x, e.y, hg.x, hg.y)) return { x: (hg.x - e.x) / hd, y: (hg.y - e.y) / hd };
   guardPathTo(e, hg.x, hg.y); return flowDir(e, e.pf);
 }
 // GENERAL VOSS: fights from behind his desk and his bodyguards, shoots in bursts, throws grenades, calls his guards in, and never strays far from his office
@@ -3974,6 +3987,7 @@ function planIntruder(o) {
 
 /* ---------------- DOORS ---------------- */
 function updateDoors(dt) {
+  { let h = 0; for (const d of L.doorList) h = (h * 31 + (d.locked ? 1 : 0) + (d.sealed ? 2 : 0) + (d.steel ? 4 : 0) + (d.broken ? 8 : 0)) | 0; if (h !== L.doorSig) { L.doorSig = h; L.doorEp = (L.doorEp || 0) + 1; } L.pfBudget = 24; } // the doors changed: saved paths are stale
   const openers = [];
   if (P && !P.dead) openers.push(P);
   for (const o of OPS) if (o.state === 'ok') openers.push(o);
@@ -4189,7 +4203,7 @@ function update(dt) {
   // who has eyes on the intruders (Defend HUD)
   if (armyMode()) for (const o of OPS) if (o.team === 'A' && o.state === 'ok') {
     if ((!P.dead && Math.hypot(o.x - P.x, o.y - P.y) < 520 && sightLine(P.x, P.y, o.x, o.y)) || L.enemies.some(e => e.seen === o && (e.state === 'combat' || (e.sus || 0) > .6)) || OPS.some(r => r.team === 'D' && r.target === o)) { // a guard or camera only gives them away once it has properly clocked them, not on a glance o.spottedT = G.time; SQ.seenT = G.time; SQ.lastX = o.x; SQ.lastY = o.y;
-      if (G.time - (o.radioT || -9) > 2) { o.radioT = G.time; for (const e of L.enemies) if (!ETYPES[e.type].stat && !e.sf && e.state !== 'combat' && !e.sleep && Math.hypot(e.x - o.x, e.y - o.y) < 650) { e.state = 'search'; e.searchT = 0; e.sus = 1; e.invX = o.x; e.invY = o.y; guardPathTo(e, o.x, o.y); } } }
+      if (G.time - (o.radioT || -9) > 2) { o.radioT = G.time; for (const e of L.enemies) if (!ETYPES[e.type].stat && !e.sf && e.state !== 'combat' && !e.sleep && Math.hypot(e.x - o.x, e.y - o.y) < 650) { e.state = 'search'; e.searchT = 0; e.sus = 1; e.invX = o.x; e.invY = o.y; } } }
   }
   // reinforcements during an alarm
   if (ALERTS[G.alert].lvl >= 2 && L.spawns.length && L.focus) {
@@ -7394,7 +7408,7 @@ const SQUADS = [
 const SQ_BY = Object.fromEntries(SQUADS.map(q => [q.k, q]));
 const sqTag = k => (SQ_BY[k] || {}).tag || String(k);
 const sqMembers = k => L.enemies.filter(e => e.sf && dirUnit(e) && (k === '*' || e.sf === k || (Array.isArray(k) && k.includes(e.sf))));
-const sqSpots = q => { const x = q.x0; return [[x, 52], [x + 1, 52], [x + 3, 52], [x + 4, 52], [x + 1, 54], [x + 3, 54], [x + 1, 55], [x + 3, 55]]; };
+const sqSpots = q => { const x = q.x0; return [[x, 50], [x + 1, 50], [x + 3, 50], [x + 1, 55], [x + 3, 55], [x + 2, 55], [x, 55], [x + 4, 55]]; }; // by the door and in front of the lockers: the walkways to the gaps beside the bench stay clear
 const sqHome = e => !e.dirOrder && !!e.station && !!e.post && Math.hypot(e.hx - e.post.hx, e.hy - e.post.hy) < 4 && Math.hypot(e.x - e.hx, e.y - e.hy) < 48;
 function sfHomeCount(k) { return G.dir && L ? sqMembers(k).filter(sqHome).length : 0; } // how many of a squad are home (the crest on their floor glows)
 function sqMake(q, i) { // one squad member at his spot in the squad room, facing the door
@@ -7407,8 +7421,8 @@ function sqJob(e) { // what one squad member is doing, in a few words
   const o = e.dirOrder;
   if (e.state === 'combat') return 'fighting';
   if (o && o.kind === 'hunt') return (o.search ? 'searching for ' : 'hunting ') + ((o.t && o.t.name) || 'a target');
-  if (o && o.kind === 'escort') return ETYPES[e.type].rescue ? 'shielding you' : 'escorting you';
-  if (o && o.kind === 'move') return 'moving to ' + (roomNameAt(o.x, o.y) || 'a spot');
+  if (o && o.kind === 'escort') return o.w ? 'can\'t reach you: waiting at the shut door' : ETYPES[e.type].rescue ? 'shielding you' : 'escorting you';
+  if (o && o.kind === 'move') return o.w ? 'waiting to get into ' + (roomNameAt(o.x, o.y) || 'a shut area') + ' (the way is shut)' : 'moving to ' + (roomNameAt(o.x, o.y) || 'a spot');
   if (e.camSeat) return 'on the cameras';
   if (e.medGo) return 'reviving ' + (e.medGo.name || 'a bodyguard');
   if (sqHome(e)) return 'in their room';
@@ -7573,7 +7587,7 @@ function hqLockdown(on) {
 function cutFence(cells) {
   for (const [tx, ty] of cells) {
     const i = ty * L.w + tx; if (L.t[i] === 1) continue;
-    L.t[i] = 1; L.fence[i] = 0;
+    L.t[i] = 1; L.fence[i] = 0; L.doorEp = (L.doorEp || 0) + 1;
     const nb = [i + 1, i - 1, i + L.w, i - L.w].find(k => L.ground[k] === 1); if (nb !== undefined) L.ground[i] = 1;
     const g = L.cg, px = tx * TS, py = ty * TS;
     g.fillStyle = L.ground[i] === 1 ? '#2b2d28' : '#182619'; g.fillRect(px, py, TS, TS);
@@ -7642,7 +7656,7 @@ function steelSet(up) {
   }
   L.tacCache = null; L.scBake = null; L.flowT = 0; if (L.camField) L.camField.t = -99;
   for (const o of OPS) { o.distKey = -1; o.sKey = -1; if (o.team === 'A') o.planT = 0; }
-  for (const e of L.enemies) e.pfKey = -1;
+  L.doorEp = (L.doorEp || 0) + 1; // every guard's saved path is stale (refreshed a few a frame)
   ipadDirty();
 }
 function dirLockdown(on) { // LOCKDOWN on/off: only the Director calls it (nothing else does: not CODE RED, not CODE BLACK, not an alarm)
@@ -8247,6 +8261,33 @@ function dirEnd(win) {
 // --------- orders for base personnel (from the iPad or by tapping the live view)
 const dirUnit = e => e && !ETYPES[e.type].cam && !ETYPES[e.type].stat && e.type !== 'boss' && !(e.type === 'dog' && e.leash) && e.hp > 0 && L.enemies.includes(e); // leashed dogs go where their handler goes
 const dirFree = e => dirUnit(e) && !e.sf; // the three squads only move when the Director names them
+let DIR_RD = null; // scratch: one unit's walking distance to every tile
+function dirReachD(e) { const D = DIR_RD || (DIR_RD = new Uint16Array(L.w * L.h)); bfs(tileIdx(e), enemyPassable, D, 4000); return D; } // 65535: can't get there from here
+function dirNear(D, x, y) { // the open floor nearest (x, y) that the unit D was made for can walk to
+  let best = -1, bd = 1e18; const tx = x / TS - .5, ty = y / TS - .5;
+  for (let j = 0; j < D.length; j++) if (D[j] !== 65535 && L.t[j] === 1) { const dx = j % L.w - tx, dy = ((j / L.w) | 0) - ty, d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = j; } }
+  return best < 0 ? null : tileC(best % L.w, (best / L.w) | 0);
+}
+function dirOpenWay(e, x, y) { const ti = tileIdx({ x, y }); if (!enemyPassable(ti)) return false; guardPathTo(e, x, y); return e.pf[tileIdx(e)] !== 65535; } // the way there is open (from his own path: no extra search) · false = not sure, look properly
+function dirWay(e, o, tx, ty, dt) { // can't get to (tx, ty) right now (a shut blast door, a locked gate, the Director sealed in): wait at the nearest spot they can reach, and go on once it opens · checked when they stop making headway, and every 1.5s while they wait
+  if ((o.rT = (o.rT || 0) - dt) > 0) return o.w || null;
+  o.rT = 1.5; const moved = o.lx !== undefined && Math.hypot(e.x - o.lx, e.y - o.ly) > 12; o.lx = e.x; o.ly = e.y;
+  if (moved && !o.w) return null;
+  if (dirOpenWay(e, tx, ty)) { o.w = null; return null; } // the usual answer, for free
+  const D = dirReachD(e);
+  if (D[tileIdx({ x: tx, y: ty })] !== 65535) { if (o.w) e.pfKey = -1; o.w = null; return null; }
+  if (!o.w || Math.hypot(o.w.tx - tx, o.w.ty - ty) > 64) { const q = dirWaitSpot(D, tx, ty, Math.max(0, L.enemies.indexOf(e))); o.w = q ? { x: q.x, y: q.y, tx, ty } : { x: e.x, y: e.y, tx, ty }; }
+  return o.w;
+}
+let DIR_RO = null; // scratch: steps to a spot with every door open
+function dirWaitSpot(D, x, y, k) { // where to wait for a way that's shut: floor this unit can reach, fewest steps from (x, y) if every door were open (right outside the shut door), the k-th of the closest few so a team spreads out
+  const O = DIR_RO || (DIR_RO = new Uint16Array(L.w * L.h)); bfs(tileIdx({ x, y }), i => L.t[i] === 1 || L.t[i] === 2, O, 4000);
+  let bo = 65535; for (let j = 0; j < D.length; j++) if (D[j] !== 65535 && L.t[j] === 1 && O[j] < bo) bo = O[j];
+  if (bo === 65535) return dirNear(D, x, y);
+  const c = []; for (let j = 0; j < D.length; j++) if (D[j] !== 65535 && L.t[j] === 1 && O[j] <= bo + 2) c.push(j);
+  c.sort((a, b) => O[a] - O[b] || a - b); const j = c[k % c.length];
+  return tileC(j % L.w, (j / L.w) | 0);
+}
 function dirOrder(list, o) {
   let n = 0;
   list.forEach((e, k) => {
@@ -8256,7 +8297,8 @@ function dirOrder(list, o) {
     if (o.kind === 'post') { Object.assign(e, { hx: e.post.hx, hy: e.post.hy, route: e.post.route, rover: e.post.rover, station: e.post.station, baseA: e.post.baseA, wp: 0, routeDone: false }); if (e.state === 'search' || e.state === 'suspicious') { e.state = 'patrol'; e.sus = 0; } n++; return; }
     if (o.kind === 'move' || o.kind === 'hold') {
       const ring = list.length > 1 ? { x: Math.cos(k / list.length * TAU) * 30, y: Math.sin(k / list.length * TAU) * 30 } : { x: 0, y: 0 };
-      const p = o.kind === 'hold' ? { x: e.x, y: e.y } : nearFloor(o.x + ring.x, o.y + ring.y, 3);
+      let p = o.kind === 'hold' ? { x: e.x, y: e.y } : nearFloor(o.x + ring.x, o.y + ring.y, 3);
+      if (o.kind === 'move' && !dirOpenWay(e, p.x, p.y)) { const D = dirReachD(e), c = nearFloor(o.cx !== undefined ? o.cx : o.x, o.cy !== undefined ? o.cy : o.y, 3); if (D[tileIdx(p)] === 65535 && D[tileIdx(c)] !== 65535) p = dirNear(D, p.x, p.y) || c; } // their spot fell outside the fence (a gate) or behind a wall: the nearest floor they can get to
       e.route = null; e.rover = false; e.station = true; e.hx = p.x; e.hy = p.y; e.baseA = Math.atan2(p.y - e.y, p.x - e.x) || e.angle;
       if (e.state === 'search' || e.state === 'suspicious') { e.state = 'patrol'; e.sus = 0; }
       e.dirOrder = o.kind === 'move' ? { kind: 'move', x: p.x, y: p.y } : null;
@@ -8288,6 +8330,7 @@ function dirSteer(e, dt, goTo) {
     const ring = L.enemies.filter(q => q.dirOrder && q.dirOrder.kind === 'escort' && ETYPES[q.type].rescue && dirUnit(q)), N = Math.max(1, ring.length), i = Math.max(0, ring.indexOf(e));
     const a = rescueFace() + i * TAU / N, r = N > 1 ? 34 : 30;
     tx = P.x + Math.cos(a) * r; ty = P.y + Math.sin(a) * r; if (solidAt(tx, ty)) { tx = P.x - Math.cos(a) * 18; ty = P.y - Math.sin(a) * 18; if (solidAt(tx, ty)) { tx = P.x; ty = P.y; } }
+    { const w = dirWay(e, o, tx, ty, dt); if (w) { tx = w.x; ty = w.y; } } // the Director sealed in the bunker: wait at the blast door
     e.hx = tx; e.hy = ty; sp = Math.hypot(P.x - e.x, P.y - e.y) > 160 ? 1.35 : 1;
     if (Math.hypot(tx - e.x, ty - e.y) < 12) { e.angle = turnTo(e.angle, a, 6 * dt); return { x: 0, y: 0 }; } // in place: shield out
     return goTo(tx, ty, sp) ? { x: 0, y: 0 } : 'moved';
@@ -8299,6 +8342,7 @@ function dirSteer(e, dt, goTo) {
     e.hx = tx; e.hy = ty; sp = Math.hypot(P.x - e.x, P.y - e.y) > 220 ? 1.25 : .9;
   } else if (o.kind === 'move') { tx = o.x; ty = o.y; if (Math.hypot(tx - e.x, ty - e.y) < 18) { e.dirOrder = null; return null; } }
   else return null;
+  { const w = dirWay(e, o, tx, ty, dt); if (w) { tx = w.x; ty = w.y; if (o.kind === 'escort') { e.hx = tx; e.hy = ty; } } }
   if (Math.hypot(tx - e.x, ty - e.y) < 16) return { x: 0, y: 0 };
   return goTo(tx, ty, sp) ? { x: 0, y: 0 } : 'moved';
 }
@@ -8455,7 +8499,7 @@ function paNorm(t) { // lower case, contractions spelled out, punctuation gone
     .replace(/\b(don't|dont)\b/g, 'do not').replace(/\b(doesn't|doesnt)\b/g, 'does not').replace(/\b(can't|cant)\b/g, 'can not').replace(/\b(won't|wont)\b/g, 'will not').replace(/\b(shouldn't)\b/g, 'should not')
     .replace(/\b(i'm|im)\b/g, 'i am').replace(/\b(he's|hes)\b/g, 'he is').replace(/\b(it's)\b/g, 'it is').replace(/\b(let's|lets)\b/g, 'let us').replace(/\b(they're|theyre)\b/g, 'they are')
     .replace(/\b(you're|youre|ur)\b/g, 'you are').replace(/\b(we're)\b/g, 'we are').replace(/\b(i'll)\b/g, 'i will').replace(/\b(gonna)\b/g, 'going to').replace(/\b(u)\b/g, 'you').replace(/\b(pls|plz)\b/g, 'please')
-    .replace(/'s\b/g, '').replace(/\b([a-y]{2,})z\b/g, '$1s').replace(/[^a-z0-9\s,.;!?]/g, ' ');
+    .replace(/'s\b/g, '').replace(/\b([a-y]{2,})z\b/g, '$1s').replace(/[^a-z0-9\s,.;!?]/g, ' ').replace(/\bsquads?\s+rooms?\b/g, 'your room');
 }
 const paRaw = t => paNorm(t).replace(/[,.;!?]/g, ' ').split(/\s+/).filter(w => w && !PA_STOP.has(w));
 const paWords = t => paRaw(t).map(paStem);
@@ -8500,7 +8544,7 @@ const PA_LEX = {
   hold: paPh(['hold position', 'hold your position', 'hold positions', 'freeze', 'stay put', 'stay where you are', 'stay there', 'stop', 'halt', 'stand fast', 'stand still', 'hold fire', 'cease fire', 'wait', 'nobody move', 'no one move', 'do not move', 'stay', 'hold', 'stand by', 'standby', 'stand your ground', 'hold the line']),
   escort: paPh(['protect me', 'cover me', 'escort', 'to me', 'come to me', 'on me', 'help me', 'bodyguard me', 'need backup', 'need help', 'defend me', 'save me', 'rally on me', 'guard me', 'come here', 'get over here', 'get here', 'with me', 'join me', 'to my location', 'to my position', 'my position', 'my location', 'where i am', 'i need you', 'backup', 'help', 'follow me', 'follow', 'follow director', 'stick with me', 'stay with me', 'come with me']),
   posts: paPh(['back to your post', 'back to post', 'back to your station', 'back to station', 'resume patrol', 'resume', 'as you were', 'return to post', 'return to your post', 'carry on', 'go back', 'back to work', 'normal duty', 'return', 'back to normal', 'your post',
-    'come back', 'come home', 'go home', 'back home', 'head home', 'head back', 'return home', 'back to base', 'return to base', 'rtb', 'back to your room', 'back to the room', 'back to room', 'to your room', 'your room', 'recall', 'fall in', 'dismiss', 'dismissed', 'stand down', 'at ease']),
+    'come back', 'come home', 'go home', 'back home', 'head home', 'head back', 'return home', 'back to base', 'return to base', 'rtb', 'back to your room', 'back to the room', 'back to room', 'to your room', 'your room', 'recall', 'fall in', 'dismiss', 'dismissed', 'stand down', 'at ease', 'home']),
   lockdown: paPh(['lock down', 'lockdown', 'seal hq', 'lock hq', 'seal headquarters', 'lock door', 'seal door', 'seal everything', 'lock everything', 'close hq', 'shut hq', 'seal building', 'lock building', 'barricade', 'seal the base', 'lock the base', 'seal the fence', 'seal the perimeter', 'lock the perimeter', 'drop the steel', 'steel on the fence']),
   unlock: paPh(['unlock', 'lift lockdown', 'end lockdown', 'open hq', 'unseal', 'cancel lockdown', 'stop lockdown', 'lockdown over', 'open door', 'open up hq', 'lift the lockdown', 'end the lockdown', 'lift the steel', 'raise the steel', 'steel off']),
   dogs: paPh(['release dog', 'release hound', 'let dog', 'let hound', 'unleash', 'set dog', 'send dog', 'dog go', 'k9 go', 'sic', 'send in dog', 'dog out', 'release k9', 'k9 unit go', 'dog loose', 'hound loose', 'let loose', 'release']),
@@ -8641,6 +8685,7 @@ function paParse(text, places) { // → { cmds: [{act, who, n, place, door, neg}
     if (whoM) { take(whoM); if (!n && !PA_SFW[who] && ['squad', 'team'].includes(W[whoM.s])) n = 4; }
     if (PA_SFW[who] && who !== 'squads') { const more = []; for (const k of ['alpha', 'beta', 'delta']) if (k !== who) for (const ph of PA_WHO_LEX[k]) { const m = paFind(W, ph, 0, used); if (m && !(ph.length === 1 && ph[0].length < 5 && m.q < 1)) { more.push(k); take(m); break; } } if (more.length) who = ['alpha', 'beta', 'delta'].filter(k => k === who || more.includes(k)).join('+'); } // "alpha and delta"
     if (paSq(who)) for (const a of ['taunt', 'calm']) if (hit[a]) { for (const i of hit[a].at || []) used[i] = false; delete hit[a]; } // "beta go home", "alpha stand down": a recall, not a taunt
+    if (hit.taunt && whoM && !paSq(who) && (hit.taunt.at || []).some(i => W[i] === 'hom')) { for (const i of hit.taunt.at) used[i] = false; delete hit.taunt; } // "everyone go home", "guards go home": your people back to their posts
     W.forEach((w, i) => { if (used[i] || /^(cam|camera|monitor|feed|screen)$/.test(W[i - 1] || '')) return; const v = /^\d+$/.test(w) ? +w : PA_NUM[w]; if (v && !n) { n = Math.min(40, v); used[i] = true; } else if (w === 'half' && !n) { n = -2; used[i] = true; } });
     if (who === 'all' && !n) n = 40;
     if (PA_KIND[who] && !n && R0.some((w, i) => !used[i] && (w === 'all' || w === 'every' || w === 'each'))) n = 40; // all the shield troopers
@@ -8714,8 +8759,14 @@ function paSpots(pl, n) { // spread n standing spots over a place's floor
     return out;
   }
   const [rx, ry, rw, rh] = pl.rect, cols = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * rw / Math.max(1, rh))))), rows = Math.ceil(n / cols), out = [];
-  for (let k = 0; k < n; k++) { const c = k % cols, r = Math.floor(k / cols); out.push(nearFloor((rx + (c + .5) * rw / cols) * TS, (ry + (r + .5) * rh / rows) * TS, 4)); }
+  for (let k = 0; k < n; k++) { const c = k % cols, r = Math.floor(k / cols), X = (rx + (c + .5) * rw / cols) * TS, Y = (ry + (r + .5) * rh / rows) * TS; out.push(nearOpen(X, Y, 3, roomNameAt(X, Y)) || nearFloor(X, Y, 4)); }
   return out;
+}
+function nearOpen(x, y, r, room) { // the closest floor that isn't a one-tile lane or next to a doorway: somewhere to stand that blocks nobody (and still in the same room)
+  const t = (a, b) => a >= 0 && b >= 0 && a < L.w && b < L.h ? L.t[b * L.w + a] : 0, ok = (a, b) => t(a, b) === 1 && t(a, b - 1) !== 2 && t(a, b + 1) !== 2 && t(a - 1, b) !== 2 && t(a + 1, b) !== 2 && !(t(a, b - 1) !== 1 && t(a, b + 1) !== 1) && !(t(a - 1, b) !== 1 && t(a + 1, b) !== 1);
+  const tx = Math.floor(x / TS), ty = Math.floor(y / TS);
+  for (let k = 0; k <= r; k++) for (let oy = -k; oy <= k; oy++) for (let ox = -k; ox <= k; ox++) { if (Math.max(Math.abs(ox), Math.abs(oy)) !== k) continue; if (ok(tx + ox, ty + oy)) { const c = tileC(tx + ox, ty + oy); if (room === undefined || roomNameAt(c.x, c.y) === room) return c; } }
+  return null;
 }
 const paPosted = e => !e.dirOrder && !!(e.gatePost || (e.post ? e.post.station : e.station)); // on a gate post or a fixed post
 function paPool(who, act, near) { // the guards an order can go to, nearest first
@@ -8745,9 +8796,9 @@ const PA_N = { goto: 6, search: 5, patrol: 3, attack: 10, escort: 4 };
 const theP = n => (/\s(\d+|[A-Z])$/.test(n) ? '' : 'the ') + n; // numbered places need no "the": GROUND 7, SIDE GATE 3, DORM A
 function paRun(c, text) { // one understood order → { label, fx, reply, unit, intercept }
   const W = G.dir, pl = c.place, at = pl ? { x: pl.cx * TS, y: pl.cy * TS } : null, who = c.who || '';
-  const pool = ['goto', 'search', 'patrol', 'attack', 'escort', 'hold', 'posts'].includes(c.act) ? paPool(who, c.act, c.act === 'escort' ? P : at || P) : [];
-  const kind = !!PA_KIND[who] && !['hold', 'posts'].includes(c.act), free = kind ? pool.filter(e => !paPosted(e)).length : pool.length, sfw = paSq(who);
-  if (sfw && !pool.length && ['goto', 'search', 'patrol', 'attack', 'escort', 'hold', 'posts', 'fallback', 'cams'].includes(c.act)) { const nm = sfw === '*' ? 'the squads' : [].concat(sfw).map(sqTag).join(' + '); return { label: nm.toUpperCase(), fx: nm + (sfw === '*' || Array.isArray(sfw) ? ' have' : ' has') + ' nobody left: replacements report between waves' }; }
+  const sfw = paSq(who), pool = ['goto', 'search', 'patrol', 'attack', 'escort', 'hold', 'posts'].includes(c.act) || (sfw && c.act === 'fallback') ? paPool(who, c.act, c.act === 'escort' ? P : at || P) : [];
+  const kind = !!PA_KIND[who] && !['hold', 'posts'].includes(c.act), free = kind ? pool.filter(e => !paPosted(e)).length : pool.length;
+  if (sfw && !pool.length && ['goto', 'search', 'patrol', 'attack', 'escort', 'hold', 'posts', 'fallback'].includes(c.act)) { const nm = sfw === '*' ? 'the squads' : [].concat(sfw).map(sqTag).join(' + '); return { label: nm.toUpperCase(), fx: nm + (sfw === '*' || Array.isArray(sfw) ? ' have' : ' has') + ' nobody left: replacements report between waves' }; }
   const want = c.n === -2 ? Math.ceil(pool.length / 2) : c.n || (sfw ? pool.length : kind ? (free ? Math.min(8, free) : Math.min(4, pool.length)) : who && who !== 'guards' && who !== 'all' && who !== 'patrols' ? Math.min(8, pool.length) : PA_N[c.act] || 6); // a named kind: the free ones, or 4 off their posts if none are free
   const units = pool.slice(0, want), grp = units.length ? paWhoName(units) : '', R = (...a) => pick(a), offPost = kind ? units.filter(paPosted).length : 0;
   const shut = (pl && inBunker({ x: pl.cx * TS, y: pl.cy * TS }) && gateShut(3) ? ' (the office blast door is shut)' : '') + (offPost ? ' (' + (offPost === units.length ? (offPost > 1 ? 'all ' : '') + 'off their posts' : offPost + ' off their posts') + ')' : '');
@@ -8764,8 +8815,9 @@ function paRun(c, text) { // one understood order → { label, fx, reply, unit, 
       if (who === 'bodyguards') { giveOrder({ kind: 'cover' }); return { label: 'BODYGUARDS → ' + pl.name, fx: 'your bodyguards stay on you (they don\'t leave your side)', main: 1 }; }
       if (!units.length) return { label: 'GO → ' + pl.name, fx: 'nobody free to send to ' + theP(pl.name) };
       if (sfw && units.every(e => pl.name === sqTag(e.sf) + ' ROOM')) { dirOrder(units, { kind: 'post' }); return { label: 'RECALL ▸ ' + grp, fx: grp + ' heading back to their room', main: 1, unit: units[0], reply: R('Copy, back to the squad room.', 'Heading home, Director.', 'Roger, returning to our room.') }; } // a squad sent to its own room: a recall
-      const sp = paSpots(pl, units.length); units.forEach((e, k) => dirOrder([e], { kind: 'move', x: sp[k].x, y: sp[k].y }));
-      return { label: 'GO ▸ ' + grp + ' → ' + pl.name, fx: grp + ' moving to ' + theP(pl.name) + shut, main: 1, unit: units[0], reply: R('Copy, moving to ' + theP(pl.name) + '.', 'On our way to ' + theP(pl.name) + '.', 'Roger — ' + units.length + ' of us heading to ' + theP(pl.name) + '.', pl.name + '. Moving now, Director.') };
+      const sp = paSpots(pl, units.length); units.forEach((e, k) => dirOrder([e], { kind: 'move', x: sp[k].x, y: sp[k].y, cx: at.x, cy: at.y }));
+      const cant = shut.includes('blast') ? 0 : units.filter(e => { const D = dirReachD(e); return D[tileIdx(nearFloor(at.x, at.y, 3))] === 65535; }).length, cantTx = cant ? ' (' + (cant === units.length ? 'the way there is shut' : cant + ' can\'t get through') + ': waiting at the nearest door till it opens)' : '';
+      return { label: 'GO ▸ ' + grp + ' → ' + pl.name, fx: grp + ' moving to ' + theP(pl.name) + shut + cantTx, main: 1, unit: units[0], reply: R('Copy, moving to ' + theP(pl.name) + '.', 'On our way to ' + theP(pl.name) + '.', 'Roger — ' + units.length + ' of us heading to ' + theP(pl.name) + '.', pl.name + '. Moving now, Director.') };
     }
     case 'search': case 'patrol': {
       if (!units.length) return { label: (c.act === 'search' ? 'SEARCH ' : 'PATROL ') + pl.name, fx: 'nobody free to send' };
@@ -9628,7 +9680,7 @@ function camTick(dt) {
 function camSend(cam, h, k) { // the watcher sends the nearest free team after him
   const list = L.enemies.filter(o => dirFree(o) && o.type !== 'secop' && !ETYPES[o.type].post && !o.station && !o.dirOrder && !o.camSeat && o.state !== 'combat' && !o.sleep && Math.hypot(o.x - h.x, o.y - h.y) < 1500)
     .sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y)).slice(0, k);
-  for (const o of list) { o.state = 'search'; o.searchT = 0; o.sus = 1; o.invX = h.x; o.invY = h.y; guardPathTo(o, h.x, h.y); }
+  for (const o of list) { o.state = 'search'; o.searchT = 0; o.sus = 1; o.invX = h.x; o.invY = h.y; }
   cam.trk = { h, units: list, t: G.time };
   return list.length;
 }
@@ -9652,7 +9704,7 @@ function dirCamSpot(cam, h) {
       dirLog('Camera ' + n + ' caught ' + (h.name || 'someone') + ' at ' + where, '#ff8a3d');
     }
   }
-  for (const o of L.enemies) if (dirFree(o) && !ETYPES[o.type].post && !o.station && !o.dirOrder && !o.camSeat && o.state !== 'combat' && !o.sleep && Math.hypot(o.x - h.x, o.y - h.y) < 520) { o.state = 'search'; o.searchT = 0; o.sus = 1; o.invX = h.x; o.invY = h.y; guardPathTo(o, h.x, h.y); }
+  for (const o of L.enemies) if (dirFree(o) && !ETYPES[o.type].post && !o.station && !o.dirOrder && !o.camSeat && o.state !== 'combat' && !o.sleep && Math.hypot(o.x - h.x, o.y - h.y) < 520) { o.state = 'search'; o.searchT = 0; o.sus = 1; o.invX = h.x; o.invY = h.y; }
 }
 // --------- veteran guards (Director mode): kills earn stars; every star = tougher, hits harder, aims sharper
 const VET = [2, 5, 9], VET_RANK = ['PVT.', 'CPL.', 'SGT.', 'LT.'];
