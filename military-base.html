@@ -355,6 +355,8 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #secLog .sys::before{content:'· '}
 #secLog .hot{color:#ffb347;opacity:.95;text-shadow:0 0 6px rgba(255,170,70,.55)}
 #secLog .pend::after{content:'▌';animation:secbl .8s steps(2) infinite}
+#secLog p small.src{opacity:.45;font-size:.8em;letter-spacing:.04em;white-space:nowrap}
+#secForm #secStop{color:#ff9a9a;border-color:rgba(255,120,120,.55)}
 #secChips{display:flex;gap:6px;padding:0 9px 7px;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1;touch-action:pan-x}
 #secChips button{flex:none;height:28px;padding:0 8px;border:1px solid rgba(var(--sr),.38);border-radius:14px;background:rgba(var(--sr),.06);color:inherit;font:inherit;font-size:11px;letter-spacing:.5px;cursor:pointer;text-shadow:inherit}
 #secChips.more{-webkit-mask-image:linear-gradient(90deg,#000 78%,transparent);mask-image:linear-gradient(90deg,#000 78%,transparent)}
@@ -530,7 +532,7 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
   <div id="secRadBox"><div id="secRadWrap"><canvas id="secRad"></canvas></div><div id="secRadTx"></div></div>
   <div id="secLog" role="log" aria-live="polite"></div>
   <div id="secChips"></div>
-  <form id="secForm" autocomplete="off"><div id="secAc" role="listbox" hidden></div><span>›</span><input id="secIn" maxlength="280" placeholder="talk to me, or type / for commands…" enterkeyhint="send" aria-label="Talk to Jarvis" spellcheck="false"><button type="button" id="secMic" data-sec="mic" title="Talk instead of typing" aria-label="Voice input" hidden>🎤</button><button type="submit" title="Send" aria-label="Send">⏎</button></form>
+  <form id="secForm" autocomplete="off"><div id="secAc" role="listbox" hidden></div><span>›</span><input id="secIn" maxlength="280" placeholder="talk to me, or type / for commands…" enterkeyhint="send" aria-label="Talk to Jarvis" spellcheck="false"><button type="button" id="secMic" data-sec="mic" title="Talk instead of typing" aria-label="Voice input" hidden>🎤</button><button type="button" id="secStop" data-sec="stop" title="Stop: the built-in brain answers instead" aria-label="Stop Claude" hidden>■</button><button type="submit" title="Send" aria-label="Send">⏎</button></form>
 </div><button type="button" id="secLight" aria-label="Jarvis (tap ⌘)" title="JARVIS — tap ⌘ or `"><i></i><span>JARVIS</span><kbd>⌘</kbd></button></div>
 <div id="screen"><div class="card"><h1>IRONGATE<span>MILITARY BASE</span></h1><p class="sub">Loading…<br><br>If this screen stays like this, the app you opened it in can't run games (for example the iPhone Files preview).<br>Open it in Safari or Chrome instead.</p></div></div>
 
@@ -8145,8 +8147,23 @@ function paParse(text, places) { // → { cmds: [{act, who, n, place, door, neg}
 }
 
 // ---------- the PA carries out what it understood
-const PA_AI = { fn: null, on: true, state: 'off', busy: null, cool: 0 }; // fn: Claude's sample(), when the game runs as a Claude artifact
-try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('sample').then(f => { if (f) { PA_AI.fn = f; PA_AI.state = 'ready'; try { ipadDirty(true); } catch (e) {} } }).catch(() => {}); } catch (e) {}
+const PA_AI = { fn: null, on: true, state: 'off', busy: null, cool: 0, trying: false, lim: null, noTools: false, why: '', deny: '', err: '', skip: false }; // fn: Claude's sample(), when the game runs as a Claude artifact
+function paConnect() { // ask for Claude; safe to call again if the first ask failed or came too early
+  if (PA_AI.fn || PA_AI.trying) return;
+  try {
+    if (window.claude && typeof window.claude.use === 'function') {
+      PA_AI.trying = true;
+      Promise.resolve(window.claude.use('sample')).then(f => {
+        PA_AI.trying = false;
+        if (!f) { PA_AI.why = 'Claude isn\'t available in this view'; return; }
+        PA_AI.fn = f; PA_AI.on = true; PA_AI.state = 'ready'; PA_AI.why = '';
+        try { if (typeof f.limits === 'function') Promise.resolve(f.limits()).then(l => { PA_AI.lim = l && typeof l === 'object' ? l : null; }, () => {}); } catch (e) {} // what this view can do (page tools or not): cheap, asks nobody
+        try { ipadDirty(true); } catch (e) {}
+      }, () => { PA_AI.trying = false; PA_AI.why = 'Claude didn\'t answer'; });
+    } else PA_AI.why = 'Claude only works when you play IRONGATE inside the Claude app';
+  } catch (e) { PA_AI.trying = false; }
+}
+paConnect();
 function paPlaces() {
   if (L.paPlaces) return L.paPlaces;
   const g = {}; for (const [x, y, , , name] of DIR_POSTS) (g[name] = g[name] || []).push([x, y]);
@@ -8262,7 +8279,12 @@ function paRun(c, text) { // one understood order → { label, fx, reply, unit, 
     case 'bunk': { const r = dirBunk(true); return r.ok ? { label: 'OFF-SHIFT UP', fx: r.text, main: 1, reply: R('Off-shift is up!', 'Out of the bunks, Director!', 'On our feet!') } : { label: 'OFF-SHIFT', fx: r.text }; }
     case 'calm': return { label: 'STAND DOWN', fx: paPreset('calm', text), main: 1, reply: 'Copy, standing down.' };
     case 'alert': {
-      const a = c.alert || 'RED'; if (ALERTS[a].lvl <= ALERTS[G.alert].lvl) return { label: 'CODE ' + a, fx: 'the base is already at CODE ' + G.alert };
+      const a = ALERTS[c.alert] ? c.alert : 'RED';
+      if (G.mode === 'dir' && G.dir && a !== 'BLACK' && G.alert !== 'BLACK' && ALERTS[a].lvl < ALERTS[G.alert].lvl) { // down a step ("code yellow" at CODE RED): the Director's word, like the iPad's button
+        if (G.dir.blackOn) return { label: 'CODE ' + a, fx: 'CODE BLACK is on: it lifts when the breach team is dead' };
+        dirSetCode(a); return G.alert === a ? { label: 'CODE ' + a, fx: 'down to CODE ' + a, main: 1, reply: 'Copy, CODE ' + a + '.' } : { label: 'CODE ' + a, fx: 'still CODE ' + G.alert };
+      }
+      if (ALERTS[a].lvl <= ALERTS[G.alert].lvl) return { label: 'CODE ' + a, fx: 'the base is already at CODE ' + G.alert };
       setAlert(a, 'THE DIRECTOR SOUNDED THE ALARM OVER THE PA'); return { label: 'CODE ' + a, fx: 'every guard on alert', main: 1, reply: 'Copy — eyes open, weapons ready!' };
     }
     case 'black': { const why = dirBlackCheck(); if (why) return { label: 'CODE BLACK', fx: why }; dirCodeBlack(); return { label: 'CODE BLACK', fx: 'CODE BLACK — the bunker seals', main: 1 }; }
@@ -8341,21 +8363,34 @@ function paFromClaude(v) { // check every field: it's text from a model, not tru
   return { cmds, reply: typeof v.reply === 'string' ? v.reply.replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) : '' };
 }
 function paAsk(text) {
-  const lvR = L, ac = new AbortController(); let over = false, to = 0;
-  PA_AI.busy = { text, t: G.time }; msg('🧠 PA AI · Claude is working out what you meant…', '#9fd8ff'); ipadDirty(true);
-  const end = () => { if (over) return false; over = true; clearTimeout(to); PA_AI.busy = null; ipadDirty(true); return L === lvR && G.mode === 'dir' && !!G.dir; }; // only the first answer counts, and only in the same shift
-  to = setTimeout(() => { if (!end()) return; try { ac.abort(); } catch (e) {} paLocal(text, 'built-in (Claude took too long)'); }, 9000); // never left hanging: the built-in brain takes over
+  const lvR = L, ac = new AbortController(); let over = false;
+  PA_AI.skip = false; PA_AI.busy = { text, t: G.time, ac, lv: L }; msg('🧠 PA · Claude is working out what you meant… (✕ on the PA tab skips it)', '#9fd8ff'); ipadDirty(true);
+  const end = () => { if (over) return false; over = true; PA_AI.busy = null; ipadDirty(true); return L === lvR && G.mode === 'dir' && !!G.dir; }; // only the first answer counts, and only in the same shift
+  // no timer: Claude often needs 5-60 s, and the first call also waits for the Allow prompt; the platform ends a call that runs too long
+  const use = v => { if (!end()) return; const r = paFromClaude(v); if (!r) { paLocal(text, 'built-in (Claude\'s answer made no sense)'); return; } PA_AI.state = 'ready'; PA_AI.err = ''; paApply(r.cmds, text, 'Claude', r.reply); };
+  const fail = err => {
+    const code = err && err.code || 'upstream_error';
+    if (code === 'cancelled' && PA_AI.skip) { PA_AI.skip = false; if (end()) paLocal(text, 'built-in (you skipped Claude)'); return; }
+    if (!end()) return;
+    if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled'].includes(code)) { PA_AI.state = 'denied'; PA_AI.deny = code; } else if (code === 'rate_limited') PA_AI.cool = performance.now() + 60000;
+    PA_AI.err = secWhyErr(code, err);
+    paLocal(text, code === 'not_granted' ? 'built-in (Claude wasn\'t allowed: reload and tap Allow)' : code === 'rate_limited' ? 'built-in (Claude is busy — back in a minute)' : 'built-in (Claude: ' + code + ')');
+  };
   let call; try { call = PA_AI.fn.json(paPrompt(text), { modelTier: 'default', signal: ac.signal }); } catch (e) { call = Promise.reject(e); }
-  Promise.resolve(call).then(v => { if (!end()) return; const r = paFromClaude(v); if (!r) { paLocal(text, 'built-in (Claude\'s answer made no sense)'); return; } PA_AI.state = 'ready'; paApply(r.cmds, text, 'Claude', r.reply); })
-    .catch(err => { if (!end()) return; const code = err && err.code;
-      if (code === 'not_granted') PA_AI.state = 'denied'; else if (code === 'rate_limited') PA_AI.cool = performance.now() + 60000;
-      paLocal(text, code === 'not_granted' ? 'built-in (Claude wasn\'t allowed)' : code === 'rate_limited' ? 'built-in (Claude is busy — back in a minute)' : 'built-in (Claude couldn\'t answer)'); });
+  Promise.resolve(call).then(use, err => {
+    if (err && err.code === 'capability_removed' && !over) { // an older Claude app without sample.json: plain sample, and read the JSON out of the text
+      let c2; try { c2 = PA_AI.fn(paPrompt(text), { modelTier: 'default', signal: ac.signal }); } catch (e) { c2 = Promise.reject(e); }
+      return Promise.resolve(c2).then(r => { const t = String(r && r.text || ''), a = t.indexOf('{'), b = t.lastIndexOf('}'); let v = null; try { v = a >= 0 && b > a ? JSON.parse(t.slice(a, b + 1)) : null; } catch (e) {} use(v); }, fail);
+    }
+    fail(err);
+  });
 }
 function paLocal(text, src) { const r = paParse(text, paPlaces()); paApply(r.cmds, text, src || 'built-in', ''); }
 function paHear(text) { // the Director's own words go out over every speaker, then the PA works out what they mean
   msg('📢 "' + String(text).slice(0, 90) + '"', '#ffd23f');
   { const hu = huntParse(text); if (hu) { const r = huntRun(hu, 'pa'); if (!r.ok) msg('📢 ' + r.did, '#86907a'); return; } } // "4 guards go after SHADOW"
 
+  if (!PA_AI.fn) paConnect();
   if (PA_AI.fn && PA_AI.on && PA_AI.state !== 'denied' && performance.now() > PA_AI.cool) paAsk(text); else paLocal(text, 'built-in');
 }
 
@@ -8507,7 +8542,7 @@ function ipadPAHTML() {
 }
 const PA_EXAMPLES = ['lockdown', 'send 4 guards to the motor pool', 'search the warehouse', 'lock down the hq and release the dogs', 'intruders at the fuel depot!', 'the director is heading to the runway', 'everyone back to your posts'];
 function paAILabel() {
-  if (!PA_AI.fn) return 'BRAIN: BUILT-IN';
+  if (!PA_AI.fn) return window.claude ? 'BRAIN: BUILT-IN · tap to connect Claude' : 'BRAIN: BUILT-IN';
   if (!PA_AI.on) return 'BRAIN: BUILT-IN · tap for CLAUDE';
   if (PA_AI.state === 'denied') return 'BRAIN: BUILT-IN (Claude not allowed)';
   if (performance.now() < PA_AI.cool) return 'BRAIN: BUILT-IN (Claude busy)';
@@ -8515,13 +8550,13 @@ function paAILabel() {
 }
 function paLastHTML() {
   const W = G.dir, B = PA_AI.busy, Lp = W && W.paLast;
-  if (B) return `<div class="iph">🧠 WORKING IT OUT…</div><div class="dim">"${esc(B.text)}" — Claude is reading it</div>`;
+  if (B) return `<div class="iph">🧠 WORKING IT OUT… ${Math.max(0, Math.floor(G.time - B.t))}s</div><div class="dim">"${esc(B.text)}" — Claude is reading it</div><button class="ipb sm" data-ip="pastop">✕ SKIP CLAUDE · USE BUILT-IN</button>`;
   if (!Lp) return '';
   return `<div class="iph">🧠 UNDERSTOOD <span class="dim">· ${esc(Lp.src)}</span></div><div class="dim">"${esc(Lp.text)}"</div>${Lp.rows.map(([l, f]) => `<div class="parow2">▸ <b>${esc(l)}</b>${f ? ' — ' + esc(f) : ''}</div>`).join('') || '<div class="parow2">▸ nothing to do</div>'}`;
 }
 function ipadPAPatch() {
   const W = G.dir, ai = document.getElementById('paai'); if (ai) { const t = paAILabel(); if (ai.textContent !== t) ai.textContent = t; }
-  const pl = document.getElementById('palast'); if (pl) { const k = (PA_AI.busy ? 'b' + PA_AI.busy.t : '') + '|' + (W && W.paLast ? W.paLast.t + W.paLast.text : ''); if (pl.dataset.k !== k) { pl.dataset.k = k; pl.innerHTML = paLastHTML(); } }
+  const pl = document.getElementById('palast'); if (pl) { const k = (PA_AI.busy ? 'b' + PA_AI.busy.t + ':' + Math.floor(G.time - PA_AI.busy.t) : '') + '|' + (W && W.paLast ? W.paLast.t + W.paLast.text : ''); if (pl.dataset.k !== k) { pl.dataset.k = k; pl.innerHTML = paLastHTML(); } }
 }
 // --- CODES
 function sideGateRow(sg) { // one side gate on the CODES tab
@@ -8601,9 +8636,10 @@ function ipAct(a, arg) {
     case 'hsel': dirSelect(byUid(L.enemies, arg)); break;
     case 'bg': giveOrder({ kind: arg }); break;
     case 'pa': dirPA(arg); break;
-    case 'pasend': { const inp = document.getElementById('patext'); const t = inp ? inp.value.trim() : ''; if (!t) { msg('Type something first', '#86907a'); return; } if (PA_AI.busy) { msg('🧠 Still working out your last announcement…', '#9fd8ff'); return; } if (G.dir.paCd > G.time) { msg('The PA is busy — ' + Math.ceil(G.dir.paCd - G.time) + 's (your words are still in the box)', '#86907a'); return; } dirPA('custom', t); if (inp) { inp.value = ''; inp.blur(); } break; }
+    case 'pasend': { const inp = document.getElementById('patext'); const t = inp ? inp.value.trim() : ''; if (!t) { msg('Type something first', '#86907a'); return; } if (PA_AI.busy) { msg('🧠 Still working out your last announcement… (✕ skips Claude)', '#9fd8ff'); return; } if (G.dir.paCd > G.time) { msg('The PA is busy — ' + Math.ceil(G.dir.paCd - G.time) + 's (your words are still in the box)', '#86907a'); return; } dirPA('custom', t); if (inp) { inp.value = ''; inp.blur(); } break; }
     case 'pachip': { const inp = document.getElementById('patext'); if (inp) inp.value = arg || ''; break; }
-    case 'paai': if (!PA_AI.fn) msg('🧠 The Claude brain only works when you play IRONGATE inside the Claude app — the built-in one is listening', '#9fd8ff'); else { PA_AI.on = !PA_AI.on; if (PA_AI.on && PA_AI.state === 'denied') PA_AI.state = 'ready'; msg('🧠 PA brain: ' + (PA_AI.on ? 'CLAUDE' : 'BUILT-IN'), '#9fd8ff'); } break;
+    case 'paai': if (!PA_AI.fn && window.claude && typeof window.claude.use === 'function') { paConnect(); msg('🧠 Reconnecting to Claude… tap again in a moment if it still says BUILT-IN', '#9fd8ff'); } else if (!PA_AI.fn) msg('🧠 The Claude brain only works when you play IRONGATE inside the Claude app — the built-in one is listening', '#9fd8ff'); else { PA_AI.on = !PA_AI.on; if (PA_AI.on && PA_AI.state === 'denied') { PA_AI.state = 'ready'; PA_AI.deny = ''; } msg('🧠 PA brain: ' + (PA_AI.on ? 'CLAUDE' : 'BUILT-IN'), '#9fd8ff'); } break;
+    case 'pastop': if (PA_AI.busy && PA_AI.busy.ac) { PA_AI.skip = true; try { PA_AI.busy.ac.abort(); } catch (e) {} } break;
     case 'code': dirSetCode(arg); break;
     case 'black': dirCodeBlack(); break;
     case 'gate': { const g = +arg; setGate(g, !gateShut(g)); break; }
@@ -9162,7 +9198,7 @@ function ipadTouchEnd(t) {
 // You talk to JARVIS. Inside Claude it's Claude, with the live base status and the base's orders as tools;
 // anywhere else a built-in brain answers the usual questions and passes orders to the PA's parser.
 const secEl = document.getElementById('sec'), secScr = document.getElementById('secScr'), secLogEl = document.getElementById('secLog'), secIn = document.getElementById('secIn');
-const SEC = { open: false, log: [], hist: [], busy: null, unread: 0, blue: false, cool: 0, metaT: 0, metaOk: false, told: false, lift: -1, stick: false, stT: 0, acted: '',
+const SEC = { nAI: 0, nLocal: 0, err: '', testing: false, open: false, log: [], hist: [], busy: null, unread: 0, blue: false, cool: 0, metaT: 0, metaOk: false, told: false, lift: -1, stick: false, stT: 0, acted: '',
   radar: true, voice: true, ac: [], acI: -1, warnT: 0, scanT: 0, inH: [], inI: -1, rec: null, live: false };
 try { SEC.blue = localStorage.getItem('irongate.sec') === 'blue'; SEC.radar = localStorage.getItem('irongate.secradar') !== 'off'; SEC.voice = localStorage.getItem('irongate.secvoice') !== 'off'; } catch (e) {} // talks unless switched off
 secEl.classList.toggle('blue', SEC.blue);
@@ -9186,7 +9222,8 @@ function secEvent(text, c) { // the shift log, mirrored on the little screen; th
 function secRender() {
   if (!SEC.open) return;
   const box = secLogEl, stick = SEC.stick || box.scrollHeight - box.scrollTop - box.clientHeight < 48, frag = document.createDocumentFragment();
-  for (const m of SEC.log) { const p = document.createElement('p'); p.className = m.who + (m.cls ? ' ' + m.cls : '') + (m.pend ? ' pend' : ''); p.textContent = m.text; frag.appendChild(p); }
+  for (const m of SEC.log) { const p = document.createElement('p'); p.className = m.who + (m.cls ? ' ' + m.cls : '') + (m.pend ? ' pend' : ''); p.textContent = m.text; if (m.src && !m.pend) { const sm = document.createElement('small'); sm.className = 'src'; sm.textContent = ' · ' + m.src; p.appendChild(sm); } frag.appendChild(p); }
+  if (SEC.err) { const p = document.createElement('p'); p.className = 'sys hot'; p.textContent = '⚠ ' + SEC.err; p.style.userSelect = 'text'; frag.appendChild(p); } // pinned at the bottom: base events can't push it away
   box.replaceChildren(frag);
   if (stick) { box.scrollTop = box.scrollHeight; SEC.stick = false; }
   secStatus();
@@ -9195,17 +9232,26 @@ function secRenderLast(m) { // a streaming answer: only its own line changes
   if (!SEC.open) return;
   const p = secLogEl.lastElementChild; if (!p || SEC.log[SEC.log.length - 1] !== m) return secRender();
   const stick = secLogEl.scrollHeight - secLogEl.scrollTop - secLogEl.clientHeight < 48;
+  if (SEC.err) return secRender(); // the pinned line sits below it
   p.textContent = m.text; p.classList.toggle('pend', m.pend);
   if (stick) secLogEl.scrollTop = secLogEl.scrollHeight;
 }
 const secAI = () => !!PA_AI.fn && PA_AI.state !== 'denied' && performance.now() > PA_AI.cool && performance.now() > SEC.cool;
 function secStatus() {
   const st = document.getElementById('secSt');
-  const shift = secDir() && G.state !== 'menu', t = SEC.busy ? 'THINKING…' : shift ? (secAI() ? 'CLAUDE · ' : '') + 'CODE ' + G.alert : secAI() ? 'CLAUDE' : 'BUILT-IN';
+  const shift = secDir() && G.state !== 'menu', t = SEC.busy ? 'THINKING… ' + Math.max(0, Math.floor((performance.now() - SEC.busy.t) / 1000)) + 's' : shift ? (secAI() ? 'CLAUDE · ' : '') + 'CODE ' + G.alert : secAI() ? 'CLAUDE' : 'BUILT-IN';
   if (st.dataset.t !== t || st.dataset.w !== String(st.clientWidth)) { st.dataset.t = t; st.dataset.w = String(st.clientWidth); st.textContent = t; if (st.scrollWidth > st.clientWidth + 1 && shift && !SEC.busy) st.textContent = 'CODE ' + G.alert; } // too narrow: drop the CLAUDE part
   const ph = SEC.rec ? secIn.placeholder : 'talk to me, or type / for commands…'; if (secIn.placeholder !== ph) secIn.placeholder = ph;
   st.style.color = shift && !SEC.busy ? ({ RED: '#ff6b6b', YELLOW: '#ffd23f', BLACK: '#c98aff' })[G.alert] || '' : '';
   secEl.classList.toggle('busy', !!SEC.busy);
+  const why = secBrainWhy(); if (st.title !== why) st.title = why;
+  const sb = document.getElementById('secStop'); if (sb && sb.hidden !== !SEC.busy) sb.hidden = !SEC.busy;
+}
+function secBrainWhy() { // in plain words: which brain is answering, and why
+  if (!PA_AI.fn) return PA_AI.trying ? 'Brain: built-in (connecting to Claude…)' : 'Brain: built-in (' + (PA_AI.why || (window.claude ? 'Claude isn\'t available in this view' : 'Claude only works when you play IRONGATE inside the Claude app')) + ')';
+  if (PA_AI.state === 'denied') return !PA_AI.deny || PA_AI.deny === 'not_granted' ? 'Brain: built-in (Claude wasn\'t allowed: reload the game and tap Allow when it asks)' : 'Brain: built-in (Claude is off here: ' + PA_AI.deny + ')';
+  const cool = Math.max(PA_AI.cool, SEC.cool) - performance.now(); if (cool > 0) return 'Brain: built-in for ' + Math.ceil(cool / 1000) + 's (Claude is busy)';
+  return 'Brain: Claude ✓' + (PA_AI.noTools || (PA_AI.lim && !PA_AI.lim.tools) ? ' (this app can\'t run page tools, so orders go as text lines)' : '');
 }
 function secOpen() {
   if (document.body.classList.contains('scr') && !document.body.classList.contains('scrmenu')) return; // pause and end screens: the chip is put away
@@ -9269,15 +9315,76 @@ DEFENSE WEAPONS: the shock fence (electrifies the whole fence and every shut gat
 NAMES: the squad leaders are named on the Director's top panel (SQUAD LEADERS in the status), so you know them even when nobody has seen them, and any intruder the Director names can be searched for: base_order "send 10 guards to search for BLACKJACK" sends a search team that finds him, and defense_weapons can send a drone to search. Never refuse an order because he hasn't been scanned or seen.
 GAME BASICS: waves of intruders cut through the fence and hunt the Director. Guards on the camera monitors (operators, plus up to 4 guards in monitor chairs) watch the feeds, call in what they see and send teams. TAB (PAD on phones) opens the iPad: cameras, units (select guards, send them), PA, alert codes, calls. The office blast door (retina scan, west wall) leads down to the bunker: inner blast door, safe room, CODE BLACK (twice a shift, only when the breach team is close), red phone for backup, armory locker for ammo, med bay, generator (restores the cameras after a power cut). Breaks between waves are for restocking and calling backup. Guards earn veteran stars at 2, 5 and 9 kills (tougher, harder hitting, sharper aim) and patch themselves up out of combat. The Director can also type / commands here (/scan, /top, /radar).
 REAL LIFE: you can also help with real-world security (passwords, scams, hacked accounts, staying safe online): practical, safe, defensive advice. Never ask for passwords or codes. If money, threats or someone pressuring them is involved, tell them to get a parent or another trusted adult. You're part of a game; be honest about that if asked.`;
-function secInput(text) { // memoryless: instructions + the conversation + this moment's status
-  const live = 'LIVE STATUS:\n' + secBrief() + '\n\nTHE DIRECTOR SAYS: ' + text;
-  const h = SEC.hist.slice(-12).map(x => ({ role: x.role, content: x.content }));
+function secInput(text, doT) { // memoryless: instructions + the conversation + this moment's status
+  const live = 'LIVE STATUS:\n' + secBrief() + (doT && doT.length ? '\n\n' + secDoHelp(doT) : '') + '\n\nTHE DIRECTOR SAYS: ' + text;
+  const h = []; // always well-formed for the runtime: no empty turns, Director first and last, never two of the same in a row
+  for (const x of SEC.hist.slice(-12)) {
+    const c = String(x && x.content || '').trim(), role = x && x.role === 'assistant' ? 'assistant' : 'user'; if (!c) continue;
+    if (!h.length && role !== 'user') continue;
+    if (h.length && h[h.length - 1].role === role) h[h.length - 1].content += '\n' + c; else h.push({ role, content: c });
+  }
   if (!h.length) return [{ role: 'user', content: SEC_PROMPT + '\n\n' + live }];
   h[0] = { role: 'user', content: SEC_PROMPT + '\n\n(earlier) THE DIRECTOR SAID: ' + h[0].content };
-  h.push({ role: 'user', content: live });
+  if (h[h.length - 1].role === 'user') h[h.length - 1].content += '\n\n' + live; else h.push({ role: 'user', content: live });
   return h;
 }
 const secClean = t => String(t || '').replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*•]\s+/gm, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 900);
+const secBytes = v => { try { return new TextEncoder().encode(String(v)).length; } catch (e) { return String(v).length * 3; } };
+function secToolsFit(tools, max) { // the runtime refuses the WHOLE call over one bad tool: names, descriptions (1 KB) and schemas (4 KB) kept inside its rules
+  const seen = new Set(), out = [];
+  for (const t of tools || []) {
+    if (!t || typeof t.execute !== 'function' || typeof t.name !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(t.name) || seen.has(t.name)) continue;
+    let d = String(t.description || '').trim(); if (!d) continue;
+    for (let g = 0; g < 40 && secBytes(d) > 1000; g++) { const k = d.lastIndexOf('. ', d.length - 3); d = k > 60 ? d.slice(0, k + 1) : d.slice(0, Math.floor(d.length * .85)).trim(); }
+    if (t.inputSchema && (typeof t.inputSchema !== 'object' || t.inputSchema.type !== 'object' || secBytes(JSON.stringify(t.inputSchema)) > 4000)) continue;
+    seen.add(t.name); out.push(d === t.description ? t : Object.assign({}, t, { description: d }));
+  }
+  return max > 0 && out.length > max ? out.slice(0, max) : out;
+}
+// apps that can't run page tools: orders come back as "DO: tool {json}" lines, run here as they arrive, never shown or read out
+const SEC_DO_RE = /^\s*DO\s*:\s*(.+?)\s*$/i, SEC_DO_BAD = /^(not done|no |i don't know|unknown|the shift is over|the game is paused|error)|nothing done/i;
+function secDoHelp(doT) {
+  const args = sc => { const p = sc && sc.properties || {}; return '{' + Object.keys(p).map(k => JSON.stringify(k) + ':' + (p[k].enum ? p[k].enum.map(v => JSON.stringify(v)).join('|') : p[k].type || 'string')).join(', ') + '}'; };
+  return 'NO TOOL CALLS IN THIS VIEW. To carry out what the Director asks, start your reply with one line per action, exactly like:\nDO: base_order {"order":"send 4 guards to the motor pool"}\nthen your short spoken answer on its own line. Only write DO lines for what the Director asked, at most 4. Actions:\n'
+    + doT.map(t => '- ' + t.name + ' ' + args(t.inputSchema) + ': ' + t.description.slice(0, 320)).join('\n');
+}
+function secShow(t, fin) { // what the Director sees and hears: no DO lines (nor a half-typed one at the end of a stream)
+  const ls = String(t || '').split('\n').filter(l => !SEC_DO_RE.test(l));
+  if (!fin && ls.length && /^\s*(D|DO|DO\s*:)\s*$/i.test(ls[ls.length - 1])) ls.pop();
+  return ls.join('\n');
+}
+function secDo(run, t, fin) { // run each finished DO line once
+  const lines = String(t || '').split('\n'); if (!fin) lines.pop(); // the last line may still be arriving
+  let k = 0;
+  for (const l of lines) {
+    const mm = l.match(SEC_DO_RE); if (!mm) continue;
+    if (k++ < run.n) continue;
+    run.n++;
+    if (run.n > 4) { if (run.n === 5) run.res.push(['', 'Not done: only 4 actions at a time.']); continue; }
+    const body = mm[1], tm = body.match(/^([A-Za-z0-9_-]+)\s*:?\s*([\s\S]*)$/);
+    let tool = tm && run.doT.find(x => x.name === tm[1]), args = {};
+    if (tool) { // a named action: its JSON, or plain words for a plain order
+      const rest = tm[2].trim();
+      if (rest[0] === '{') { try { args = JSON.parse(rest); } catch (e) { run.res.push([tool.name, 'Not done: I couldn\'t read that order.']); continue; } }
+      else if (rest && tool.name === 'base_order') args = { order: rest };
+      else if (rest) { run.res.push([tool.name, 'Not done: I couldn\'t read that order.']); continue; }
+    } else { tool = run.doT.find(x => x.name === 'base_order'); args = { order: body }; } // plain words: an order
+    if (!tool) continue;
+    let r; try { r = tool.execute(args && typeof args === 'object' && !Array.isArray(args) ? args : {}, { signal: SEC.busy ? SEC.busy.ac.signal : new AbortController().signal }); } catch (e) { r = 'Not done: ' + (e && e.message || e); }
+    run.res.push([tool.name, r == null ? '' : String(r)]);
+  }
+}
+const secWhyErr = (code, e) => [code, e && e.message && e.message !== code ? String(e.message) : ''].filter(Boolean).join(': ').slice(0, 200) || 'no details given';
+function secErrNote(code) {
+  return code === 'not_granted' ? 'Claude isn\'t allowed here: built-in brain on. To use Claude, reload the game and tap Allow when it asks.'
+    : code === 'sampling_disabled' ? 'Claude is switched off for this account: built-in brain on.'
+    : code === 'rate_limited' ? 'Claude is busy: built-in brain for a minute.'
+    : code === 'session_expired' ? 'Sign in to Claude again: built-in answer for now.'
+    : code === 'refused' ? 'Claude declined that one: built-in answer.'
+    : code === 'empty_completion' ? 'Claude sent no answer: built-in answer.'
+    : code === 'prompt_too_large' ? 'Too much to send to Claude: built-in answer.'
+    : 'Couldn\'t reach Claude (' + code + '): built-in answer.';
+}
 function secTools(lvR) {
   if (!secDir()) return null;
   const live = () => L === lvR && secDir();
@@ -9303,8 +9410,8 @@ function secTools(lvR) {
     { name: 'set_alert_code', description: 'Set the base alert code: GREEN (all quiet; only when nobody is fighting), YELLOW (guards search) or RED (alarm and reinforcements).',
       inputSchema: { type: 'object', properties: { code: { type: 'string', enum: ['GREEN', 'YELLOW', 'RED'] } }, required: ['code'] },
       execute: input => { if (!live()) return 'The shift is over.'; const r = secCode(String(input && input.code || '')); if (/ set\.$/.test(r)) SEC.acted = r.replace(/\.$/, ''); return r; } },
-    { name: 'defense_weapons', description: 'The defense grid weapons. SHOCK FENCE: "shock_on" electrifies the whole perimeter fence and every shut gate (any intruder who touches it is zapped, hurt and stunned for a second; it needs base power, drains in about ' + Math.round(1 / SHOCK_DRAIN) + 's, then recharges), "shock_off" turns it off. HUNTER DRONES: 4 armed drones, HAWK-1 to HAWK-4, on the north helipad. "drones_launch" sends every charged drone to hunt the intruders we know about and spot new ones from the air (target: an intruder\'s name, "their leader", "BRAVO\'s leader" or "him" sends them after one man; if nobody has seen him it\'s a search and they find him), "drones_goto" sends them to a place to hold over it and take on anyone who comes close (place: "helipad", "main gate", "side gate 3", "ground 4", any named place, or "me" for over the Director), "drones_recall" brings them home to recharge, "drones_dive" makes the flying drones dive-bomb their targets (a big blast that only hurts intruders; the drones are destroyed and take ' + (HD_REBUILD + 10) + 's to rebuild). Drones can be shot down and can\'t reach the bunker. drone: name one drone or several ("HAWK-1", "HAWK-2 and HAWK-4") to order only those; leave it out for all of them.',
-      inputSchema: { type: 'object', properties: { action: { type: 'string', enum: ['shock_on', 'shock_off', 'drones_launch', 'drones_recall', 'drones_dive', 'drones_goto'] }, target: { type: 'string', description: 'Optional, for drones_launch and drones_dive: who to go after' }, drone: { type: 'string', description: 'Optional: which drone(s), e.g. "HAWK-1" or "HAWK-1 and HAWK-3"; leave out for all' }, place: { type: 'string', description: 'For drones_goto: where (a place on the base, or "me")' } }, required: ['action'] },
+    { name: 'defense_weapons', description: 'Defense grid weapons. shock_on / shock_off: electrify the whole perimeter fence and every shut gate (it zaps and stuns any intruder who touches it; needs power, drains in about ' + Math.round(1 / SHOCK_DRAIN) + 's, then recharges). Hunter drones HAWK-1 to HAWK-4 on the north helipad: drones_launch hunts the intruders we know about and spots new ones from the air (or one man: target), drones_goto holds over a place (place), drones_recall brings them home to recharge, drones_dive dive-bombs their targets (only hurts intruders; the drones are lost and rebuild in ' + (HD_REBUILD + 10) + 's). Drones can be shot down and can\'t reach the bunker.',
+      inputSchema: { type: 'object', properties: { action: { type: 'string', enum: ['shock_on', 'shock_off', 'drones_launch', 'drones_recall', 'drones_dive', 'drones_goto'] }, target: { type: 'string', description: 'Optional, for drones_launch and drones_dive: one intruder to go after: his name, "their leader", "BRAVO\'s leader" or "him". If nobody has seen him, the drones search and find him.' }, drone: { type: 'string', description: 'Optional: which drone(s) to order, e.g. "HAWK-1" or "HAWK-2 and HAWK-4". Leave it out for all of them.' }, place: { type: 'string', description: 'For drones_goto: where to hold and take on anyone who comes close: "helipad", "main gate", "side gate 3", "ground 4", any named place, or "me" (over the Director).' } }, required: ['action'] },
       execute: input => { if (!live()) return 'The shift is over.'; if (G.state !== 'play') return 'The game is paused: nothing done.';
         const a = String(input && input.action || ''), q = input && input.target ? String(input.target) : '', aim = /^drones_(launch|dive)$/.test(a), o = q && aim ? hdFind(q) : null;
         if (o && o.none) return o.none + ' squad has no leader right now: nothing done.';
@@ -9322,28 +9429,73 @@ function secTools(lvR) {
   ].filter(Boolean);
 }
 function secAsk(text) {
-  const lvR = L, ac = new AbortController(), m = secLine('cso', ''); let done = false, to = 0;
-  m.pend = true; SEC.busy = { t: performance.now(), ac }; SEC.acted = ''; secRender();
-  const finish = (txt, note) => {
-    if (done) return; done = true; clearTimeout(to); SEC.busy = null;
-    m.pend = false; m.text = secClean(txt) || (SEC.acted ? 'Done: ' + SEC.acted + '.' : 'No answer.');
-    SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: m.text }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24);
+  const lvR = L, ac = new AbortController(), m = secLine('cso', ''); let done = false;
+  m.pend = true; SEC.busy = { t: performance.now(), ac, lv: L, stopped: '' }; SEC.acted = ''; secRender();
+  const all = secTools(lvR), lim = PA_AI.lim, maxN = lim && lim.tools && +lim.tools.maxCount || 0;
+  const finish = (txt, note, src) => {
+    if (done) return; done = true; SEC.busy = null;
+    m.pend = false; m.src = src || 'claude'; m.text = secClean(secShow(txt, true)) || (SEC.acted ? 'Done: ' + SEC.acted + '.' : 'No answer.');
+    if (m.src === 'claude') SEC.nAI++; else SEC.nLocal++;
+    if (L === lvR) { SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: m.text }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24); } // not into the next shift's memory
     secRender(); if (note) secLine('sys', note);
     secSpeak(m.text);
     if (!SEC.open) { SEC.unread++; secEl.classList.add('alert'); }
     try { sfx('radio', .35); } catch (e) {}
   };
-  const fallback = () => SEC.acted ? 'Done: ' + SEC.acted + '.' : L !== lvR ? 'Line dropped: that shift is over.' : secLocal(text); // never run an order twice, or in the next shift
-  to = setTimeout(() => { try { ac.abort(); } catch (e) {} finish(m.text || fallback(), m.text || L !== lvR ? '' : 'Claude took too long, built-in answer.'); }, 30000);
-  const opts = { modelTier: 'default', signal: ac.signal, cache: false, onText: ({ text: t }) => { if (done || typeof t !== 'string') return; m.text = secClean(t); secRenderLast(m); } };
-  const tools = secTools(lvR); if (tools) opts.tools = tools;
-  let call; try { call = PA_AI.fn(secInput(text), opts); } catch (e) { call = Promise.reject(e); }
-  Promise.resolve(call).then(r => finish((r && r.text) || m.text), err => {
-    if (done) return;
-    const code = err && err.code, part = err && typeof err.text === 'string' ? secClean(err.text) : '';
-    if (code === 'not_granted') PA_AI.state = 'denied'; else if (code === 'rate_limited') SEC.cool = performance.now() + 60000;
-    finish(part || fallback(), part || L !== lvR ? '' : code === 'not_granted' ? 'Claude isn\'t allowed here: built-in brain on.' : code === 'rate_limited' ? 'Claude is busy: built-in brain for a minute.' : 'Couldn\'t reach Claude: built-in answer.');
+  const local = () => SEC.acted ? ['Done: ' + SEC.acted + '.', 'claude'] : L !== lvR ? ['Line dropped: that shift is over.', 'built-in'] : [secLocal(text), 'built-in']; // never run an order twice, or in the next shift
+  // no timer: Claude often needs 30-90 s for an order (it thinks, runs a tool, thinks again), and the first call also waits for the Allow prompt; STOP is there for the Director
+  const go = textMode => {
+    const tools = all && !textMode ? secToolsFit(all, maxN) : null, run = { doT: all && textMode ? secToolsFit(all) : null, n: 0, res: [] };
+    const opts = { modelTier: 'default', signal: ac.signal, cache: false, onText: ({ text: t }) => { if (done || typeof t !== 'string') return; if (run.doT) secDo(run, t, false); m.text = secClean(secShow(t, false)); secRenderLast(m); } };
+    if (tools && tools.length) opts.tools = tools;
+    let call; try { call = PA_AI.fn(secInput(text, run.doT), opts); } catch (e) { call = Promise.reject(e); }
+    Promise.resolve(call).then(r => {
+      if (done) return;
+      const t = String(r && r.text || m.text || '');
+      if (run.doT) secDo(run, t, true);
+      const vis = secShow(t, true).trim(), bad = run.res.filter(x => SEC_DO_BAD.test(x[1]))[0];
+      SEC.err = ''; PA_AI.state = 'ready';
+      finish(vis ? vis + (bad ? ' (' + bad[1].replace(/\.$/, '') + ')' : '') : bad ? bad[1] : SEC.acted ? 'Done: ' + SEC.acted + '.' : 'No answer.', r && r.truncated ? 'That answer was cut short.' : '', 'claude');
+    }, err => {
+      if (done) return;
+      const code = err && err.code || 'upstream_error', part = code !== 'refused' && err && typeof err.text === 'string' ? secShow(err.text, true).trim() : '';
+      if (code === 'cancelled') { // only we cancel: STOP, the word "stop", or the shift ended
+        const why = SEC.busy && SEC.busy.stopped || 'shift', [lt, src] = part ? [part, 'claude'] : local();
+        return finish(lt, part || SEC.acted || L !== lvR || why === 'shift' ? '' : 'Stopped: built-in answer.', src);
+      }
+      if (!textMode && opts.tools && !part && !SEC.acted && L === lvR && ['tools_unavailable', 'invalid_request', 'transform_error'].includes(code)) { // this app won't take the tools: once more, orders as DO lines
+        if (code === 'tools_unavailable') PA_AI.noTools = true;
+        SEC.err = 'CLAUDE: the tools were refused (' + secWhyErr(code, err) + '), so orders go as text';
+        m.text = ''; secRender(); return go(true);
+      }
+      if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(code)) { PA_AI.state = 'denied'; PA_AI.deny = code; }
+      else if (code === 'rate_limited') SEC.cool = performance.now() + 60000;
+      SEC.err = 'CLAUDE ERROR (stays here until Claude answers): ' + secWhyErr(code, err);
+      const [lt, src] = part ? [part, 'claude'] : local();
+      finish(lt, part || L !== lvR ? '' : secErrNote(code), src);
+    });
+  };
+  go(!!(PA_AI.noTools || (lim && !lim.tools)));
+}
+function secStop(why) { // STOP: drop Claude's answer, the built-in brain answers (an order Claude already carried out stays done)
+  const B = SEC.busy; if (!B || !B.ac || B.stopped) return false;
+  B.stopped = why || 'director'; try { B.ac.abort(); } catch (e) {} return true;
+}
+function secBrainTest() { // /brain test: one tiny call to see the line to Claude work, with its time or its exact error
+  if (!PA_AI.fn) { paConnect(); return secBrainWhy() + '.'; }
+  if (SEC.testing) return 'Already testing the line to Claude…';
+  const t0 = performance.now(); SEC.testing = true;
+  let call; try { call = PA_AI.fn('Connection check from a game. Reply with exactly: LINK OK', { modelTier: 'quick', cache: false }); } catch (e) { call = Promise.reject(e); }
+  Promise.resolve(call).then(r => {
+    SEC.testing = false; SEC.err = ''; PA_AI.state = 'ready'; PA_AI.deny = '';
+    const mm = secLine('cso', 'The line to Claude works: answered in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's ("' + String(r && r.text || '').trim().slice(0, 40) + '").'); mm.src = 'claude'; secRender();
+  }, e => {
+    SEC.testing = false; const code = e && e.code || 'upstream_error';
+    if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled'].includes(code)) { PA_AI.state = 'denied'; PA_AI.deny = code; }
+    SEC.err = 'CLAUDE ERROR (stays here until Claude answers): ' + secWhyErr(code, e);
+    secLine('sys', 'The line to Claude failed: ' + secWhyErr(code, e) + '. ' + secErrNote(code));
   });
+  return 'Testing the line to Claude…';
 }
 // his name: just "Jarvis" (hey / ok / yo, a question mark…) gets "Yes, Director?" and nothing else; "Jarvis, status" is the same as "status"
 const SEC_NAME = '(?:jarvis|jarvus|jervis|javis)', SEC_NAME_RE = new RegExp('\\b' + SEC_NAME + '\\b', 'i'),
@@ -9370,11 +9522,15 @@ function secSend(text, byMic) {
     secSpeak(SEC_YES, byMic ? () => { if (SEC.open && !SEC.rec && !SEC.busy) secMic(true); } : null);
     return;
   }
-  if (SEC.busy) { secLine('sys', 'Still working on the last one…'); return; }
+  if (SEC.busy) {
+    if (/^(stop|stop it|stop that|cancel|cancel that|abort|never ?mind|forget it|skip|skip it|jarvis stop|stop jarvis)[.! ]*$/i.test(q.trim())) { secLine('you', text); SEC.stick = true; secIn.value = ''; secStop(); return; }
+    secLine('sys', 'Still working on the last one… (■ or say "stop" to cancel)'); return;
+  }
+  if (!PA_AI.fn) paConnect();
   secLine('you', text); SEC.stick = true; secIn.value = '';
-  { const jr = jvLocal(q); if (jr) { secLine('cso', jr); secSpeak(jr); SEC.stick = true; secRender(); SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: jr }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24); return; } } // "track their leader", "status", "defense grid": a big screen
+  { const jr = jvLocal(q); if (jr) { secLine('cso', jr).src = 'instant'; secSpeak(jr); SEC.stick = true; secRender(); SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: jr }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24); return; } } // "track their leader", "status", "defense grid": a big screen
   if (secAI()) { secAsk(q); return; }
-  const r = secLocal(q); secLine('cso', r); secSpeak(r); SEC.stick = true; secRender();
+  const r = secLocal(q); secLine('cso', r).src = 'built-in'; SEC.nLocal++; secSpeak(r); SEC.stick = true; secRender();
   SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: r }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24);
 }
 // orders through the Security System: the PA's own parser and executor, without the loudspeakers
@@ -9432,7 +9588,9 @@ function secLocal(text) {
   const t = String(text).toLowerCase(), has = (...w) => w.some(x => t.includes(x));
   const ask = /\?\s*$/.test(t) || /^(what|where|how|who|is|are|any|anyone|can|could|should|do|does|did|why|when|which|tell|show|status|report|sitrep|update)\b/.test(t);
   const camDuty = /\b(cam|camera|monitor|feed|screen)s? duty\b/.test(t) || /\b(watch|watching|man|manning|monitor|get|put|sit|take|cover|eyes on|help|stay|keep)\b.*\b(cams?|cameras?|monitors?|feeds?|screens?)\b(?!\s*#?\d)/.test(t);
-  const order = camDuty && !/^(who|what|how|is|are|any|anyone|does|do)\b/.test(t) || /\b(send|go|move|search|sweep|patrol|attack|hunt|kill|shut|close|open|seal|lock|lockdown|unlock|release|code (red|yellow|green|black)|escort|cover me|protect me|fall back|retreat|hold|back to)\b/.test(t);
+  const order = camDuty && !/^(who|what|how|is|are|any|anyone|does|do)\b/.test(t) || /\b(send|go|move|search|sweep|patrol|attack|hunt|kill|shut|close|open|seal|lock|lockdown|unlock|release|code (red|yellow|green|black)|escort|cover me|protect me|fall back|retreat|hold|back to|deploy|dispatch|station|reinforce|stack up)\b/.test(t)
+    || /\b(get|put|bring|take|have|need|want|post|place)\b.*\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a few|some|more|guards?|men|soldiers?|troops?|units?|team|squad|dogs?|k9s?|handlers?|officers?|medics?|shields?|heav(?:y|ies)|patrols?)\b.*\b(to|at|on|into|in|over|near|by|outside|inside|around|after|on top of|check|clear|secure|guard|watch|cover|inspect)\b/.test(t)
+    || !ask && /^(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|all|all the|every)\s+(guards?|men|soldiers?|troops?|units?|dogs?|k9s?|handlers?|officers?|medics?|shields?|heav(?:y|ies)|gunners?)\s+\S/.test(t); // terse: "4 guards hangar"
   if (/^(hi|hey|hello|yo|sup|hiya)\b/.test(t) && t.length < 14) return 'Hey, Director.';
   { const s0 = t.replace(/[\s.!?,]+$/, '');
     if (SEC_CALL.test(s0)) return SEC_YES;
@@ -9474,9 +9632,22 @@ function secLocal(text) {
     if (has('door', 'blast', 'gate', 'lockdown', 'locked')) return secDoorLine();
     if (has('intruder', 'enem', 'threat', 'hostile', 'tango', 'attacker', 'where are they', 'where is', 'see them', 'them', 'they')) return secThreatLine();
     if (has('guard', 'soldier', 'troop', 'my men', 'unit', 'team', 'people', 'how many')) return secGuardLine();
+    if (has('bunker', 'safe room', 'blast door', 'vault')) return secBunkerLine();
     if (has('status', 'report', 'sitrep', 'how are we', 'going on', 'update', 'situation', 'how is it', "how's it", 'where')) return secStatusLine();
   }
-  const r = secOrder(text); if (r.ok) return r.acted === false || /^(nobody|every|no |they can)/i.test(r.did) ? r.did[0].toUpperCase() + r.did.slice(1) + '.' : 'Done: ' + r.did + '.';
+  // a question never moves guards; words that aren't plainly an order only do if they name who goes ("4 guards hangar", "all units to the gate")
+  const unitish = /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|guards?|men|soldiers?|troops?|units?|team|squad|dogs?|k9s?|handlers?|officers?|medics?|shields?|heav(?:y|ies)|gunners?|patrols?|everyone|everybody)\b/.test(t);
+  // not a move but a plain command the parser knows ("wake the off shift", "we have company", "code black"): the order code itself filters what it runs
+  const special = !ask && !order && !unitish && secDir() && (() => { try { return paParse(text, paPlaces()).cmds.some(c => ['bunk', 'alert', 'black', 'unlock', 'calm'].includes(c.act)); } catch (e) { return false; } })();
+  if (order || (!ask && unitish) || special) {
+    const r = secOrder(text); if (r.ok) return r.acted === false || /^(nobody|every|no |they can)/i.test(r.did) ? r.did[0].toUpperCase() + r.did.slice(1) + '.' : 'Done: ' + r.did + '.';
+    if (order && r.did && !/^(nothing I could act on|nothing happened)/.test(r.did)) return r.did[0].toUpperCase() + r.did.slice(1) + '.';
+  }
+  if (!ask && /\b(after|hunt|hunt down|search for|look for|find|track down|go get|chase|on him)\b/.test(t) && (/\b(leader|boss|commander|captain|him|them)\b/.test(t) || /\b[A-Z][A-Z0-9-]{2,}\b/.test(String(text).replace(/\b(HQ|K9|CAM|PA|SIDE GATE \d|GROUND \d+)\b/g, '')))) {
+    if (!secArmy().length) return 'No intruders on the base right now, so there\'s nobody to go after. Ask me again when a wave comes in.';
+    return 'I don\'t know who that is. Name one from the top of the screen, say "their leader", or run a scan first.';
+  }
+  if (/\b(track|tracking|tracker)\b/.test(t)) return JV.open && JV.kind === 'track' ? 'Say "stop tracking" to close the tracker.' : 'Nothing is being tracked right now. Say "track the nearest intruder".';
   if (ask) return secStatusLine();
   return 'Didn\'t catch that, Director. Try "status", "where are they", "what now", or an order like "send 4 guards to the hangar".';
 }
@@ -9495,6 +9666,12 @@ function secCamLine() {
   if (!G.dir.power) return 'Every camera is dark: the power is cut. Restart the generator in the bunker.';
   const ws = G.dir.watchers || [], free = camSeatsFree().length;
   return (cams.length - dead.length - off.length) + ' of ' + cams.length + ' cameras working. ' + (ws.length ? secPl(ws.length, 'guard') + ' on the monitors' + (free ? ', ' + free + ' chair' + (free > 1 ? 's' : '') + ' free.' : '.') : 'Nobody on the monitors: say "get 6 guards on the cameras".') + (dead.length ? ' Destroyed: ' + dead.slice(0, 5).map(c => 'CAM ' + camNo(c) + ' (' + secWhere(c) + ')').join(', ') + '.' : '') + (off.length ? ' Offline: ' + off.map(c => 'CAM ' + camNo(c)).join(', ') + '.' : '');
+}
+function secBunkerLine() { // "is the bunker safe?": its doors, who's inside, and who's close
+  const W = G.dir, doors = [3, 4, 5].filter(g => gateDoors(g).length).map(g => GATE_NAME[g] + ' ' + (gateDoors(g).every(d => d.broken) ? 'WRECKED' : gateShut(g) ? 'SHUT' : 'OPEN'));
+  const inside = L.enemies.filter(e => dirUnit(e) && inBunker(e)).length, bad = secArmy().filter(o => inBunker(o)), near = secArmy().filter(o => !inBunker(o) && L.bunker && Math.hypot(o.x - (L.bunker[0] + L.bunker[2] / 2) * TS, o.y - (L.bunker[1] + L.bunker[3] / 2) * TS) < 20 * TS);
+  return (bad.length ? '⚠ ' + secPl(bad.length, 'intruder') + ' INSIDE the bunker. ' : near.length ? secPl(near.length, 'intruder') + ' close to the bunker. ' : 'No intruders near the bunker. ')
+    + doors.join(', ') + '. ' + secPl(inside, 'guard') + ' inside' + (W && W.blackOn ? ', CODE BLACK on' : '') + '. You\'re ' + (inBunker(P) ? 'inside.' : 'outside.');
 }
 function secDoorLine() {
   return [0, 3, 4, 5].filter(g => gateDoors(g).length).map(g => GATE_NAME[g] + ' ' + (gateDoors(g).every(d => d.broken) ? 'WRECKED' : gateShut(g) ? 'SHUT' : 'OPEN')).join(', ') + '. HQ lockdown ' + (G.dir.hqLock ? 'ON' : 'off') + '.';
@@ -9518,7 +9695,7 @@ function secAdvice() {
   return tips.slice(0, 3).join(' ');
 }
 function secNewShift() {
-  SEC.warnT = 0; SEC.hist = []; if (SEC.busy) { try { SEC.busy.ac.abort(); } catch (e) {} }
+  SEC.warnT = 0; SEC.hist = []; if (SEC.busy) secStop('shift');
   if (SEC.log.length) secLine('sys', '— NEW SHIFT —');
   const lvR = L;
   setTimeout(() => {
@@ -9536,6 +9713,8 @@ function secTick() {
   if (vv && SEC.open && document.activeElement === secIn) { const kb = Math.round(innerHeight - vv.height - vv.offsetTop); if (kb > 60) y = Math.max(y, kb); } // the on-screen keyboard
   if (y !== SEC.lift) { SEC.lift = y; secEl.style.setProperty('--secb', y ? (y + 6) + 'px' : '0px'); }
   if (SEC.open && performance.now() - SEC.stT > 1000) { SEC.stT = performance.now(); secStatus(); }
+  if (SEC.busy && SEC.busy.lv !== L) secStop('shift'); // the shift is over: drop the call still out
+  if (PA_AI.busy && PA_AI.busy.lv !== L && PA_AI.busy.ac) { try { PA_AI.busy.ac.abort(); } catch (e) {} }
   const live = secDir() && G.state !== 'menu'; if (live !== SEC.live) { SEC.live = live; secEl.classList.toggle('live', live); }
   const avH = (vv ? vv.height : innerHeight) - 110 - (SEC.lift > 0 ? SEC.lift + 6 : 0), tiny = avH < 210, short = !tiny && avH < 380; // short screen: the radar sits beside the log; no room at all: no radar
   if (short !== SEC.short) { SEC.short = short; secEl.classList.toggle('short', short); }
@@ -9549,7 +9728,7 @@ function secTick() {
 }
 // ---- JARVIS upgrades: slash commands, camera scan, radar, voice, contact warnings
 const SEC_CMDS = [
-  ['/help', 'every command'], ['/status', 'status report'], ['/board', 'the big status board'], ['/track ', 'follow one intruder live: /track SHADOW'], ['/grid', 'defense grid: every gate, door and the fence steel'], ['/threats', 'where the intruders are'], ['/scan', 'sweep every camera for intruders'], ['/radar', 'radar on / off'],
+  ['/help', 'every command'], ['/status', 'status report'], ['/brain', 'which brain answers (Claude or built-in), and why; /brain test checks the line'], ['/board', 'the big status board'], ['/track ', 'follow one intruder live: /track SHADOW'], ['/grid', 'defense grid: every gate, door and the fence steel'], ['/threats', 'where the intruders are'], ['/scan', 'sweep every camera for intruders'], ['/radar', 'radar on / off'],
   ['/code red', 'alarm + reinforcements'], ['/code yellow', 'guards search'], ['/code green', 'all quiet'],
   ['/lockdown', 'steel on the whole fence (/lockdown off lifts it)'], ['/top', 'your best guards'], ['/guards', 'guard report'], ['/cams', 'camera report'], ['/cam ', 'a camera on the iPad: /cam 5 · /cam bunker'], ['/camduty', '6 guards on the monitors'],
   ['/doors', 'door report'], ['/drone', 'launch the recon drone'], ['/drones', 'hunter drones: /drones · /drones dive · /drones recall · /drones hawk-2 to the helipad'], ['/shock', 'shock fence: /shock on · /shock off'], ['/ipad ', 'open an iPad app: /ipad codes'], ['/voice', 'read answers out loud: on / off'], ['/clear', 'clear the screen'],
@@ -9580,6 +9759,7 @@ function secSlash(text) {
   switch (cmd) {
     case '/help': case '/?': case '/commands': return 'Commands: ' + [...new Set(SEC_CMDS.map(([c]) => c.split(' ')[0]))].join(' ') + '. Type / to pick one, or just talk to me.';
     case '/status': case '/sitrep': return need() || secStatusLine();
+    case '/brain': case '/claude': return arg === 'test' || arg === 'check' ? secBrainTest() : secBrainWhy() + '. Answers so far: ' + SEC.nAI + ' from Claude, ' + SEC.nLocal + ' built-in.' + (SEC.err ? ' Last problem: ' + SEC.err.replace(/^CLAUDE ERROR \(stays here until Claude answers\): /, '') + '.' : '') + ' Type /brain test to check the line to Claude.';
     case '/board': return need() || jvBoard();
     case '/track': case '/follow': return need() || jvTrack(arg || 'nearest');
     case '/grid': case '/defense': case '/defence': return need() || jvGrid();
@@ -10673,6 +10853,7 @@ secScr.addEventListener('click', e => {
   else if (b.dataset.sec === 'radar') secRadarToggle();
   else if (b.dataset.sec === 'voice') { secVoiceToggle(); if (SEC.voice) secSpeak('Voice on.'); }
   else if (b.dataset.sec === 'mic') secMic();
+  else if (b.dataset.sec === 'stop') secStop();
   else if (b.dataset.ac) secAcPick(b.dataset.ac);
   else if (b.dataset.sec === 'hue') { SEC.blue = !SEC.blue; secEl.classList.toggle('blue', SEC.blue); try { localStorage.setItem('irongate.sec', SEC.blue ? 'blue' : 'green'); } catch (x) {} }
   else if (b.dataset.q) { if (b.dataset.fill) { secIn.value = b.dataset.q; secIn.focus(); secAcShow(); } else secSend(b.dataset.q); }
