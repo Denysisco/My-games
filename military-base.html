@@ -5628,6 +5628,13 @@ function secPanelBox() { // the open terminal's panel (CSS px), re-measured 4× 
   return secPanC;
 }
 function fitText(t, w) { if (ctx.measureText(t).width <= w) return t; while (t.length > 3 && ctx.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
+function wrapLines(t, w, n) { // a line too long for w px breaks onto up to n rows (current font); anything left over rides on the last row, which fitText then cuts
+  t = String(t == null ? '' : t); if (ctx.measureText(t).width <= w) return [t];
+  const wd = t.split(' '), ln = [];
+  while (wd.length && ln.length < n) { let a = wd.shift(); while (wd.length && ctx.measureText(a + ' ' + wd[0]).width <= w) a += ' ' + wd.shift(); ln.push(a); }
+  if (wd.length) ln[ln.length - 1] += ' ' + wd.join(' ');
+  return ln;
+}
 function hbar(x, y, w, v, max, c, label) {
   ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(x, y, w, 18);
   ctx.fillStyle = c; ctx.fillRect(x + 2, y + 2, (w - 4) * clamp(v / max, 0, 1), 14);
@@ -5746,8 +5753,7 @@ function drawHUD(now) {
   G.msgs.slice().reverse().forEach(m => {
     if (row >= 8) return; // the oldest wait their turn
     ctx.globalAlpha = clamp(m.life, 0, 1) * cineHide;
-    if (m.lnW !== mw || m.lnT !== m.text) { m.lnW = mw; m.lnT = m.text; m.ln = [m.text]; // where it breaks (worked out once, not every frame)
-      if (ctx.measureText(m.text).width > mw) { const wd = m.text.split(' '), ln = []; while (wd.length && ln.length < 3) { let a = wd.shift(); while (wd.length && ctx.measureText(a + ' ' + wd[0]).width <= mw) a += ' ' + wd.shift(); ln.push(a); } if (wd.length) ln[ln.length - 1] += ' ' + wd.join(' '); m.ln = ln; } }
+    if (m.lnW !== mw || m.lnT !== m.text) { m.lnW = mw; m.lnT = m.text; m.ln = wrapLines(m.text, mw, 3); } // where it breaks (worked out once, not every frame)
     for (let j = m.ln.length - 1; j >= 0; j--, row++) {
       const t = fitText(m.ln[j], mw), tw = ctx.measureText(t).width + 16, yy = my0 - row * 22 - bossUp;
       ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(mx - tw / 2, yy - 15, tw, 20);
@@ -5759,10 +5765,14 @@ function drawHUD(now) {
     const b = G.banner, p = b.life / b.max, al = clamp(Math.min(p * 4, (1 - p) * 8), 0, 1);
     ctx.globalAlpha = al;
     const bY = small && !compact ? H * .52 : H * .36;
-    ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, bY - 44, W, 84);
-    ctx.fillStyle = b.color; ctx.fillRect(0, bY - 44, W, 2); ctx.fillRect(0, bY + 38, W, 2);
-    ctx.font = `bold ${Math.min(46, Math.floor(W * 1.5 / Math.max(6, b.title.length)))}px "Black Ops One",Impact,sans-serif`; ctx.fillStyle = b.color; ctx.fillText(b.title, W / 2, bY + 4);
-    ctx.font = 'bold 13px "Share Tech Mono",monospace'; ctx.fillStyle = '#e9eee0'; ctx.fillText(fitText(b.sub, W - 20), W / 2, bY + 28);
+    if (b.lnW !== W) { b.lnW = W; // worked out once per banner (and screen width): the title's size and where the line under it breaks
+      b.tf = Math.min(46, Math.floor(W * 1.5 / Math.max(6, b.title.length))); ctx.font = `bold ${b.tf}px "Black Ops One",Impact,sans-serif`; const tw = ctx.measureText(b.title).width; if (tw > W - 16) b.tf = Math.max(12, Math.floor(b.tf * (W - 16) / tw)); // a long title on a phone: smaller letters instead of running off both edges
+      ctx.font = 'bold 13px "Share Tech Mono",monospace'; b.ln = wrapLines(b.sub, W - 20, 3); } // and a long line under it takes 2 or 3 rows instead of losing its end
+    const ex = (b.ln.length - 1) * 17;
+    ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, bY - 44, W, 84 + ex);
+    ctx.fillStyle = b.color; ctx.fillRect(0, bY - 44, W, 2); ctx.fillRect(0, bY + 38 + ex, W, 2);
+    ctx.font = `bold ${b.tf}px "Black Ops One",Impact,sans-serif`; ctx.fillStyle = b.color; ctx.fillText(fitText(b.title, W - 16), W / 2, bY + 4);
+    ctx.font = 'bold 13px "Share Tech Mono",monospace'; ctx.fillStyle = '#e9eee0'; b.ln.forEach((t, i) => ctx.fillText(fitText(t, W - 20), W / 2, bY + 28 + i * 17));
     ctx.globalAlpha = 1;
   }
   { const mb = drawMinimap(W, small || short), rn = roomNameAt(P.x, P.y); ctx.textAlign = 'right'; ctx.font = 'bold 11px "Share Tech Mono",monospace';
@@ -7342,11 +7352,12 @@ function groundZones() { // every numbered ground: its open tiles (no room name 
 function toggleMap() { G.mapOpen = !G.mapOpen; if (G.mapOpen) { closeCmd(); if (IP.open) closeIpad(); } sfx('beep'); }
 function drawTacMap(W, H, now) {
   ctx.fillStyle = 'rgba(2,5,3,.9)'; ctx.fillRect(0, 0, W, H);
-  const top = 50, bot = 54, sc = Math.min((W - 30) / L.w, (H - top - bot) / L.h), mw = L.w * sc, mh = L.h * sc, x0 = (W - mw) / 2, y0 = top + (H - top - bot - mh) / 2;
   const op = G.mode === 'op', seen = i => !op || L.explored[i]; // the blueprint shows every room; what you haven't been to yet is drawn dim
+  ctx.font = '11px "Share Tech Mono",monospace'; const hint = wrapLines((op ? 'BASE BLUEPRINT — places you haven\'t been are dim · ' : '') + 'LIVE, the game keeps running · ' + (touch.on ? 'tap to close' : 'M / ESC to close'), W - 16, 2); // a phone: the hint takes 2 rows instead of running off both edges
+  const top = 50 + (hint.length - 1) * 13, bot = 54, sc = Math.min((W - 30) / L.w, (H - top - bot) / L.h), mw = L.w * sc, mh = L.h * sc, x0 = (W - mw) / 2, y0 = top + (H - top - bot - mh) / 2;
   ctx.textAlign = 'center'; ctx.fillStyle = '#d6a93c'; ctx.font = 'bold 15px "Share Tech Mono",monospace';
-  ctx.fillText('◈ TACTICAL MAP — ' + L.def.name + ' · ' + L.def.sub, W / 2, 26);
-  ctx.fillStyle = '#7d8a76'; ctx.font = '11px "Share Tech Mono",monospace'; ctx.fillText((op ? 'BASE BLUEPRINT — places you haven\'t been are dim · ' : '') + 'LIVE, the game keeps running · ' + (touch.on ? 'tap to close' : 'M / ESC to close'), W / 2, 42);
+  ctx.fillText(fitText('◈ TACTICAL MAP — ' + L.def.name + ' · ' + L.def.sub, W - 16), W / 2, 26);
+  ctx.fillStyle = '#7d8a76'; ctx.font = '11px "Share Tech Mono",monospace'; hint.forEach((t, i) => ctx.fillText(fitText(t, W - 16), W / 2, 42 + i * 13));
   ctx.fillStyle = '#0b0f0a'; ctx.fillRect(x0 - 4, y0 - 4, mw + 8, mh + 8);
   { const key = Math.round(mw) + 'x' + Math.round(mh) + '@' + DPR, tc = L.tacCache; // the tiles are cached; doors and people are drawn live
     if (!tc || tc.key !== key || (op && tc.ver !== L.expVer && performance.now() - tc.t > 500)) {
@@ -7368,30 +7379,35 @@ function drawTacMap(W, H, now) {
     for (const d of L.doorList) { const i = d.y * L.w + d.x; if (!seen(i)) continue; ctx.fillStyle = d.steel ? '#b9c9d9' : d.sealed ? '#ff3b3b' : d.locked && DOORKEY[d.type] ? KEYCOL[DOORKEY[d.type]] : d.type === 'B' || d.type === 'h' ? (d.locked ? '#ff8a3d' : '#a06a3a') : '#8a957e'; ctx.fillRect(x0 + d.x * sc, y0 + d.y * sc, Math.ceil(sc), Math.ceil(sc)); } }
   const P2 = (x, y) => [x0 + x / TS * sc, y0 + y / TS * sc];
   const mark = (x, y, c, r) => { const [px, py] = P2(x, y); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill(); };
-  // room labels
-  const fs = clamp(sc * .62, 8, 13);
-  for (const l of mapLabels(L.def)) {
+  // room labels: biggest rooms first; a name that would land on one already placed (or on a GROUND tag or a SIDE GATE name) is left out, so they never pile up on a small screen
+  const fs = clamp(sc * .62, 8, 13), occ = [], free = (a, b, c, d) => !occ.some(o => a < o[2] && c > o[0] && b < o[3] && d > o[1]), gTags = [], sTags = [];
+  if (G.mode === 'dir' && isBase(L.def)) { const gs = Math.round(clamp(sc * .72, 9, 15)); ctx.font = 'bold ' + gs + 'px "Share Tech Mono",monospace'; // the numbered grounds: a gold tag you can read off when you call for help
+    for (const z of groundZones()) if (z.rect) { const cx = x0 + (z.lx + .5) * sc, cy = y0 + (z.ly + .5) * sc, w = ctx.measureText(z.name).width + 10, h = gs + 6; gTags.push({ z, cx, cy, w, h, gs }); occ.push([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]); } }
+  if (G.mode === 'dir' && L.sideGates) { const gs = Math.round(clamp(sc * .62, 8, 13)); ctx.font = 'bold ' + gs + 'px "Share Tech Mono",monospace'; // ...and the side gates, just inside the fence
+    for (const sg of L.sideGates) {
+      const steel = sg.ds.some(d => d.steel), wreck = sg.ds.every(d => d.broken), t = 'SIDE GATE ' + sg.n + (steel ? ' · STEEL' : wreck ? ' · BLOWN' : '');
+      const px = x0 + (sg.cx / TS - sg.out[0] * 1.3) * sc, py = y0 + (sg.cy / TS - sg.out[1] * 1.3) * sc, al = sg.out[0] > 0 ? 'right' : sg.out[0] < 0 ? 'left' : 'center', w = ctx.measureText(t).width, lx = al === 'right' ? px - w : al === 'left' ? px : px - w / 2;
+      sTags.push({ t, px, py, al, gs, col: steel ? '#c8d6e4' : wreck ? '#ff6b6b' : '#ff9a4d' }); occ.push([lx, py - gs / 2, lx + w, py + gs / 2]);
+    } }
+  for (const { l, pass } of mapLabels(L.def).map(l => ({ l, pass: isPassage(l.text) })).sort((a, b) => (a.pass - b.pass) || (b.l.rect[2] * b.l.rect[3] - a.l.rect[2] * a.l.rect[3]))) {
+    const vert = l.rect[3] > l.rect[2] * 2.5 && pass, f = Math.round(pass ? fs * .8 : fs), cx = x0 + l.x * sc, cy = y0 + l.y * sc;
+    ctx.font = (pass ? '' : 'bold ') + f + 'px "Share Tech Mono",monospace';
+    const hw = ctx.measureText(l.text).width / 2 + 2, hh = f * .5 + 1, bx = vert ? [cx - hh, cy - hw, cx + hh, cy + hw] : [cx - hw, cy - hh, cx + hw, cy + hh];
+    if (!free(...bx)) continue; occ.push(bx);
     const tx = Math.floor(l.x), ty = Math.floor(l.y), lit = !op || L.explored[clamp(ty, 0, L.h - 1) * L.w + clamp(tx, 0, L.w - 1)];
-    const pass = isPassage(l.text), vert = l.rect[3] > l.rect[2] * 2.5 && pass;
     ctx.globalAlpha = lit ? 1 : .45;
-    ctx.save(); ctx.translate(x0 + l.x * sc, y0 + l.y * sc); if (vert) ctx.rotate(-Math.PI / 2);
-    ctx.font = (pass ? '' : 'bold ') + Math.round(pass ? fs * .8 : fs) + 'px "Share Tech Mono",monospace';
+    ctx.save(); ctx.translate(cx, cy); if (vert) ctx.rotate(-Math.PI / 2);
     ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillText(l.text, 1, 4); ctx.fillStyle = pass ? 'rgba(170,185,150,.55)' : '#dfe8cf'; ctx.fillText(l.text, 0, 3);
     ctx.restore(); ctx.globalAlpha = 1;
   }
-  if (G.mode === 'dir' && isBase(L.def)) for (const z of groundZones()) { // the numbered grounds: a gold tag you can read off when you call for help
-    if (!z.rect) continue;
-    const gs = Math.round(clamp(sc * .72, 9, 15));
-    ctx.save(); ctx.translate(x0 + (z.lx + .5) * sc, y0 + (z.ly + .5) * sc); ctx.font = 'bold ' + gs + 'px "Share Tech Mono",monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const w = ctx.measureText(z.name).width + 10, h = gs + 6;
+  for (const { z, cx, cy, w, h, gs } of gTags) {
+    ctx.save(); ctx.translate(cx, cy); ctx.font = 'bold ' + gs + 'px "Share Tech Mono",monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(12,14,9,.86)'; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.strokeStyle = 'rgba(214,169,60,.95)'; ctx.lineWidth = 1; ctx.strokeRect(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1);
     ctx.fillStyle = '#ffd36a'; ctx.fillText(z.name, 0, 1); ctx.restore();
   }
-  if (G.mode === 'dir' && L.sideGates) for (const sg of L.sideGates) { // ...and the side gates, just inside the fence
-    const steel = sg.ds.some(d => d.steel), wreck = sg.ds.every(d => d.broken), gs = Math.round(clamp(sc * .62, 8, 13));
-    const px = x0 + (sg.cx / TS - sg.out[0] * 1.3) * sc, py = y0 + (sg.cy / TS - sg.out[1] * 1.3) * sc, t = 'SIDE GATE ' + sg.n + (steel ? ' · STEEL' : wreck ? ' · BLOWN' : '');
-    ctx.save(); ctx.font = 'bold ' + gs + 'px "Share Tech Mono",monospace'; ctx.textAlign = sg.out[0] > 0 ? 'right' : sg.out[0] < 0 ? 'left' : 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillText(t, px + 1, py + 1); ctx.fillStyle = steel ? '#c8d6e4' : wreck ? '#ff6b6b' : '#ff9a4d'; ctx.fillText(t, px, py); ctx.restore();
+  for (const { t, px, py, al, gs, col } of sTags) {
+    ctx.save(); ctx.font = 'bold ' + gs + 'px "Share Tech Mono",monospace'; ctx.textAlign = al; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillText(t, px + 1, py + 1); ctx.fillStyle = col; ctx.fillText(t, px, py); ctx.restore();
   }
   // objectives
   const ex = Math.floor(L.exit.x / TS), ey = Math.floor(L.exit.y / TS);
@@ -7407,8 +7423,11 @@ function drawTacMap(W, H, now) {
   // legend
   ctx.font = '10px "Share Tech Mono",monospace'; ctx.textAlign = 'left';
   const leg = [['#fff', 'YOU'], [G.mode === 'op' ? '#7fe0d0' : '#d6d0a0', 'SQUAD'], ...(K9 ? [['#c8a070', 'REX']] : []), ...(G.mode === 'op' ? [['#ffb0a0', 'GUARD (SEEN)'], ['#ffd23f', 'EXIT'], ['#ff3b3b', 'KEYPAD']] : [['#5d8a3a', 'BASE PERSONNEL'], ['#ff8a3d', 'INTRUDER (SPOTTED)']])];
-  let lx = Math.max(12, W / 2 - leg.length * 46), ly = H - 22;
-  for (const [c, t] of leg) { ctx.fillStyle = c; ctx.fillRect(lx, ly - 7, 8, 8); ctx.fillStyle = '#c8d0bc'; ctx.fillText(t, lx + 12, ly); lx += ctx.measureText(t).width + 26; }
+  const rows = [[]]; let rw = -14; // centred just under the map (on a phone, well clear of the terminal button in the corner); a narrow screen gets 2 rows
+  for (const it of leg) { const w = ctx.measureText(it[1]).width + 26; if (rows[rows.length - 1].length && rw + w > W - 24) { rows.push([]); rw = -14; } rows[rows.length - 1].push(it); rw += w; }
+  const ly0 = Math.min(H - 22 - (rows.length - 1) * 14, y0 + mh + 30);
+  rows.forEach((row, i) => { let lx = Math.max(12, (W - row.reduce((s, it) => s + ctx.measureText(it[1]).width + 26, -14)) / 2); const ly = ly0 + i * 14;
+    for (const [c, t] of row) { ctx.fillStyle = c; ctx.fillRect(lx, ly - 7, 8, 8); ctx.fillStyle = '#c8d0bc'; ctx.fillText(t, lx + 12, ly); lx += ctx.measureText(t).width + 26; } });
 }
 
 /* ================= CUTSCENES ================= */
@@ -7444,10 +7463,11 @@ function drawCine(W, H) {
   ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillText(touch.on ? 'TAP TO SKIP ▸' : 'SPACE TO SKIP ▸', W - 14, bar * .62);
   ctx.textAlign = 'center';
   const fs = Math.round(clamp(W * .045, 22, 44)), slide = (1 - clamp((c.t - .1) / .3, 0, 1)) * 30;
+  ctx.font = '13px "Share Tech Mono",monospace'; if (c.lnW !== W) { c.lnW = W; c.ln = wrapLines(c.sub, W - 40, 3); } const up = (c.ln.length - 1) * 17; // a phone: a long caption takes 2 or 3 rows, the title moves up
   ctx.font = fs + 'px "Black Ops One",Impact,sans-serif';
-  ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillText(c.title, W / 2 + 2 - slide, H - bar - 30 + 2);
-  ctx.fillStyle = c.color; ctx.fillText(c.title, W / 2 - slide, H - bar - 30);
-  ctx.font = '13px "Share Tech Mono",monospace'; ctx.fillStyle = '#ece6d4'; ctx.fillText(fitText(c.sub, W - 40), W / 2 + slide, H - bar - 10);
+  ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillText(c.title, W / 2 + 2 - slide, H - bar - 30 - up + 2);
+  ctx.fillStyle = c.color; ctx.fillText(c.title, W / 2 - slide, H - bar - 30 - up);
+  ctx.font = '13px "Share Tech Mono",monospace'; ctx.fillStyle = '#ece6d4'; c.ln.forEach((t, i) => ctx.fillText(fitText(t, W - 40), W / 2 + slide, H - bar - 10 - up + i * 17));
   ctx.globalAlpha = 1;
 }
 G.cineOn = cineSaved();
