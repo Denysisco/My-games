@@ -74,6 +74,7 @@ h2{font-family:'Black Ops One',Impact,sans-serif;font-size:clamp(28px,8vw,54px);
 body.scr #touch{visibility:hidden}
 .tbtn{position:absolute;pointer-events:auto;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(20,24,16,.55);color:#fff;font:inherit;font-size:11px;letter-spacing:1px;display:flex;align-items:center;justify-content:center}
 .tbtn:active{background:rgba(214,169,60,.6)}
+@media (orientation:portrait) and (max-width:395px){#tDog{left:calc(16px + env(safe-area-inset-left,0px))!important;bottom:calc(254px + env(safe-area-inset-bottom,0px))!important}} /* a narrow phone: the K9 button sat on top of GUN, so it goes above CROUCH */
 @media (max-height:500px) and (orientation:landscape){ /* phone held sideways: buttons sit just above your thumbs and clear of the HUD */
   #tCrouch,#tSquad,#tDog,#tUse,#tNade,#tWep{width:50px!important;height:50px!important}
   #tCrouch{left:calc(170px + env(safe-area-inset-left,0px))!important;bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
@@ -5722,19 +5723,22 @@ function drawHUD(now) {
     if ((small || short) && ol[0] !== obj) { const wd = obj.split(' '); let a = ''; while (wd.length > 1 && ctx.measureText(a ? a + ' ' + wd[0] : wd[0]).width <= ow - 12) a = a ? a + ' ' + wd.shift() : wd.shift(); if (a) { ol = [a, fitText(wd.join(' '), ow - 12)]; objY -= 18; hudLift += 18; } }
     ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(W / 2 - ow / 2, objY, ow, 22 + (ol.length - 1) * 18); txB.push([W / 2 - ow / 2, objY, W / 2 + ow / 2, objY + 22 + (ol.length - 1) * 18]);
     ctx.fillStyle = '#e9eee0'; ol.forEach((t, i) => ctx.fillText(t, W / 2, objY + 15 + i * 18));
+    const tall = small && VH >= VW, rsL = 238, rsR = tall ? W - 6 : W - 201, rs = small && rsR - rsL >= 150, rcx = (rsL + rsR) / 2; // a phone: the squad list and REX's panel fill the left side down past y 300, so these go right of them (held sideways: up top, left of the map buttons)
     if (G.alert === 'BLACK') {
+      const tx = tall && rs ? rcx : W / 2, ty = tall ? 290 : 116, ly = tall ? 248 : 74; // held sideways: up top, as on a bigger screen (it sat between the thumb buttons)
       ctx.font = 'bold 42px "Black Ops One",Impact,sans-serif'; const tm = Math.max(0, G.meltdown);
       ctx.fillStyle = tm < 20 && Math.sin(now * 12) > 0 ? '#fff' : '#ff3b3b';
-      ctx.fillText(Math.floor(tm / 60) + ':' + String(Math.floor(tm % 60)).padStart(2, '0') + '.' + Math.floor((tm % 1) * 10), W / 2, small ? 290 : 116);
-      ctx.font = '12px "Share Tech Mono",monospace'; ctx.fillStyle = '#c070ff'; ctx.fillText('SELF-DESTRUCT IN', W / 2, small ? 248 : 74);
+      ctx.fillText(Math.floor(tm / 60) + ':' + String(Math.floor(tm % 60)).padStart(2, '0') + '.' + Math.floor((tm % 1) * 10), tx, ty);
+      ctx.font = '12px "Share Tech Mono",monospace'; ctx.fillStyle = '#c070ff'; ctx.fillText('SELF-DESTRUCT IN', tx, ly);
     }
     boss = L.boss && L.boss.state === 'combat' ? L.boss : null;
     if (boss) {
-      const bw = Math.min(W - 40, 520), by = small ? 300 : (short ? H - 86 : H - 60) - hudLift;
-      ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(W / 2 - bw / 2 - 4, by - 18, bw + 8, 34);
-      ctx.fillStyle = '#c8a24a'; ctx.font = 'bold 12px "Share Tech Mono",monospace'; ctx.fillText('GENERAL VOSS — BASE COMMANDER', W / 2, by - 5);
-      ctx.fillStyle = '#330'; ctx.fillRect(W / 2 - bw / 2, by, bw, 10);
-      ctx.fillStyle = boss.hp < boss.maxhp * .5 ? '#ff9f1a' : '#ff3b3b'; ctx.fillRect(W / 2 - bw / 2, by, bw * boss.hp / boss.maxhp, 10);
+      let bw = Math.min(W - 40, 520), bx = W / 2, by = small ? 300 : (short ? H - 86 : H - 60) - hudLift;
+      if (rs) { bw = Math.min(bw, rsR - rsL - 8); bx = rcx; if (!tall) by = 62; } // (the countdown's spot: the two never show together)
+      ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(bx - bw / 2 - 4, by - 18, bw + 8, 34);
+      ctx.fillStyle = '#c8a24a'; ctx.font = 'bold 12px "Share Tech Mono",monospace'; ctx.fillText(bw >= 196 ? 'GENERAL VOSS — BASE COMMANDER' : 'GENERAL VOSS', bx, by - 5);
+      ctx.fillStyle = '#330'; ctx.fillRect(bx - bw / 2, by, bw, 10);
+      ctx.fillStyle = boss.hp < boss.maxhp * .5 ? '#ff9f1a' : '#ff3b3b'; ctx.fillRect(bx - bw / 2, by, bw * boss.hp / boss.maxhp, 10);
     }
   }
   if (P.dead && G.mode === 'def') { ctx.font = 'bold 30px "Black Ops One",Impact,sans-serif'; ctx.fillStyle = '#d6a93c'; ctx.fillText('BACK IN ' + Math.ceil(P.respawn), W / 2, H * .55); }
@@ -7285,7 +7289,7 @@ function drawK9Panel(py) {
   ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, py, 220, 40);
   ctx.textAlign = 'left'; ctx.font = 'bold 10px "Share Tech Mono",monospace';
   ctx.fillStyle = k.state === 'ok' ? '#c8a070' : '#ff8a3d';
-  ctx.fillText('◆ K9 · REX · ' + (k.state === 'ok' ? K9_MODE[k.mode] : k.state === 'down' ? 'DOWN ' + Math.ceil(k.downT) + 's · E TO REVIVE' : 'KIA'), 18, py + 12);
+  ctx.fillText('◆ K9 · REX · ' + (k.state === 'ok' ? K9_MODE[k.mode] : k.state === 'down' ? 'DOWN ' + Math.ceil(k.downT) + 's · ' + useKey() + ' TO REVIVE' : 'KIA'), 18, py + 12);
   ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(18, py + 16, 208, 5); ctx.fillStyle = k.state === 'ok' ? '#c8a070' : '#ff8a3d'; ctx.fillRect(18, py + 16, 208 * clamp(k.hp / k.maxhp, 0, 1), 5);
   const cd = s => s > 0 ? Math.ceil(s) + 's' : 'OK';
   ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = '#9aa58e';
