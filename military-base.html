@@ -2263,6 +2263,8 @@ addEventListener('resize', () => { IP.ins = null; });
 /* ---------------- MESSAGES / FX ---------------- */
 function msg(text, color = '#dfe5d6') { G.msgs.push({ text, color, life: 4.5 }); if (G.msgs.length > 5) G.msgs.shift(); }
 const padKey = () => touch.on ? 'PAD' : 'TAB'; // what opens the Director's iPad on this device
+const useKey = () => touch.on ? 'USE' : 'E'; // the use / revive / takedown button on this device
+const wepKey = n => touch.on ? 'tap GUN to switch' : 'press ' + n; // how to pick weapon n on this device
 function banner(title, sub, color, dur = 3.2) { G.banner = { title, sub, color, life: dur, max: dur }; }
 function shake(m) { G.shake = Math.max(G.shake, m); }
 function floater(x, y, text, color) { floaters.push({ x, y, text, color, life: 1.1 }); }
@@ -2569,7 +2571,7 @@ function takeArmoury(i) {
   P.weapons = { sdpistol: true, [w]: true }; // only ONE weapon out of the armoury
   P.ammo[W.ammo] = Math.max(P.ammo[W.ammo], ammoUp(W.ammo, n)); P.weapon = w;
   const k = WEAPON_ORDER.indexOf(w) + 1;
-  msg(W.name + ' — press ' + k + (W.scope ? '. Hold right-click to scope' : W.silenced ? '. Silenced: guards barely hear it' : '. Loud: the whole base will hear it'), '#ffd23f'); sfx('ok');
+  msg(W.name + ' — ' + wepKey(k) + (W.scope && !touch.on ? '. Hold right-click to scope' : W.silenced ? '. Silenced: guards barely hear it' : '. Loud: the whole base will hear it'), '#ffd23f'); sfx('ok');
 }
 function squadHold() {
   const mine = OPS.filter(o => o.team === P.team && o.state !== 'dead');
@@ -2581,7 +2583,7 @@ const CMD_NAME = { follow: 'FOLLOW ME', hold: 'HOLD POSITION', move: 'GO THERE',
 function cmdList() {
   if (G.mode === 'dir') return [['follow', 'Follow me'], ['cover', 'Cover me'], ['hold', 'Hold position'], ['move', 'Go there'], ['attack', 'Attack target'], ['assault', 'Hunt them down'], ['retreat', 'Fall back to the bunker'], ['heal', 'Heal up'], ['grenade', 'Throw a grenade there']];
   return G.mode === 'op'
-    ? [['follow', 'Follow me'], ['hold', 'Hold position'], ['move', 'Go there'], ['attack', 'Attack target'], ['assault', 'ATTACK ALL'], ['kill', 'Take him down (knife)'], ['stance', G.stance === 'stealth' ? 'Weapons free' : 'Back to stealth'], ['retreat', 'Retreat!'], ['cover', 'Cover me'], ['heal', 'Heal up'], ['grenade', 'Throw a grenade there'], ['bodies', 'Move bodies to me (click them)']]
+    ? [['follow', 'Follow me'], ['hold', 'Hold position'], ['move', 'Go there'], ['attack', 'Attack target'], ['assault', 'ATTACK ALL'], ['kill', 'Take him down (knife)'], ['stance', G.stance === 'stealth' ? 'Weapons free' : 'Back to stealth'], ['retreat', 'Retreat!'], ['cover', 'Cover me'], ['heal', 'Heal up'], ['grenade', 'Throw a grenade there'], ['bodies', 'Move bodies to me (' + (touch.on ? 'tap' : 'click') + ' them)']]
     : [['follow', 'Follow me'], ['hold', 'Hold position'], ['move', 'Go there'], ['attack', 'Attack target'], ['assault', 'ATTACK ALL'], ['guard', 'Guard the exit'], ['hunt', 'Hunt intruders'], ['retreat', 'Retreat!'], ['reinforce', G.reinfT > 0 ? 'Respawn troops (' + Math.ceil(G.reinfT) + 's)' : 'Respawn troops'], ['alarm', G.alarmUsed ? 'Alarm used' : 'Sound the alarm'], ['heal', 'Heal up'], ['grenade', 'Throw a grenade there']];
 }
 // the spot you're pointing at, and whoever is standing closest to it
@@ -2769,7 +2771,7 @@ function hurtOp(o, d, src) {
   if (o.team !== P.team) G.dealt = (G.dealt || 0) + d;
   if (o.hp <= 0) {
     o.hp = 0; splat(o.x, o.y, '#6a0a14', 8); sfx('die');
-    if (o.team === P.team) { o.state = 'down'; o.downT = 30; msg(o.name + ' IS DOWN — get to them (E) within 30s', '#ff8a3d'); }
+    if (o.team === P.team) { o.state = 'down'; o.downT = 30; msg(o.name + ' IS DOWN — get to them (' + useKey() + ') within 30s', '#ff8a3d'); }
     else { o.state = 'dead'; burst(o.x, o.y, '#b3122e', 30, 200, .9, 5); if (src && src.who === P) G.stats.kills++; msg(o.name + ' eliminated', '#3ddc84'); if (o.hacker && G.mode === 'dir' && G.dir) cySay('💻 CYBER: hacker ' + o.name + ' is down — his laptop is offline.', '#9fe8ff'); if (G.mode === 'dir' && G.dir) { G.dir.kills++; dirKillCredit(o, src); if (src && src.who && src.who.type === 'dog' && (G.dir.dogKills = (G.dir.dogKills || 0) + 1) >= 4) medal('hounds'); ipadDirty(); } }
   }
 }
@@ -3590,7 +3592,7 @@ function hawkSay(t) { msg(HAWK_NAME + ': "' + t + '"', HAWK_COL); sfx('radio'); 
 function hawkKnows(t) { let full = false, a = false, b = false; for (const n of L.notes) if (n.read) for (const [g, part] of n.gives) if (g === t.gate) { if (part === 'full') full = true; else if (part === 'a') a = true; else b = true; } return full || (a && b); }
 function hawkReads(n) {
   n.read = true; const codes = [...n.text.matchAll(/⟦(.*?)⟧/g)].map(m => m[1]);
-  hawkSay('Found "' + n.title + '"' + (codes.length ? ' — code ' + codes.join(' / ') : '') + '. It\'s in your datapad (TAB).');
+  hawkSay('Found "' + n.title + '"' + (codes.length ? ' — code ' + codes.join(' / ') : '') + '. It\'s in your datapad (' + padKey() + ').');
   for (const o of OPS) if (o.cmdr) o.planT = 0;
 }
 // what should we do next? keycards, then the General, then codes (notes -> keypads), then the exit
@@ -4203,11 +4205,11 @@ function pickup(it) {
     case 'q': P.gadgets.frag++; break;
     case 'k': P.gadgets.smoke++; break;
     case 'f': P.gadgets.flash++; break;
-    case 'R': P.weapons.rifle = true; P.ammo.rifle += 90; P.weapon = 'rifle'; msg('M4 RIFLE — press 3. Loud: the whole base will hear it', '#f0b030'); break;
-    case 'S': P.weapons.shotgun = true; P.ammo.shells += 12; P.weapon = 'shotgun'; msg('SHOTGUN — press 4', '#ff8a3d'); break;
-    case 'N': P.weapons.sniper = true; P.ammo.sniper = SNIPER_MAX; P.weapon = 'sniper'; msg('SILENCED SNIPER RIFLE — press 5. Hold right-click to scope', '#e0e0a0'); break;
-    case 'G': P.weapons.lmg = true; P.ammo.rifle += 150; P.weapon = 'lmg'; msg('LMG — press 6', '#f0b030'); break;
-    case 'P': P.weapons.rpg = true; P.ammo.rockets += 3; P.weapon = 'rpg'; msg('RPG — press 7. Rockets explode on impact', '#ff6b3d'); break;
+    case 'R': P.weapons.rifle = true; P.ammo.rifle += 90; P.weapon = 'rifle'; msg('M4 RIFLE — ' + wepKey(3) + '. Loud: the whole base will hear it', '#f0b030'); break;
+    case 'S': P.weapons.shotgun = true; P.ammo.shells += 12; P.weapon = 'shotgun'; msg('SHOTGUN — ' + wepKey(4), '#ff8a3d'); break;
+    case 'N': P.weapons.sniper = true; P.ammo.sniper = SNIPER_MAX; P.weapon = 'sniper'; msg('SILENCED SNIPER RIFLE — ' + wepKey(5) + (touch.on ? '' : '. Hold right-click to scope'), '#e0e0a0'); break;
+    case 'G': P.weapons.lmg = true; P.ammo.rifle += 150; P.weapon = 'lmg'; msg('LMG — ' + wepKey(6), '#f0b030'); break;
+    case 'P': P.weapons.rpg = true; P.ammo.rockets += 3; P.weapon = 'rpg'; msg('RPG — ' + wepKey(7) + '. Rockets explode on impact', '#ff6b3d'); break;
     default:
       if (I.key) {
         if (G.mode === 'def') return false; // the intruders are after those — leave them
@@ -4424,14 +4426,14 @@ function startOp(i, diff) {
   }
   G.allyJoin = false; G.bravoMode = 'solo'; G.bravoStealth = true; G.talk = false; G.scoutT = 0;
   L.camp = { x: P.x, y: P.y }; // your camp: retreat here to hide and heal
-  setTimeout(() => { if (L === lvl && G.state === 'play' && G.useBravo !== false) hawkSay(HAWK_BRIEF[0] + ' BRAVO is on your right — press T to radio me.'); }, 4200);
+  setTimeout(() => { if (L === lvl && G.state === 'play' && G.useBravo !== false) hawkSay(HAWK_BRIEF[0] + ' BRAVO is on your right' + (touch.on ? '.' : ' — press T to radio me.')); }, 4200);
   L.focus = P;
   spawnK9(); k9Intro();
   G.alert = def.base; G.stance = 'stealth';
   if (ALERTS[G.alert].lvl >= 2) applyLockdown(true);
   prerender(); computeFlow();
   G.state = 'play'; termNewMission();
-  banner(def.name, ALERTS[def.base].label + ' · YOU + 3 ('  + TIERS[tier].name + ')' + (G.useBravo !== false ? ' · BRAVO SQUAD ON YOUR RIGHT · T = RADIO' : ' · NO SECOND SQUAD'), ALERTS[def.base].c, 3.5);
+  banner(def.name, ALERTS[def.base].label + ' · YOU + 3 ('  + TIERS[tier].name + ')' + (G.useBravo !== false ? ' · BRAVO SQUAD ON YOUR RIGHT' + (touch.on ? '' : ' · T = RADIO') : ' · NO SECOND SQUAD'), ALERTS[def.base].c, 3.5);
   setTimeout(() => L === lvl && G.state === 'play' && msg((touch.on ? 'CROUCH button' : 'C') + ' crouch · ' + (touch.on ? 'USE' : 'E') + ' behind a guard = silent takedown · ' + (touch.on ? 'SQUAD' : 'R') + ' opens squad orders', '#9aa7b3'), 3800);
   last = performance.now();
 }
@@ -5702,6 +5704,7 @@ function drawHUD(now) {
   // --- top centre
   ctx.textAlign = 'center';
   let boss = null, hudLift = 0; // hudLift: how far the bottom lines had to rise to clear the SECURITY chip
+  const txB = []; // this frame's message rows and objective box (HUD units): the touch hints keep off them
   const chB = secChipBox(), chX = chB ? (chB.right - SAFE.l) / u + 8 : -1e9, chY = chB ? (chB.top - SAFE.t) / u - 4 : 1e9; // the chip's top-right corner in HUD units (none: far away)
   G.hudPy = py;
   if (G.mode === 'def') drawIntruderPanel(now, W, H, small);
@@ -5717,7 +5720,7 @@ function drawHUD(now) {
     if (objY + 22 > chY && W / 2 - ow / 2 < chX) { if (W - 2 * chX >= .75 * ow) ow = W - 2 * chX; else { hudLift = objY + 22 - chY; objY -= hudLift; } } // phones: narrower, or just above the chip
     let ol = [fitText(obj, ow - 12)]; // a phone: a long objective takes 2 lines instead of losing its end
     if ((small || short) && ol[0] !== obj) { const wd = obj.split(' '); let a = ''; while (wd.length > 1 && ctx.measureText(a ? a + ' ' + wd[0] : wd[0]).width <= ow - 12) a = a ? a + ' ' + wd.shift() : wd.shift(); if (a) { ol = [a, fitText(wd.join(' '), ow - 12)]; objY -= 18; hudLift += 18; } }
-    ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(W / 2 - ow / 2, objY, ow, 22 + (ol.length - 1) * 18);
+    ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(W / 2 - ow / 2, objY, ow, 22 + (ol.length - 1) * 18); txB.push([W / 2 - ow / 2, objY, W / 2 + ow / 2, objY + 22 + (ol.length - 1) * 18]);
     ctx.fillStyle = '#e9eee0'; ol.forEach((t, i) => ctx.fillText(t, W / 2, objY + 15 + i * 18));
     if (G.alert === 'BLACK') {
       ctx.font = 'bold 42px "Black Ops One",Impact,sans-serif'; const tm = Math.max(0, G.meltdown);
@@ -5756,7 +5759,7 @@ function drawHUD(now) {
     if (m.lnW !== mw || m.lnT !== m.text) { m.lnW = mw; m.lnT = m.text; m.ln = wrapLines(m.text, mw, 3); } // where it breaks (worked out once, not every frame)
     for (let j = m.ln.length - 1; j >= 0; j--, row++) {
       const t = fitText(m.ln[j], mw), tw = ctx.measureText(t).width + 16, yy = my0 - row * 22 - bossUp;
-      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(mx - tw / 2, yy - 15, tw, 20);
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(mx - tw / 2, yy - 15, tw, 20); if (ctx.globalAlpha > .05) txB.push([mx - tw / 2, yy - 15, mx + tw / 2, yy + 5]);
       ctx.fillStyle = m.color; ctx.fillText(t, mx, yy);
     }
   });
@@ -5782,9 +5785,15 @@ function drawHUD(now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (touch.on && G.state === 'play' && !IP.open) {
     ctx.font = '11px "Share Tech Mono",monospace'; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.textAlign = 'center';
-    const hy = VH - (G.hudShort ? 30 : 120) - SAFE.b;
-    if (!touch.move) ctx.fillText('◀ DRAG TO MOVE ▶', VW * .25, hy);
-    if (!touch.aim) ctx.fillText('◀ DRAG TO AIM + FIRE ▶', VW * .75, hy);
+    const hy = VH - (short ? 88 : 120) - SAFE.b, chB = secChipBox(); // a phone held sideways: just under the thumb buttons, above the objective and the first message lines
+    const hint = (t, x) => { // a faint how-to line (CSS px): right of the AI chip, and not over a message or the objective
+      const hw = ctx.measureText(t).width / 2 + 4;
+      if (chB && hy + 4 > chB.top && x - hw < chB.right + 6) x = chB.right + 6 + hw;
+      if (x + hw > VW - SAFE.r || txB.some(b => b[0] * u + SAFE.l < x + hw && b[2] * u + SAFE.l > x - hw && b[1] * u + SAFE.t < hy + 4 && b[3] * u + SAFE.t > hy - 12)) return;
+      ctx.fillText(t, x, hy);
+    };
+    if (!touch.move) hint('◀ DRAG TO MOVE ▶', VW * .25);
+    if (!touch.aim) hint('◀ DRAG TO AIM + FIRE ▶', VW * .75);
   }
   if (touch.on) for (const [s, lbl] of [[touch.move, 'MOVE'], [touch.aim, 'FIRE']]) if (s) {
     ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.ox, s.oy, 60, 0, TAU); ctx.stroke();
@@ -5924,7 +5933,7 @@ function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function openCodepad(t) {
   let html = `<div class="term"><h3>▣ ACCESS CONTROL — KEYPAD</h3><div class="disp" id="cdisp">____</div><div class="tstat" id="cstat">ENTER 4-DIGIT CODE · ${3 - t.tries} TRIES BEFORE ALARM</div><div class="pad">`;
   for (const k of ['1','2','3','4','5','6','7','8','9','CLR','0','ENT']) html += `<button data-k="${k}" class="${k === 'CLR' ? 'x' : ''}">${k}</button>`;
-  html += `</div><div style="text-align:center;margin-top:12px"><button class="btn alt" data-k="ESC" style="font-size:12px;padding:8px 16px">EXIT [ESC]</button></div></div>`;
+  html += `</div><div style="text-align:center;margin-top:12px"><button class="btn alt" data-k="ESC" style="font-size:12px;padding:8px 16px">EXIT${touch.on ? '' : ' [ESC]'}</button></div></div>`;
   openPanel(html, { type: 'code', t, input: '' });
   panel.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); codeKey(b.dataset.k); }));
   sfx('beep');
@@ -5957,26 +5966,27 @@ function codeKey(k) {
   if (!c.busy) disp.textContent = (c.input + '____').slice(0, 4);
   else if (c.input.length === 4) disp.textContent = c.input;
 }
+const noteText = n => touch.on ? n.text.replace('CROUCH (C)', 'CROUCH').replace('press E for', 'tap USE for') : n.text; // the briefing names keyboard keys: a phone gets its buttons
 function openNote(n) {
   const first = !n.read; n.read = true;
   if (first) sfx('pick');
-  const body = codeSpans(esc(n.text).replace(/\n/g, '<br>'));
-  openPanel(`<div class="note"><h3>${esc(n.title)}</h3><div>${body}</div><div style="text-align:right"><button class="btn" id="nclose">CLOSE [E]</button></div></div>`, { type: 'note' });
+  const body = codeSpans(esc(noteText(n)).replace(/\n/g, '<br>'));
+  openPanel(`<div class="note"><h3>${esc(n.title)}</h3><div>${body}</div><div style="text-align:right"><button class="btn" id="nclose">CLOSE${touch.on ? '' : ' [E]'}</button></div></div>`, { type: 'note' });
   document.getElementById('nclose').addEventListener('click', e => { e.stopPropagation(); closePanel(); });
 }
 function openDatapad() {
   let html = `<div class="data"><h3>◈ DATAPAD — ${esc(L.def.name)} ${esc(L.def.sub)}</h3>`;
   html += `<div class="e"><b>STATUS</b>Alert: <span style="color:${ALERTS[G.alert].c}">${ALERTS[G.alert].label}</span>` + (G.mode === 'op' ? ` · Keycards: ${['green','yellow','red'].filter(k => P.keys[k]).map(k => `<span style="color:${KEYCOL[k]}">${k.toUpperCase()}</span>`).join(', ') || 'none'}` : '') + `</div>`;
   html += `<div class="e"><b>OBJECTIVE</b>${esc(objective())}</div>`;
-  html += `<div class="e"><b>CLASS · ${esc(CLASSES[P.cls || 'assault'].name)}</b>${esc(CLASSES[P.cls || 'assault'].desc)}${K9 ? '<br>REX: ' + (K9.state === 'ok' ? Math.ceil(K9.hp) + ' HP · ' + K9_MODE[K9.mode] : K9.state === 'down' ? 'DOWN — revive him with E' : 'KIA') : ''}</div>`;
+  html += `<div class="e"><b>CLASS · ${esc(CLASSES[P.cls || 'assault'].name)}</b>${esc(clsDesc(P.cls || 'assault'))}${K9 ? '<br>REX: ' + (K9.state === 'ok' ? Math.ceil(K9.hp) + ' HP · ' + K9_MODE[K9.mode] : K9.state === 'down' ? 'DOWN — revive him with ' + useKey() : 'KIA') : ''}</div>`;
   const mine = myOps();
-  if (mine.length) html += `<div class="e"><b>${G.mode === 'op' ? 'SQUAD' : 'TROOPS'}</b>${mine.map(o => esc(o.name) + ' (' + TIERS[o.tier].name + '): ' + (o.state === 'ok' ? Math.ceil(o.hp) + ' HP' : o.state === 'down' ? 'DOWN' : 'KIA')).join(' · ')}<br>F: hold / follow${G.mode === 'op' ? ' · V: stealth / weapons free' : ''}</div>`;
+  if (mine.length) html += `<div class="e"><b>${G.mode === 'op' ? 'SQUAD' : 'TROOPS'}</b>${mine.map(o => esc(o.name) + ' (' + TIERS[o.tier].name + '): ' + (o.state === 'ok' ? Math.ceil(o.hp) + ' HP' : o.state === 'down' ? 'DOWN' : 'KIA')).join(' · ')}${touch.on ? '' : '<br>F: hold / follow' + (G.mode === 'op' ? ' · V: stealth / weapons free' : '')}</div>`;
   if (G.mode === 'op') {
     const read = L.notes.filter(n => n.read);
     if (!read.length) html += `<div class="e">No notes yet. Paper notes glow on the floor — codes are written on them.</div>`;
-    for (const n of read) html += `<div class="e"><b>${esc(n.title)}</b>${codeSpans(esc(n.text).replace(/\n/g, ' '))}</div>`;
+    for (const n of read) html += `<div class="e"><b>${esc(n.title)}</b>${codeSpans(esc(noteText(n)).replace(/\n/g, ' '))}</div>`;
   } else html += `<div class="e"><b>INTEL</b>The intruders need the keycards and keypad codes on this floor to get through. Keypads they are typing at blink — that's your chance.</div>`;
-  html += `<div style="text-align:center"><button class="btn alt" id="dclose" style="font-size:12px;padding:8px 16px">CLOSE [TAB]</button></div></div>`;
+  html += `<div style="text-align:center"><button class="btn alt" id="dclose" style="font-size:12px;padding:8px 16px">CLOSE${touch.on ? '' : ' [TAB]'}</button></div></div>`;
   openPanel(html, { type: 'data' });
   document.getElementById('dclose').addEventListener('click', e => { e.stopPropagation(); closePanel(); });
 }
@@ -6058,11 +6068,11 @@ function opMenu() {
   const d = G.odiff || 2, sq = TIERS[Math.max(0, d - 1)];
   showScreen(`<div class="card"><h2 style="color:#4fd8ff">INFILTRATE</h2>
     <p class="sub">Start in the tree line outside the fence. Get into Fort Irongate — GREEN card, YELLOW card, RED card, the General's password — take out GENERAL VOSS in the HQ, then make the evac heli on the north helipad before the base blows. A second squad, <b style="color:#b8e07a">BRAVO</b> (SGT. KANE + 3 soldiers), starts on your right (turn it on or off below) and works the sector on its own — grabbing keycards, reading codes, opening gates. Press <b>T</b> to radio KANE. You lead your squad of three — <b style="color:#7fe0d0">VIPER, GHOST and SABER</b> — who move when you move, freezes when a guard looks their way, knifes guards who are alone, and only opens fire when the squad is spotted (or when you say weapons free).</p>
-    <p class="sub" style="color:#ff8a7a">◤ <b>TERMINATOR</b>, your hacking AI, rides along in the red terminal (bottom left, ⌘ or <b>\`</b>; <b>/net</b> opens its big HACK CONSOLE): loop cameras, crack doors, jam radios, black out rooms, hijack the sentry gun — but every hack raises the <b>TRACE</b>, and the base's <b>SECURITY SYSTEM</b> hunts you through the network. Take down its core in the security room and the base is blind.</p>
+    <p class="sub" style="color:#ff8a7a">◤ <b>TERMINATOR</b>, your hacking AI, rides along in the red terminal (bottom left, ${touch.on ? 'tap the red light' : '⌘ or <b>`</b>'}; <b>/net</b> opens its big HACK CONSOLE): loop cameras, crack doors, jam radios, black out rooms, hijack the sentry gun — but every hack raises the <b>TRACE</b>, and the base's <b>SECURITY SYSTEM</b> hunts you through the network. Take down its core in the security room and the base is blind.</p>
     <div class="lbl">DIFFICULTY (BASE GUARDS)</div><div>${diffButtons(d, 'odiff')}</div>
     <div style="margin:8px 0;font-size:12px;color:#9aa58e">Guards: ${['', 'slow to notice, weak aim', 'normal', 'sharp eyes, good aim', 'notice you fast, deadly aim'][d]} · Your squad: <span style="color:${sq.color}">${sq.name}</span> (your level, tougher than the guards)</div>
     <div class="lbl">YOUR CLASS</div>${classButtons()}
-    <div class="lbl">SECOND SQUAD</div><div><button class="btn ${G.useBravo !== false ? '' : 'alt'}" data-act="obravo" style="font-size:13px;padding:10px 14px">${G.useBravo !== false ? '✔ BRAVO SQUAD: ON' : '✘ BRAVO SQUAD: OFF'}</button><div style="font-size:12px;color:#9aa58e;margin:4px 0">${G.useBravo !== false ? 'SGT. KANE + 3 start on your right and work the sector on their own (press T to radio them)' : 'Just you and your three'}</div></div>
+    <div class="lbl">SECOND SQUAD</div><div><button class="btn ${G.useBravo !== false ? '' : 'alt'}" data-act="obravo" style="font-size:13px;padding:10px 14px">${G.useBravo !== false ? '✔ BRAVO SQUAD: ON' : '✘ BRAVO SQUAD: OFF'}</button><div style="font-size:12px;color:#9aa58e;margin:4px 0">${G.useBravo !== false ? 'SGT. KANE + 3 start on your right and work the sector on their own' + (touch.on ? '' : ' (press T to radio them)') : 'Just you and your three'}</div></div>
     <button class="btn" data-act="newop">▶ Start the mission</button>
     <button class="btn alt" data-act="menu">Back</button></div>`, ACTIONS.newop);
 }
@@ -6073,7 +6083,7 @@ function defMenu() {
     <p class="sub">You are base security with real guns: <b>M4, shotgun, SD pistol, grenades</b>. Three armoured sergeants (HARD rank) with ballistic shields follow you, shoot on sight and take your orders, and every soldier, dog, camera and turret in the base is on your side.<br>An intruder <b>ARMY</b> starts outside the fence: two squads of five, each with its own leader. The leaders split up, sneak, knife lone guards and hunt keycards and codes across the whole base. Their target: <b>the General's computer</b> in the HQ. Wipe them out, or hold for ${fmtT(T.time * 2.5)}.</p>
     <div class="lbl">INTRUDER SQUAD</div><div>${diffButtons(d, 'ddiff')}</div>
     <div style="margin:8px 0;font-size:12px;color:#9aa58e">Leaders SHADOW & REAPER: <span style="color:${T.color}">${T.name}</span> (same stats) · 8 troopers: <span style="color:${F.color}">${F.name}</span> (one level lower)</div>
-    <div style="margin:6px 0 8px;font-size:12px;color:#ffb347">⛨ The base's own <b>SECURITY SYSTEM</b> is on your side: tap ⌘ (bottom left) for camera sweeps, leader traces, guards, the dogs and the vault seal.</div>
+    <div style="margin:6px 0 8px;font-size:12px;color:#ffb347">⛨ The base's own <b>SECURITY SYSTEM</b> is on your side: tap ${touch.on ? 'the amber light' : '⌘'} (bottom left) for camera sweeps, leader traces, guards, the dogs and the vault seal.</div>
     <div class="lbl">YOUR CLASS</div>${classButtons()}
     <button class="btn" data-act="dstart">⛨ Start</button><button class="btn alt" data-act="menu">Back</button></div>`, ACTIONS.dstart);
 }
@@ -6094,6 +6104,7 @@ const CLASSES = {
   breacher: { name: 'BREACHER',    color: '#ffd23f', icon: '■', desc: 'Shotgun, 3 flashbangs, 2 frags, 125 HP. Explosions do half damage to you.' },
   handler:  { name: 'DOG HANDLER', color: '#c8a070', icon: '◆', desc: 'Your K9 partner REX fights beside you. G opens his own command screen with 8 orders: SIC \'EM (silent takedown on anyone who hasn\'t seen him), HEEL, STAY, BARK lure, SNIFF (see them through walls), GUARD ME, FETCH items, TRACK the nearest scent. He gets his own cutscenes.' },
 };
+const clsDesc = k => touch.on ? CLASSES[k].desc.replace('G opens his own', 'The K9 button opens his own') : CLASSES[k].desc; // the dog screen's key on a phone is its K9 button
 G.cls = (() => { try { return localStorage.getItem('irongate_class') || 'assault'; } catch (e) { return 'assault'; } })();
 const cls = () => CLASSES[G.cls] ? G.cls : 'assault';
 function classKit(c) { // the class's gear goes on top of the normal kit
@@ -6107,7 +6118,7 @@ function classKit(c) { // the class's gear goes on top of the normal kit
 function classPerks() { P.cls = cls(); P.maxhp = P.cls === 'breacher' ? 125 : 100; P.hp = Math.min(P.hp, P.maxhp); }
 function classButtons() {
   return '<div>' + Object.entries(CLASSES).map(([k, c]) => `<button class="btn ${k === cls() ? '' : 'alt'}" data-act="cls" data-arg="${k}" style="font-size:12px;padding:9px 12px;${k === cls() ? 'border-color:' + c.color : ''}"><span style="color:${c.color}">${c.icon}</span> ${c.name}</button>`).join('') +
-    `</div><div style="font-size:12px;color:#9aa58e;margin:4px auto 8px;max-width:560px">${CLASSES[cls()].desc}</div>`;
+    `</div><div style="font-size:12px;color:#9aa58e;margin:4px auto 8px;max-width:560px">${clsDesc(cls())}</div>`;
 }
 
 
@@ -7130,7 +7141,7 @@ function updateTrack(dt) {
   const d = Math.hypot(t.x - k.x, t.y - k.y);
   if ((d < 170 && sightLine(k.x, k.y, t.x, t.y)) || d < 60) { // found them: he points and growls, and they're marked for everyone
     markUnit(t, 14); k.mode = 'stay'; k.stayX = k.x; k.stayY = k.y; k.target = null; k.angle = Math.atan2(t.y - k.y, t.x - k.x); k.lookA = k.angle; k.lookT = 4;
-    floater(k.x, k.y - 20, 'GRRR…', '#ffd23f'); msg('REX found ' + (t.op ? t.name : 'a ' + lcName(ETYPES[t.type].name)) + ' and is pointing — marked for 14s. He holds there (H = heel)', '#ffd23f'); sfx('radio');
+    floater(k.x, k.y - 20, 'GRRR…', '#ffd23f'); msg('REX found ' + (t.op ? t.name : 'a ' + lcName(ETYPES[t.type].name)) + ' and is pointing — marked for 14s. He holds there ' + (touch.on ? '(K9 button → HEEL)' : '(H = heel)'), '#ffd23f'); sfx('radio');
     cine({ key: 'track', focus: { x: (k.x + t.x) / 2, y: (k.y + t.y) / 2 }, title: 'REX FOUND THEM', sub: (t.op ? t.name : 'A ' + ETYPES[t.type].name) + ' — marked for 14 seconds', dur: 1.6, slow: .35, zoom: 1.5, gap: 10 });
     return;
   }
@@ -7155,7 +7166,7 @@ function k9Pick(pt) {
 function k9Reset(mode) { const k = K9; k.mode = mode; k.target = null; k.goalItem = null; k.sicT = 0; k.pfKey = -1; if (mode === 'stay') { k.stayX = k.x; k.stayY = k.y; } }
 function k9Cmd(kind) {
   if (!K9) { msg('No K9 with this class — pick DOG HANDLER in the menu', '#86907a'); return; }
-  if (K9.state === 'down') { msg('REX is down — get to him and press E', '#ff8a3d'); return; }
+  if (K9.state === 'down') { msg('REX is down — get to him and press ' + useKey(), '#ff8a3d'); return; }
   if (K9.state !== 'ok' || P.dead) { if (K9.state === 'dead') msg('REX is gone', '#86907a'); return; }
   const k = K9, pt = aimPoint(), say = t => msg(t, '#c8a070');
   if (k.carry && kind !== 'fetch') dropCarry();
@@ -7198,7 +7209,7 @@ function hurtK9(d, src) {
   const k = K9; if (!k || k.state !== 'ok') return;
   d *= .75; k.hp -= d; k.hurt = .25; floater(k.x + rand(-6, 6), k.y - 16, Math.round(d), '#ff8a8a'); burst(k.x, k.y, '#b3122e', 4, 100, .3, 3);
   if (k.hp <= 0) {
-    k.hp = 0; dropCarry(); k.state = 'down'; k.downT = 40; k.mode = 'heel'; k.target = null; sfx('die', .7); msg('REX IS DOWN — get to him (E) within 40s', '#ff8a3d');
+    k.hp = 0; dropCarry(); k.state = 'down'; k.downT = 40; k.mode = 'heel'; k.target = null; sfx('die', .7); msg('REX IS DOWN — get to him (' + useKey() + ') within 40s', '#ff8a3d');
     cine({ key: 'k9down', focus: { x: k.x, y: k.y }, title: 'REX IS DOWN', sub: 'Get to him and press ' + (touch.on ? 'USE' : 'E') + ' — 40 seconds', color: '#ff3b3b', dur: 2, slow: .2, zoom: 1.8, force: true });
   }
 }
@@ -7208,7 +7219,7 @@ function openDogMenu() {
   closeCmd();
   G.cmdOpen = true; G.dogMenu = true; G.cmdPt = aimPoint();
   const box = document.getElementById('cmd'), k = K9, cds = { bark: k.barkCd, sniff: k.sniffCd, track: k.trackCd };
-  const st = k.state === 'ok' ? K9_MODE[k.mode] + (k.carry ? ' · CARRYING ' + ITEMS[k.carry.k].name : '') : k.state === 'down' ? 'DOWN — ' + Math.ceil(k.downT) + 's — REVIVE HIM (E)' : 'KIA';
+  const st = k.state === 'ok' ? K9_MODE[k.mode] + (k.carry ? ' · CARRYING ' + ITEMS[k.carry.k].name : '') : k.state === 'down' ? 'DOWN — ' + Math.ceil(k.downT) + 's — REVIVE HIM (' + useKey() + ')' : 'KIA';
   const cdTxt = s => s > 0 ? ' · ' + Math.ceil(s) + 's' : '';
   box.className = 'dog';
   box.innerHTML = `<h4>◆ K9 COMMAND · REX · aim first, then pick</h4>
