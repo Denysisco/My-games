@@ -4704,7 +4704,7 @@ function render() {
   ctx.globalAlpha = 1;
   ctx.restore();
   const ip = G.state === 'play' && nearInteractable();
-  if (ip) { ctx.font = 'bold 11px monospace'; const w = ctx.measureText(ip).width + 40; ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fillRect(P.x - w / 2, P.y - 44, w, 16); ctx.fillStyle = ip === 'TAKEDOWN' ? '#ff6b6b' : '#3ddc84'; ctx.fillText((touch.on ? '[USE] ' : '[E] ') + ip, P.x, P.y - 32); }
+  if (ip) { ctx.font = 'bold 11px monospace'; const it = (touch.on ? '[USE] ' : '[E] ') + ip, w = ctx.measureText(it).width + 14; ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fillRect(P.x - w / 2, P.y - 44, w, 16); ctx.fillStyle = ip === 'TAKEDOWN' ? '#ff6b6b' : '#3ddc84'; ctx.fillText(it, P.x, P.y - 32); } // the box fits the whole label ("[USE] " on a phone is wider than "[E] ")
   if (P.revive) { ctx.strokeStyle = P.revive.o === K9 ? '#c8a070' : '#4fd8ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(P.revive.o.x, P.revive.o.y, 20, -Math.PI / 2, -Math.PI / 2 + TAU * P.revive.t / 1.5); ctx.stroke(); }
   ctx.save(); if (L.under) ugClip(cam);
   drawLaser(now);
@@ -5772,11 +5772,13 @@ function drawHUD(now) {
   if (G.banner && !G.cine) {
     const b = G.banner, p = b.life / b.max, al = clamp(Math.min(p * 4, (1 - p) * 8), 0, 1);
     ctx.globalAlpha = al;
-    const bY = small && !compact ? H * .52 : H * .36;
+    let bY = small && !compact ? H * .52 : H * .36;
     if (b.lnW !== W) { b.lnW = W; // worked out once per banner (and screen width): the title's size and where the line under it breaks
       b.tf = Math.min(46, Math.floor(W * 1.5 / Math.max(6, b.title.length))); ctx.font = `bold ${b.tf}px "Black Ops One",Impact,sans-serif`; const tw = ctx.measureText(b.title).width; if (tw > W - 16) b.tf = Math.max(12, Math.floor(b.tf * (W - 16) / tw)); // a long title on a phone: smaller letters instead of running off both edges
       ctx.font = 'bold 13px "Share Tech Mono",monospace'; b.ln = wrapLines(b.sub, W - 20, 3); } // and a long line under it takes 2 or 3 rows instead of losing its end
     const ex = (b.ln.length - 1) * 17;
+    if (compact && touch.on) { let tb = 0; for (const el of document.querySelectorAll('#touch .tbtn')) { if (!el.offsetParent) continue; const r = el.getBoundingClientRect(); if (r.top + r.bottom < VH) tb = Math.max(tb, (r.bottom - SAFE.t) / u); } // the iPad is open on a phone: under the buttons up top (and the room name), not behind them
+      if (tb && tb + 50 + 40 + ex <= H) bY = Math.max(bY, tb + 50); }
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, bY - 44, W, 84 + ex);
     ctx.fillStyle = b.color; ctx.fillRect(0, bY - 44, W, 2); ctx.fillRect(0, bY + 38 + ex, W, 2);
     ctx.font = `bold ${b.tf}px "Black Ops One",Impact,sans-serif`; ctx.fillStyle = b.color; ctx.fillText(fitText(b.title, W - 16), W / 2, bY + 4);
@@ -5786,10 +5788,10 @@ function drawHUD(now) {
   { const mb = drawMinimap(W, small || short), rn = roomNameAt(P.x, P.y); ctx.textAlign = 'right'; ctx.font = 'bold 11px "Share Tech Mono",monospace';
     if (rn) { const tw = ctx.measureText('◈ ' + rn).width + 12; ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(W - 12 - tw, mb + 6, tw + 4, 17); ctx.fillStyle = '#dfe8cf'; ctx.fillText('◈ ' + rn, W - 12, mb + 18); }
     if (!touch.on) { ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = 'rgba(200,210,190,.6)'; ctx.fillText(G.mode === 'dir' ? 'M · MAP   TAB · iPAD' : 'M · TACTICAL MAP', W - 12, mb + 34); } }
-  if (G.mapOpen) drawTacMap(W, H, now);
+  if (G.mapOpen) drawTacMap(W, H, now, u);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (touch.on && G.state === 'play' && !IP.open) {
-    ctx.font = '11px "Share Tech Mono",monospace'; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.textAlign = 'center';
+  if (touch.on && G.state === 'play' && !IP.open && !G.mapOpen && cineHide > .02) { // (they fade out while a cutscene plays, like the messages: its title sits where they are)
+    ctx.globalAlpha = cineHide; ctx.font = '11px "Share Tech Mono",monospace'; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.textAlign = 'center';
     const hy = VH - (short ? 88 : 120) - SAFE.b, chB = secChipBox(); // a phone held sideways: just under the thumb buttons, above the objective and the first message lines
     const hint = (t, x) => { // a faint how-to line (CSS px): right of the AI chip, and not over a message or the objective
       const hw = ctx.measureText(t).width / 2 + 4;
@@ -5799,6 +5801,7 @@ function drawHUD(now) {
     };
     if (!touch.move) hint('◀ DRAG TO MOVE ▶', VW * .25);
     if (!touch.aim) hint('◀ DRAG TO AIM + FIRE ▶', VW * .75);
+    ctx.globalAlpha = 1;
   }
   if (touch.on) for (const [s, lbl] of [[touch.move, 'MOVE'], [touch.aim, 'FIRE']]) if (s) {
     ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.ox, s.oy, 60, 0, TAU); ctx.stroke();
@@ -5940,7 +5943,7 @@ function closePanel() { panel.classList.add('hidden'); panel.innerHTML = ''; pan
 function codeSpans(s) { return s.replace(/⟦(.*?)⟧/g, '<span class="c">$1</span>'); }
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 function openCodepad(t) {
-  let html = `<div class="term"><h3>▣ ACCESS CONTROL — KEYPAD</h3><div class="disp" id="cdisp">____</div><div class="tstat" id="cstat">ENTER 4-DIGIT CODE · ${3 - t.tries} TRIES BEFORE ALARM</div><div class="pad">`;
+  let html = `<div class="term"><h3>▣ ACCESS CONTROL — KEYPAD</h3><div class="disp" id="cdisp">____</div><div class="tstat" id="cstat">ENTER 4-DIGIT CODE · ${3 - t.tries} ${3 - t.tries === 1 ? 'TRY' : 'TRIES'} BEFORE ALARM</div><div class="pad">`;
   for (const k of ['1','2','3','4','5','6','7','8','9','CLR','0','ENT']) html += `<button data-k="${k}" class="${k === 'CLR' ? 'x' : ''}">${k}</button>`;
   html += `</div><div style="text-align:center;margin-top:12px"><button class="btn alt" data-k="ESC" style="font-size:12px;padding:8px 16px">EXIT${touch.on ? '' : ' [ESC]'}</button></div></div>`;
   openPanel(html, { type: 'code', t, input: '' });
@@ -5966,7 +5969,7 @@ function codeKey(k) {
         const lvl = L;
         setTimeout(() => { c.t.tries = 0; if (L !== lvl) return; if (panelCtx === c) closePanel(); if (ALERTS[G.alert].lvl < 2) setAlert('RED', 'SECURITY VIOLATION AT A KEYPAD', P.x, P.y); else { msg('SECURITY VIOLATION — REINFORCEMENTS INBOUND', '#ff3b3b'); G.spawnT = 0; } }, 800);
       } else {
-        stat.textContent = `INVALID CODE · ${3 - c.t.tries} TRIES BEFORE ALARM`;
+        stat.textContent = `INVALID CODE · ${3 - c.t.tries} ${3 - c.t.tries === 1 ? 'TRY' : 'TRIES'} BEFORE ALARM`;
         setTimeout(() => { c.busy = false; c.input = ''; disp.className = 'disp'; disp.textContent = '____'; }, 700);
       }
     }
@@ -6182,7 +6185,7 @@ function awardMerit(lines) {
   if (rankOf(SAVE.total) >= 4) medal('captain');
   const r1 = rankOf(SAVE.total);
   G.awardHTML = `<div class="merit"><div class="mh">◆ MERIT +${tot}</div>
-    ${lines.length ? `<div class="ml">${lines.map(([l, n]) => `<span>${esc(l)}</span><b>+${n}</b>`).join('')}</div>` : (G.runMedals && G.runMedals.length ? '' : '<div class="mx">Nothing earned this time — kills, takedowns and waves pay out.</div>')}
+    ${lines.length ? `<div class="ml">${lines.map(([l, n]) => `<span>${esc(l)}</span><b>+${n}</b>`).join('')}</div>` : (G.runMedals && G.runMedals.length ? '' : '<div class="mx">Nothing earned this time — ' + ({ op: 'kills, silent takedowns and extraction', def: 'downed intruders and a defended base', dir: 'waves survived and downed intruders' }[G.mode] || 'kills, takedowns and waves') + ' pay out.</div>')}
     ${tot ? `<div class="mx">× ${x} for ${TIERS[G.diff] ? TIERS[G.diff].name : 'this'} difficulty · you have <b>◆ ${SAVE.merit}</b> to spend</div>` : ''}
     ${r1 > r0 ? `<div class="rk">★ PROMOTED: ${RANKS[r1][1]} ★</div>` : ''}${medalsHTML()}</div>`;
   if (r1 > r0) setTimeout(() => sfx('ok'), 350);
@@ -7371,11 +7374,17 @@ function groundZones() { // every numbered ground: its open tiles (no room name 
   return L._gz = Z;
 }
 function toggleMap() { G.mapOpen = !G.mapOpen; if (G.mapOpen) { closeCmd(); if (IP.open) closeIpad(); } sfx('beep'); }
-function drawTacMap(W, H, now) {
+function drawTacMap(W, H, now, u) {
   ctx.fillStyle = 'rgba(2,5,3,.9)'; ctx.fillRect(0, 0, W, H);
   const op = G.mode === 'op', seen = i => !op || L.explored[i]; // the blueprint shows every room; what you haven't been to yet is drawn dim
   ctx.font = '11px "Share Tech Mono",monospace'; const hint = wrapLines((op ? 'BASE BLUEPRINT — places you haven\'t been are dim · ' : '') + 'LIVE, the game keeps running · ' + (touch.on ? 'tap to close' : 'M / ESC to close'), W - 16, 2); // a phone: the hint takes 2 rows instead of running off both edges
-  const top = 50 + (hint.length - 1) * 13, bot = 54, sc = Math.min((W - 30) / L.w, (H - top - bot) / L.h), mw = L.w * sc, mh = L.h * sc, x0 = (W - mw) / 2, y0 = top + (H - top - bot - mh) / 2;
+  const top = 50 + (hint.length - 1) * 13, bot = 54, full = Math.min((W - 30) / L.w, (H - top - bot) / L.h) * L.h; let bT = top, bB = H - bot; // the band the map is centred in (full: its height at full size)
+  if (touch.on && H > W && u) { // a phone held upright: the map and its key stay out from under the thumb buttons (they covered its bottom, where you start, and the key)
+    let t1 = top, b1 = H - bot;
+    for (const el of document.querySelectorAll('#touch .tbtn')) { if (!el.offsetParent) continue; const r = el.getBoundingClientRect(), t = (r.top - SAFE.t) / u, b = (r.bottom - SAFE.t) / u; if (t + b < H) t1 = Math.max(t1, b + 8); else b1 = Math.min(b1, t - 50); } // (each button counts with the top or bottom group by its centre)
+    if (b1 - t1 >= full) { bT = t1; bB = b1; } // between the buttons up top and the ones at the bottom
+    else if (b1 - top >= full * .88) bB = b1; } // a shorter phone: above the bottom row at least (a little smaller if need be; the small buttons up top only meet one corner)
+  const sc = Math.min((W - 30) / L.w, (bB - bT) / L.h), mw = L.w * sc, mh = L.h * sc, x0 = (W - mw) / 2, y0 = bT + (bB - bT - mh) / 2;
   ctx.textAlign = 'center'; ctx.fillStyle = '#d6a93c'; ctx.font = 'bold 15px "Share Tech Mono",monospace';
   ctx.fillText(fitText('◈ TACTICAL MAP — ' + L.def.name + ' · ' + L.def.sub, W - 16), W / 2, 26);
   ctx.fillStyle = '#7d8a76'; ctx.font = '11px "Share Tech Mono",monospace'; hint.forEach((t, i) => ctx.fillText(fitText(t, W - 16), W / 2, 42 + i * 13));
@@ -8060,7 +8069,7 @@ function dirSpawnWave() {
   if (used.includes('MAIN GATE') && gateShut(0)) msg('They\'re setting charges on the MAIN GATE', '#ff3b3b');
   if (wv.loud) W.loudAt = G.time + 3; // game time, like the blackout
   if (wv.blackout) W.cutAt = G.time + 9; // game time: a pause or a cutscene never skips or rushes the blackout
-  if (W.wave === 1) cine({ key: 'w1', focus: base0(used[0]), title: 'CONTACT', sub: used[0] === 'MAIN GATE' ? 'Wave 1 is going for the main gate' : 'Wave 1 is going for ' + used[0], color: '#ff8a3d', dur: 2, zoom: 1, slow: .6, gap: 0 });
+  if (W.wave === 1) cine({ key: 'w1', focus: base0(used[0]), title: 'CONTACT', sub: used[0] === 'MAIN GATE' ? 'Wave 1 is going for the main gate' : 'Wave 1 is going for ' + used[0], color: '#ff8a3d', dur: 2, zoom: 1, slow: .6, gap: 0, tag: '◆ WAVE 1' }); // its own tag: the default is the dog's
 }
 const base0 = name => { const e = DIR_ENTRIES.find(x => x.name === name); return e ? tileC(...e.spawn) : { x: P.x, y: P.y }; };
 function dirRepairCams() { // between waves the engineers put new cameras up where the intruders shot them out
@@ -9240,7 +9249,7 @@ function ipadCamsHTML() {
   return `<div class="ipcard iprow"><button class="ipb" data-ip="prev">◀</button><span class="grow">FEED: <b id="ipfeed">YOUR VIEW</b></span><button class="ipb" data-ip="next">▶</button><button class="ipb blue" data-ip="feedoff">MY VIEW</button></div>
     <div class="iprow camf"><button class="ipb${bk ? '' : ' on'}" data-ip="camf" data-arg="all" aria-pressed="${!bk}">ALL CAMERAS · ${all.length}</button><button class="ipb${bk ? ' on' : ''}" data-ip="camf" data-arg="bunker" aria-pressed="${bk}">🛡 BUNKER · ${all.filter(camInBunker).length}</button></div>
     <div class="ipcard ipwatch" id="ipwatch"></div>
-    <div class="camgrid">${cams.map(c => `<button class="camtile${camInBunker(c) ? ' bk' : ''}" data-ip="feed" data-arg="${uid(c)}" id="ctl${uid(c)}"><canvas width="112" height="70" id="ct${uid(c)}"></canvas><span>${String(camNo(c)).padStart(2, '0')} · ${esc((roomNameAt(c.x, c.y) || 'GROUNDS').slice(0, 15))}</span></button>`).join('')}</div>
+    <div class="camgrid">${cams.map(c => `<button class="camtile${camInBunker(c) ? ' bk' : ''}" data-ip="feed" data-arg="${uid(c)}" id="ctl${uid(c)}"><canvas width="112" height="70" id="ct${uid(c)}"></canvas><span>${String(camNo(c)).padStart(2, '0')} · ${esc(roomNameAt(c.x, c.y) || 'GROUNDS')}</span></button>`).join('')}</div>
     <div class="iprow" style="margin:6px 0"><button class="ipb" data-ip="camduty" id="ipcamduty">📹 CAM DUTY: PUT ${CAM_DUTY_N} GUARDS ON THE MONITORS</button></div>
     <div class="iphint">Watch a feed, then tap the live view: <b>guard</b> = select · <b>intruder</b> = mark · <b>floor</b> = send the selected guards · <b>camera</b> = switch to it. Red frame = movement · 👁 = a guard is watching it.</div>`;
 }
@@ -9298,7 +9307,7 @@ function drawCamThumb(cvs, cam, fx, fy) {
 }
 // --- UNITS
 function ipadUnitsHTML() {
-  const W = G.dir, sel = W.sel, where = u => esc((roomNameAt(u.x, u.y) || 'GROUNDS').slice(0, 16)), hpw = u => u.hp > u.maxhp * .6 ? 'OK' : u.hp > u.maxhp * .25 ? 'HURT' : 'CRITICAL';
+  const W = G.dir, sel = W.sel, where = u => esc(roomNameAt(u.x, u.y) || 'GROUNDS'), hpw = u => u.hp > u.maxhp * .6 ? 'OK' : u.hp > u.maxhp * .25 ? 'HURT' : 'CRITICAL';
   const ord = e => e.camSeat ? (e.dirOrder ? 'TO THE MONITORS' : 'ON THE CAMERAS') : e.dirOrder ? ({ move: 'MOVING', hunt: 'HUNTING ' + (e.dirOrder.t ? e.dirOrder.t.name : ''), escort: 'ESCORTING YOU' })[e.dirOrder.kind] || '' : e.state === 'combat' ? 'FIGHTING' : e.station && e.post && !e.post.station ? 'HOLDING' : '';
   const marked = OPS.filter(o => o.team === 'A' && o.state === 'ok' && o.markT > G.time);
   let h = `<div class="ipcard"><div class="iph">SELECTED · ${sel.length}</div><div class="chips">${sel.length ? sel.map(e => `<span class="chip">${e.vetName ? '<b class="vet">' + esc(vetName(e)) + '</b>' : esc(ETYPES[e.type].name)} · ${where(e)} · ${hpw(e)}${ord(e) ? ' · ' + esc(ord(e)) : ''}</span>`).join('') : '<span class="dim">Nobody. Tap guards on the live view, or use quick select.</span>'}</div>
@@ -9522,7 +9531,7 @@ function dirPanic() {
   W.panicUsed = true;
   units.forEach((e, k) => { const [x, y] = spots[k % spots.length]; dirOrder([e], { kind: 'move', x: (x + .5) * TS, y: (y + .5) * TS }); }); // they pack your office and the road outside it
   if (G.alert === 'GREEN' || G.alert === 'YELLOW') { G.alert = 'YELLOW'; setAlert('RED', 'THE DIRECTOR HIT THE PANIC BUTTON', P.x, P.y); }
-  banner('PANIC BUTTON', units.length + ' GUARDS ARE RUNNING TO YOUR OFFICE', '#ff3b3b', 3); sfx('alarm'); shake(6);
+  banner('PANIC BUTTON', (units.length === 1 ? '1 GUARD IS' : units.length + ' GUARDS ARE') + ' RUNNING TO YOUR OFFICE', '#ff3b3b', 3); sfx('alarm'); shake(6);
   dirLog('PANIC BUTTON — ' + secPl(units.length, 'guard') + ' ordered to your office.', '#ff3b3b'); ipadDirty();
 }
 function aiOverwatch() { // AI CORE: while it runs, every intruder on a working camera is tracked (your guards and the map see him)
@@ -10139,14 +10148,14 @@ function aiBootLines() {
   try {
     if (SEC.per === 'term') {
       if (!hkLive()) return ['TERMINATOR · OFFENSIVE AI ONLINE', 'NO TARGET NETWORK', 'STANDING BY'];
-      return ['TERMINATOR · OFFENSIVE AI ONLINE', 'BACKDOOR OPEN · ' + L.enemies.filter(e => ETYPES[e.type].cam).length + ' CAMERAS · ' + L.doorList.length + ' DOORS IN REACH', 'TRACE COUNTERMEASURES ARMED'];
+      return ['TERMINATOR · OFFENSIVE AI ONLINE', 'BACKDOOR OPEN · ' + scanPl(L.enemies.filter(e => ETYPES[e.type].cam).length, 'CAMERA') + ' · ' + scanPl(L.doorList.length, 'DOOR') + ' IN REACH', 'TRACE COUNTERMEASURES ARMED'];
     }
     if (SEC.per === 'bsys') {
       if (!bsLive()) return ['SECURITY SYSTEM · ONLINE', 'NO BASE TO WATCH', 'STANDING BY'];
       const cams = L.enemies.filter(e => ETYPES[e.type].cam).length, dogs = L.enemies.filter(e => e.type === 'dog' && e.hp > 0).length, gd = L.enemies.filter(e => e.hp > 0 && !ETYPES[e.type].stat && !ETYPES[e.type].cam && e.type !== 'dog').length;
-      return ['SECURITY SYSTEM · ONLINE', cams + ' CAMERAS · ' + gd + ' GUARDS · ' + dogs + ' DOGS', 'INTRUSION MODEL LOADED · WATCHING'];
+      return ['SECURITY SYSTEM · ONLINE', scanPl(cams, 'CAMERA') + ' · ' + scanPl(gd, 'GUARD') + ' · ' + scanPl(dogs, 'DOG'), 'INTRUSION MODEL LOADED · WATCHING'];
     }
-    if (secDir() && G.state !== 'menu') return ['JARVIS · NEURAL CORE ONLINE', dirCams().filter(camAlive).length + ' CAMERAS LINKED · ' + L.enemies.filter(dirUnit).length + ' GUARDS ON THE NET', 'THREAT MODEL LOADED · AUTOPILOT ' + (G.dir.ap && G.dir.ap.on ? 'ON' : 'STANDING BY')];
+    if (secDir() && G.state !== 'menu') return ['JARVIS · NEURAL CORE ONLINE', scanPl(dirCams().filter(camAlive).length, 'CAMERA') + ' LINKED · ' + scanPl(L.enemies.filter(dirUnit).length, 'GUARD') + ' ON THE NET', 'THREAT MODEL LOADED · AUTOPILOT ' + (G.dir.ap && G.dir.ap.on ? 'ON' : 'STANDING BY')];
   } catch (e) {}
   return [SEC.per === 'term' ? 'TERMINATOR · OFFENSIVE AI ONLINE' : SEC.per === 'bsys' ? 'SECURITY SYSTEM · ONLINE' : 'JARVIS · NEURAL CORE ONLINE', 'SECURITY KNOWLEDGE LOADED', 'STANDING BY'];
 }
@@ -11056,7 +11065,7 @@ const HK_FN = {
     if (sg) bits.push('the sentry gun ' + hkM(sg.x, sg.y));
     if (dr.length) bits.push(secPl(dr.length, 'hunter drone'));
     if (tg) bits.push('nearest lock: ' + hkLockName(tg) + ' ' + hkM(tg.x, tg.y));
-    hkFlash('PING · ' + near.length + ' CONTACTS', '#ff8a8a'); sfx('scan', .5);
+    hkFlash('PING · ' + scanPl(near.length, 'CONTACT'), '#ff8a8a'); sfx('scan', .5);
     return { ok: true, tr: HACKS.ping.tr, say: 'Ping: ' + bits.join(', ') + '. All marked for 8 seconds.' };
   },
   loop(h) {
@@ -13541,7 +13550,7 @@ function pjTilesHTML(rows) {
     return '<span class="' + (r === sel ? 'pjon' : '') + '">' + (r === sel ? '▸ ' : '') + esc(pjWho(o)) + '</span><em>' + esc((DIR_SQUAD[o.sq] || '') + ' · ' + (roomNameAt(o.x, o.y) || 'the grounds') + (r.next ? ' · via ' + pjDoorName(r.next.d).replace(/^the /, '') : '') + (on ? ' · ' + on + ' on him' : '') + (r.seen ? '' : ' · last seen')) + '</em><b class="' + c + '">' + eta + '</b>'; }).join('');
   const logs = a.log.slice(0, 3).map(l => '<div class="jvsub pjlog" title="' + esc(l.text) + '">' + fmtT(l.t) + ' · ' + esc(l.text) + '</div>').join('');
   return '<div class="jvt"><h4>THREAT</h4><div class="big' + (lvl.k === 'CRITICAL' ? ' t2' : lvl.k === 'HIGH' || lvl.k === 'ELEVATED' ? ' t1' : '') + '">' + lvl.k + '</div><div class="jvsub">' + (top ? 'Soonest: <b>' + esc(pjWho(top.o)) + '</b> in ' + pjT(top.eta) : rows.length ? 'Every contact is held at a door.' : 'No contact in the last 20s.') + '</div><div class="jvsub">' + secPl(rows.length, 'intruder') + ' tracked · ' + seen + ' on camera now</div><div class="jvsub">Heading for ' + (tg.you ? '<b class="bad">you</b>' : esc(tg.text)) + (tg.age !== undefined ? ' · intel ' + tg.age + 's old' : '') + '</div></div>'
-    + '<div class="jvt"><h4>AUTOPILOT</h4><div class="big' + (a.on ? '' : ' t1') + '">' + (a.on ? 'ON' : 'OFF') + '<small>' + (a.on ? 'JARVIS HAS IT' : 'YOU HAVE IT') + '</small></div>' + (a.on || a.acts ? '<div class="jvsub">' + a.acts + ' moves · ' + secPl(a.sent, 'guard') + ' sent</div>' + logs : '<div class="jvsub">Say "autopilot on": I send guards after everyone we spot, set ambushes, run the cyber team and the drones, and warn you when they get close.</div>') + '</div>'
+    + '<div class="jvt"><h4>AUTOPILOT</h4><div class="big' + (a.on ? '' : ' t1') + '">' + (a.on ? 'ON' : 'OFF') + '<small>' + (a.on ? 'JARVIS HAS IT' : 'YOU HAVE IT') + '</small></div>' + (a.on || a.acts ? '<div class="jvsub">' + secPl(a.acts, 'move') + ' · ' + secPl(a.sent, 'guard') + ' sent</div>' + logs : '<div class="jvsub">Say "autopilot on": I send guards after everyone we spot, set ambushes, run the cyber team and the drones, and warn you when they get close.</div>') + '</div>'
     + '<div class="jvt wide"><h4>INBOUND · WHERE THEY\'RE HEADING</h4>' + (inb ? '<div class="jvcyr">' + inb + '</div>' : '<div class="jvsub">Nobody on the board. The projection uses the cameras: scan, or get guards on the monitors.</div>') + '</div>';
 }
 // ---- AUTOPILOT: JARVIS runs the routine defense (never the squads, the codes, LOCKDOWN, CODE BLACK or the red phone: those stay the Director's)
