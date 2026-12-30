@@ -5614,10 +5614,11 @@ function secChipBox() { // where the SECURITY chip is on screen (CSS px), re-mea
   return secBoxC;
 }
 function lcName(s) { return String(s || '').toLowerCase().replace(/\b(k9|hq|qrf|cctv)\b/g, m => m.toUpperCase()); } // "K9 HANDLER" in a sentence: "K9 handler", not "k9 handler"
-function mapKey(g, items, u, W, H, bg, fg) { // a map's colour key along its bottom edge; it wraps onto more rows when the map is too narrow for one
+function mapKey(g, items, u, W, H, bg, fg, dry) { // a map's colour key along its bottom edge; it wraps onto more rows when the map is too narrow for one (dry: only work out its box)
   const rows = [[]]; let x = 6 * u, mx = 0;
   for (const [cl, tx] of items) { const w = g.measureText(tx).width + 18 * u; if (rows[rows.length - 1].length && x + w - 9 * u > W - 2 * u) { mx = Math.max(mx, x); rows.push([]); x = 6 * u; } rows[rows.length - 1].push([cl, tx, x]); x += w; }
   mx = Math.max(mx, x); const n = rows.length;
+  if (dry) return { t: H - 18 * u - (n - 1) * 13 * u, r: Math.min(W, mx + 2 * u) };
   g.fillStyle = bg; g.fillRect(0, H - 18 * u - (n - 1) * 13 * u, Math.min(W, mx + 2 * u), 18 * u + (n - 1) * 13 * u);
   rows.forEach((row, i) => { const ly = H - 7 * u - (n - 1 - i) * 13 * u; for (const [cl, tx, lx] of row) { g.fillStyle = cl; g.fillRect(lx, ly - 6 * u, 6 * u, 6 * u); g.fillStyle = fg; g.fillText(tx, lx + 9 * u, ly); } });
 }
@@ -5838,9 +5839,13 @@ function drawIntruderPanel(now, W, H, small) {
   ctx.fillStyle = '#16242a'; ctx.fillRect(bx, by + 50, bw, 6);
   ctx.fillStyle = prog > .75 ? '#ff3b3b' : '#4fd8ff'; ctx.fillRect(bx, by + 50, bw * prog, 6);
   ctx.fillStyle = '#9aa58e'; ctx.font = '10px "Share Tech Mono",monospace'; ctx.textAlign = 'center';
-  const ks = ['green', 'yellow', 'red'].filter(k => SQ.keys[k]).map(k => k.toUpperCase()).join(' ');
+  const ks = ['green', 'yellow', 'red'].filter(k => SQ.keys[k]).map(k => k.toUpperCase());
   const last = G.time - SQ.seenT;
-  ctx.fillText('CLOSEST LEADER ' + Math.round(prog * 100) + '% TO EXIT' + (ks ? '  ·  HAS ' + ks + ' KEY' : '') + (L.doorTerm ? (L.doorTerm.solved ? '  ·  DOOR CODE IN' : knows(L.doorTerm.gate) ? '  ·  HAS DOOR CODE' : '  ·  NO DOOR CODE') : '') + '  ·  ' + (last < 3 ? 'SPOTTED' : SQ.seenT < 0 ? 'NOT SEEN YET' : 'LAST SEEN ' + Math.floor(last) + 's AGO'), W / 2, by + 72);
+  const bits = ['CLOSEST LEADER ' + Math.round(prog * 100) + '% TO EXIT'];
+  if (ks.length) bits.push('HAS ' + ks.join('/') + (ks.length > 1 ? ' KEYS' : ' KEY'));
+  if (L.doorTerm) bits.push(L.doorTerm.solved ? 'DOOR CODE IN' : knows(L.doorTerm.gate) ? 'HAS DOOR CODE' : 'NO DOOR CODE');
+  bits.push(last < 3 ? 'SPOTTED' : SQ.seenT < 0 ? 'NOT SEEN YET' : 'LAST SEEN ' + Math.floor(last) + 's AGO');
+  const ln = bits.join('  ·  '); ctx.fillText(ctx.measureText(ln).width <= bw ? ln : fitText(bits.join(' · '), bw), W / 2, by + 72); // too wide for a phone: the separators close up
   if (L.bsy && SEC.per === 'bsys') bsStrip(bx, by + 84, bw); // what the SECURITY SYSTEM has running
 }
 function drawMinimap(W, small) {
@@ -7289,7 +7294,8 @@ function drawK9Panel(py) {
   ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, py, 220, 40);
   ctx.textAlign = 'left'; ctx.font = 'bold 10px "Share Tech Mono",monospace';
   ctx.fillStyle = k.state === 'ok' ? '#c8a070' : '#ff8a3d';
-  ctx.fillText('◆ K9 · REX · ' + (k.state === 'ok' ? K9_MODE[k.mode] : k.state === 'down' ? 'DOWN ' + Math.ceil(k.downT) + 's · ' + useKey() + ' TO REVIVE' : 'KIA'), 18, py + 12);
+  const st = k.state === 'ok' ? K9_MODE[k.mode] : k.state === 'down' ? 'DOWN ' + Math.ceil(k.downT) + 's · ' + useKey() + ' TO REVIVE' : 'KIA';
+  ctx.fillText(fitText((ctx.measureText('◆ K9 · REX · ' + st).width <= 211 ? '◆ K9 · REX · ' : '◆ REX · ') + st, 211), 18, py + 12); // a long line drops the K9 tag (the ◆ and the colour still mark the dog) so it stays inside the panel
   ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(18, py + 16, 208, 5); ctx.fillStyle = k.state === 'ok' ? '#c8a070' : '#ff8a3d'; ctx.fillRect(18, py + 16, 208 * clamp(k.hp / k.maxhp, 0, 1), 5);
   const cd = s => s > 0 ? Math.ceil(s) + 's' : 'OK';
   ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = '#9aa58e';
@@ -9754,7 +9760,10 @@ function drawDirPanel(now, W0, H, small) {
     ctx.fillText(fitText(DIR_SQUAD[s] + ' · ' + (lead ? '★ ' + lead.name : 'NO LEADER'), cw), x, by + 25);
     mem.forEach((o, k) => { const w = Math.max(3, (cw - 3 * (mem.length - 1)) / mem.length), xx = x + k * (w + 3); ctx.fillStyle = '#2a1a10'; ctx.fillRect(xx, by + 30, w, 5); if (o.state === 'ok') { ctx.fillStyle = o.markT > G.time ? '#ff3b3b' : o.role === 'lead' ? '#ffb070' : '#c86a30'; ctx.fillRect(xx, by + 30, w * clamp(o.hp / o.maxhp, 0, 1), 5); } });
   });
-  if (!sqs.length) { ctx.textAlign = 'center'; ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = '#9aa58e'; ctx.fillText(D.wave ? 'Restock at the bunker locker · call backup on the red phone (bunker)' : 'Open the iPad (' + padKey() + '): cameras, guards, PA, codes · decide: HQ or bunker?', Wd / 2, by + 30); }
+  if (!sqs.length) { ctx.textAlign = 'center'; ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = '#9aa58e';
+    const hint = D.wave ? ['Restock at the bunker locker', 'call backup on the red phone (bunker)'] : ['Open the iPad (' + padKey() + '): cameras, guards, PA, codes', 'decide: HQ or bunker?'];
+    if (ctx.measureText(hint.join(' · ')).width <= bw) ctx.fillText(hint.join(' · '), Wd / 2, by + 30);
+    else hint.forEach((t, i) => ctx.fillText(fitText(t, bw), Wd / 2, by + 25 + i * 12)); } // too wide for a phone: two rows
   // status line
   const st = [];
   st.push('CODE BLACK ×' + D.black + (D.blackOn ? ' (ON)' : ''));
@@ -12649,7 +12658,8 @@ function jvMiniDraw(now) { // a close-up map round him: where he's been, the cam
   if (!up) { g.strokeStyle = '#ff5c5c'; g.lineWidth = 2 * u; const r = 5 * u; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }
   else if (JV.vis) { const p = (now % 1000) / 1000; g.strokeStyle = 'rgba(255,80,80,' + (1 - p).toFixed(2) + ')'; g.lineWidth = 1.5 * u; g.beginPath(); g.arc(x, y, (4 + p * 14) * u, 0, TAU); g.stroke(); g.fillStyle = '#ff3b3b'; g.beginPath(); g.arc(x, y, 3.6 * u, 0, TAU); g.fill(); }
   else { g.strokeStyle = 'rgba(255,179,71,.9)'; g.setLineDash([3 * u, 3 * u]); g.lineWidth = 1.5 * u; g.beginPath(); g.arc(x, y, 9 * u, 0, TAU); g.stroke(); g.setLineDash([]); g.fillStyle = '#ffb347'; g.font = font(12); g.textAlign = 'center'; g.fillText('?', x, y + 4 * u); }
-  g.fillStyle = 'rgba(' + col + ',.85)'; g.font = font(10); g.textAlign = 'left'; g.fillText((underAt(at.x, at.y) ? 'BUNKER · ' : '') + (roomNameAt(at.x, at.y) || 'GROUNDS'), 6 * u, 13 * u);
+  g.fillStyle = 'rgba(' + col + ',.85)'; g.font = font(10); g.textAlign = 'left'; const rn = (underAt(at.x, at.y) ? 'BUNKER · ' : '') + (roomNameAt(at.x, at.y) || 'GROUNDS');
+  g.fillText(rn, 6 * u, x < 18 * u + g.measureText(rn).width && y < 26 * u ? H - 20 * u : 13 * u); // he is under the name (the top edge of the base): it goes down, over the scale
   const sb = 10 * TS * k; g.strokeStyle = 'rgba(' + col + ',.7)'; g.lineWidth = u; g.beginPath(); g.moveTo(6 * u, H - 8 * u); g.lineTo(6 * u + sb, H - 8 * u); g.stroke(); g.fillText('10m', 10 * u + sb, H - 5 * u);
 }
 function jvFileUpd(now) { // his file: who he is, what he carries, how hurt, what he's doing, where, who's after him
@@ -13154,11 +13164,13 @@ function hkImapDraw(now) {
   if (JV.mk !== 'imap' || Math.abs(hw - JV.hw) > 2 || Math.abs(hh - JV.hh) > 2) { const aw = Math.max(60, hw - 10), ah = Math.max(60, hh - 10), s = Math.min(aw / L.w, ah / L.h), w = Math.floor(L.w * s), h = Math.floor(L.h * s); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); JV.mk = 'imap'; JV.u = dpr * clamp(w / 560, .8, 1.35); JV.hw = host.clientWidth; JV.hh = host.clientHeight; }
   const g = cv.getContext('2d'), W = cv.width, H = cv.height, k = W / (L.w * TS), u = JV.u, h = hk(), t = G.time, font = n => 'bold ' + Math.round(n * u) + 'px "Share Tech Mono",monospace';
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(scanBake(true), 0, 0, W, H);
+  const keyItems = [['#ffd23f', 'YOU'], ['rgba(255,195,185,.95)', 'GUARDS'], ['#7fd8ff', 'YOUR ORDERS'], ['#ff4a3d', 'CAMERAS'], ['#3ddc84', 'KEYCARDS'], ['#ffe08a', 'CODES'], ['#ffd23f', 'KEYPADS']];
+  g.font = font(8.5); const kr = mapKey(g, keyItems, u, W, H, '', '', true); // where the colour key goes (along the bottom): names keep out of it
   g.font = font(6.5); g.textAlign = 'center'; g.fillStyle = 'rgba(255,205,195,.55)'; // the room names
-  { const lb = []; // biggest rooms first; a name that would land on top of one already drawn is left out
+  { const lb = []; // biggest rooms first; a name that would land on top of one already drawn, or on the key, is left out (one by the edge slides in)
     for (const l of mapLabels(L.def).filter(l => l.rect[2] * l.rect[3] >= 20 && !isPassage(l.text) && !/^GROUND \d/.test(l.text)).sort((a, b) => b.rect[2] * b.rect[3] - a.rect[2] * a.rect[3])) {
-      const x = l.x * TS * k, y = l.y * TS * k + 2 * u, hw = g.measureText(l.text).width / 2 + 2 * u;
-      if (lb.some(b => Math.abs(b[0] - x) < b[2] + hw && Math.abs(b[1] - y) < 8 * u)) continue;
+      const hw = g.measureText(l.text).width / 2 + 2 * u, x = clamp(l.x * TS * k, hw, W - hw), y = l.y * TS * k + 2 * u;
+      if (lb.some(b => Math.abs(b[0] - x) < b[2] + hw && Math.abs(b[1] - y) < 8 * u) || x - hw < kr.r && y + 2 * u > kr.t) continue;
       lb.push([x, y, hw]); g.fillText(l.text, x, y);
     } }
   const A = ALERTS[G.alert], TC = ETYPES.camera; // every camera, and what it covers right now (cut off by the walls)
@@ -13173,12 +13185,12 @@ function hkImapDraw(now) {
     g.globalAlpha = doorOK(d, P) ? .35 : .95; g.fillStyle = d.hkSealT > t ? '#ff4a3d' : kc ? KEYCOL[kc] : d.steel ? '#8796a5' : '#ffb347'; g.fillRect(x - 2.2 * u, y - 2.2 * u, 4.4 * u, 4.4 * u); g.globalAlpha = 1;
   }
   g.font = font(7); // keycards, notes (codes), keypads
-  for (const it of L.items) { const I = ITEMS[it.k]; if (!I || !I.key) continue; const x = it.x * k, y = it.y * k; g.fillStyle = I.color; g.fillRect(x - 3 * u, y - 2 * u, 6 * u, 4 * u); g.strokeStyle = '#fff'; g.lineWidth = .8 * u; g.strokeRect(x - 3 * u, y - 2 * u, 6 * u, 4 * u); g.fillText(I.key.toUpperCase() + ' CARD', x, y - 5 * u); }
+  for (const it of L.items) { const I = ITEMS[it.k]; if (!I || !I.key) continue; const x = it.x * k, y = it.y * k; g.fillStyle = I.color; g.fillRect(x - 3 * u, y - 2 * u, 6 * u, 4 * u); g.strokeStyle = '#fff'; g.lineWidth = .8 * u; g.strokeRect(x - 3 * u, y - 2 * u, 6 * u, 4 * u); const kt = I.key.toUpperCase() + ' CARD', kw = g.measureText(kt).width / 2 + u; g.fillText(kt, clamp(x, kw, W - kw), y - 5 * u); }
   for (const n of L.notes) { const x = n.x * k, y = n.y * k; g.fillStyle = n.read ? 'rgba(255,208,202,.35)' : '#ffe08a'; g.fillRect(x - 2 * u, y - 1.5 * u, 4 * u, 3 * u); }
   for (const tm of L.terminals) { const x = tm.x * k, y = tm.y * k; g.strokeStyle = tm.solved ? 'rgba(61,220,132,.6)' : '#ffd23f'; g.lineWidth = 1.2 * u; g.strokeRect(x - 2.5 * u, y - 2.5 * u, 5 * u, 5 * u); }
   const gd = h.guide, goal = gd ? gd.goal : hkGoal(); // the next objective (and the route, with the guide on)
   if (gd && gd.r && gd.r.pts.length) { g.strokeStyle = 'rgba(255,120,100,.9)'; g.lineWidth = 1.6 * u; g.setLineDash([3 * u, 3 * u]); g.lineDashOffset = -now / 40; g.beginPath(); g.moveTo(P.x * k, P.y * k); for (let i = 1; i < gd.r.pts.length; i += 2) { const q = gd.r.pts[i]; g.lineTo((q % L.w + .5) * TS * k, ((q / L.w | 0) + .5) * TS * k); } g.lineTo(goal.x * k, goal.y * k); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0; }
-  if (goal) { const x = goal.x * k, y = goal.y * k, p = (now % 1300) / 1300; g.strokeStyle = 'rgba(255,90,74,' + (1 - p).toFixed(2) + ')'; g.lineWidth = 1.6 * u; g.beginPath(); g.arc(x, y, (5 + p * 16) * u, 0, TAU); g.stroke(); g.fillStyle = '#ff8a7a'; g.font = font(8.5); const gt = '◤ ' + goal.what.toUpperCase(), gw = g.measureText(gt).width / 2 + 3 * u; g.fillText(gt, clamp(x, gw, W - gw), Math.max(y - 9 * u, 10 * u)); }
+  if (goal) { const x = goal.x * k, y = goal.y * k, p = (now % 1300) / 1300; g.strokeStyle = 'rgba(255,90,74,' + (1 - p).toFixed(2) + ')'; g.lineWidth = 1.6 * u; g.beginPath(); g.arc(x, y, (5 + p * 16) * u, 0, TAU); g.stroke(); g.fillStyle = '#ff8a7a'; g.font = font(8.5); const gt = '◤ ' + goal.what.toUpperCase(), gw = g.measureText(gt).width / 2 + 3 * u, gx = clamp(x, gw, W - gw); let gy = Math.max(y - 9 * u, 10 * u); if (gx - gw < kr.r && gy + 3 * u > kr.t) gy = kr.t - 3 * u; g.fillText(gt, gx, gy); } // (above the key)
   for (const e of L.enemies) { // the guards TERMINATOR knows about (pinged, on a tapped camera, under your order, or close to you)
     if (e.hp <= 0) continue; const T = ETYPES[e.type]; if (T.cam) continue; const x = e.x * k, y = e.y * k;
     if (e.hackT > t) { g.fillStyle = '#7fd8ff'; g.beginPath(); g.arc(x, y, 3.5 * u, 0, TAU); g.fill(); continue; }
@@ -13195,8 +13207,7 @@ function hkImapDraw(now) {
   const c = h.core; if (c) { const x = c.x * k, y = c.y * k; g.fillStyle = c.dead ? '#8a8f88' : '#ffb347'; g.beginPath(); for (let i = 0; i < 6; i++) { const an = i * TAU / 6 + Math.PI / 6; i ? g.lineTo(x + Math.cos(an) * 5 * u, y + Math.sin(an) * 5 * u) : g.moveTo(x + Math.cos(an) * 5 * u, y + Math.sin(an) * 5 * u); } g.closePath(); g.fill(); g.font = font(7.5); g.fillText(c.dead ? 'CORE DOWN' : 'CORE', x, y - 7 * u); }
   for (const o of OPS) if (o.state === 'ok' && o.team === P.team) { g.fillStyle = '#7fe0d0'; g.fillRect(o.x * k - 1.8 * u, o.y * k - 1.8 * u, 3.6 * u, 3.6 * u); }
   if (!P.dead) { const p = (now % 1400) / 1400; g.strokeStyle = 'rgba(255,210,63,' + (1 - p).toFixed(2) + ')'; g.lineWidth = 1.5 * u; g.beginPath(); g.arc(P.x * k, P.y * k, (4 + p * 12) * u, 0, TAU); g.stroke(); g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(P.x * k, P.y * k, 3.4 * u, 0, TAU); g.fill(); }
-  { const items = [['#ffd23f', 'YOU'], ['rgba(255,195,185,.95)', 'GUARDS'], ['#7fd8ff', 'YOUR ORDERS'], ['#ff4a3d', 'CAMERAS'], ['#3ddc84', 'KEYCARDS'], ['#ffe08a', 'CODES'], ['#ffd23f', 'KEYPADS']]; g.font = font(8.5); g.textAlign = 'left';
-    mapKey(g, items, u, W, H, 'rgba(0,0,0,.62)', 'rgba(255,208,202,.85)'); }
+  { g.font = font(8.5); g.textAlign = 'left'; mapKey(g, keyItems, u, W, H, 'rgba(0,0,0,.62)', 'rgba(255,208,202,.85)'); }
 }
 function hkImapTiles() {
   const h = hk(), t = G.time, g = h.guide ? h.guide.goal : hkGoal(), r = h.guide ? h.guide.r : null, cams = hkCams();
@@ -13318,12 +13329,25 @@ function jvMapDraw(now, kind) { // the whole base: gates, your guards, you, the 
     g.strokeStyle = rgb(.45); g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.stroke();
     for (const c of dirCams()) { const x = c.x * k, y = c.y * k; if (!camAlive(c)) { g.strokeStyle = 'rgba(255,90,90,.85)'; g.lineWidth = 1.2 * u; const r = 2.6 * u; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); } else { g.fillStyle = D.power && !c.off ? rgb(.7) : 'rgba(150,150,150,.6)'; g.fillRect(x - 1.3 * u, y - 1.3 * u, 2.6 * u, 2.6 * u); } }
   }
-  for (const gg of jvGates().concat([3, 4, 5])) { // the gates and doors, coloured by state (shut = green)
-    const ds = gateDoors(gg); if (!ds.length) continue;
-    const s = jvGate(gg), x = (ds.reduce((a, d) => a + d.x, 0) / ds.length + .5) * TS * k, y = (ds[0].y + .5) * TS * k, c = { ok: '#3ddc84', warn: '#ffb347', steel: '#c8d6e4', bad: '#ff5c5c', dim: '#888' }[s.c.split(' ')[0]];
+  const marks = [], taken = [], padAt = new Map(), hits = q => taken.some(o => q.l < o.r - .5 && q.r > o.l + .5 && q.t < o.b - .5 && q.b > o.t + .5); // on a small map (a phone) names keep off each other
+  g.font = font(8); for (const d of D.hds || []) if (d.st === 'pad') { // the drones' pad numbers: one that would land on another goes under its square
+    const w = g.measureText(String(d.id + 1)).width, lx = d.x * k + 5 * u, box = ly => ({ l: lx, r: lx + w, t: ly - 6.4 * u, b: ly + 1.6 * u });
+    let ly = d.y * k - 4 * u; if (hits(box(ly))) ly = d.y * k + 9 * u; padAt.set(d, [lx, ly]); taken.push(box(ly)); }
+  for (const gg of jvGates().concat([3, 4, 5])) { const ds = gateDoors(gg); if (!ds.length) continue; const x = (ds.reduce((a, d) => a + d.x, 0) / ds.length + .5) * TS * k, y = (ds[0].y + .5) * TS * k; marks.push({ gg, x, y }); taken.push({ l: x - 3.5 * u, r: x + 3.5 * u, t: y - 3.5 * u, b: y + 3.5 * u }); }
+  g.font = font(9); g.textAlign = 'center';
+  for (const m of marks) if (kind === 'grid' || m.gg === 0 || isSideGate(m.gg)) {
+    const t = m.gg === 0 ? 'MAIN' : isSideGate(m.gg) ? 'SG ' + (m.gg - 10) : ({ 3: 'OFFICE BD', 4: 'INNER BD', 5: 'SAFE RM' })[m.gg], w = g.measureText(t).width, fh = 9 * u, a = m.y < 16 * u ? 15 * u : -6 * u;
+    for (const [lx, ly, i] of [[m.x, m.y + a, 0], [m.x, m.y + (a > 0 ? -6 * u : 15 * u), 1], [m.x - w / 2 - 6 * u, m.y + a, 2], [m.x + w / 2 + 6 * u, m.y + a, 3]]) {
+      const q = { l: lx - w / 2, r: lx + w / 2, t: ly - fh * .8, b: ly + fh * .2 };
+      if (i && (q.l < 0 || q.r > W || q.t < 0 || q.b > H) || hits(q)) continue;
+      taken.push(q); m.lab = [t, lx, ly]; break;
+    }
+  }
+  for (const m of marks) { // coloured by state (shut = green)
+    const s = jvGate(m.gg), x = m.x, y = m.y, c = { ok: '#3ddc84', warn: '#ffb347', steel: '#c8d6e4', bad: '#ff5c5c', dim: '#888' }[s.c.split(' ')[0]];
     if (s.c.includes('blink') && Math.sin(now / 160) < 0) continue;
     g.fillStyle = c; g.fillRect(x - 3.5 * u, y - 3.5 * u, 7 * u, 7 * u); g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = u; g.strokeRect(x - 3.5 * u, y - 3.5 * u, 7 * u, 7 * u);
-    if (kind === 'grid' || gg === 0 || isSideGate(gg)) { g.font = font(9); g.textAlign = 'center'; g.fillText(gg === 0 ? 'MAIN' : isSideGate(gg) ? 'SG ' + (gg - 10) : ({ 3: 'OFFICE BD', 4: 'INNER BD', 5: 'SAFE RM' })[gg], x, y < 16 * u ? y + 15 * u : y - 6 * u); }
+    if (m.lab) g.fillText(m.lab[0], m.lab[1], m.lab[2]);
   }
   if (D.shock) for (const a of D.shock.arcs) { g.fillStyle = 'rgba(235,252,255,.95)'; g.beginPath(); g.arc(a.x1 * k, a.y1 * k, 4.5 * u, 0, TAU); g.fill(); } // a spark where someone touched the wire
   const hsel = JV.hsel >= 0 && D.hds ? D.hds[JV.hsel] : null;
@@ -13336,7 +13360,7 @@ function jvMapDraw(now, kind) { // the whole base: gates, your guards, you, the 
     if (!air) { g.fillStyle = c; g.fillRect(x - 2.6 * u, y - 2.6 * u, 5.2 * u, 5.2 * u); }
     if (d.tgt && d.tgt.state === 'ok' && (d.st === 'hunt' || d.st === 'dive') && !d.search) { g.strokeStyle = c; g.globalAlpha = .6; g.lineWidth = u; g.setLineDash([3 * u, 3 * u]); g.beginPath(); g.moveTo(x, y); g.lineTo(d.tgt.x * k, d.tgt.y * k); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
     if (air) { g.save(); g.translate(x, y); g.rotate(d.aim); g.fillStyle = c; g.beginPath(); g.moveTo(6 * u, 0); g.lineTo(-4.5 * u, 4.5 * u); g.lineTo(-2 * u, 0); g.lineTo(-4.5 * u, -4.5 * u); g.closePath(); g.fill(); g.restore(); }
-    g.fillStyle = c; g.font = font(8); g.textAlign = 'left'; g.fillText((d.id + 1) + (d.search ? '?' : ''), x + 5 * u, y - 4 * u);
+    const pa = padAt.get(d); g.fillStyle = c; g.font = font(8); g.textAlign = 'left'; g.fillText((d.id + 1) + (d.search ? '?' : ''), pa ? pa[0] : x + 5 * u, pa ? pa[1] : y - 4 * u);
     if (d === hsel) { g.strokeStyle = '#e6f9ff'; g.lineWidth = 1.5 * u; g.beginPath(); g.arc(x, y, (8.5 + 1.5 * Math.sin(now / 150)) * u, 0, TAU); g.stroke(); }
   }
   for (const e of L.enemies) if (dirUnit(e)) { const x = e.x * k, y = e.y * k; g.fillStyle = g.strokeStyle = e.type === 'dog' ? '#c8a070' : e.vetName ? '#ffd23f' : '#5fd068'; if (underAt(e.x, e.y)) { g.lineWidth = u; g.strokeRect(x - 1.8 * u, y - 1.8 * u, 3.6 * u, 3.6 * u); } else g.fillRect(x - 1.8 * u, y - 1.8 * u, 3.6 * u, 3.6 * u); } // your guards (hollow = down in the bunker)
