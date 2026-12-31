@@ -2265,6 +2265,7 @@ addEventListener('resize', () => { IP.ins = null; });
 function msg(text, color = '#dfe5d6') { G.msgs.push({ text, color, life: 4.5 }); if (G.msgs.length > 5) G.msgs.shift(); }
 const padKey = () => touch.on ? 'PAD' : 'TAB'; // what opens the Director's iPad on this device
 const useKey = () => touch.on ? 'USE' : 'E'; // the use / revive / takedown button on this device
+const tapW = cap => touch.on ? (cap ? 'Tap' : 'tap') : (cap ? 'Click' : 'click'); // pressing on the screen: "tap" on a phone, "click" with a mouse
 const wepKey = n => touch.on ? 'tap GUN to switch' : 'press ' + n; // how to pick weapon n on this device
 function banner(title, sub, color, dur = 3.2) { G.banner = { title, sub, color, life: dur, max: dur }; }
 function shake(m) { G.shake = Math.max(G.shake, m); }
@@ -3586,8 +3587,10 @@ function popSmoke(o, x, y) {
 /* ---------------- BRAVO squad: a second allied squad with its own leader, SGT. KANE (press T to radio him) ---------------- */
 const HAWK_NAME = 'SGT. KANE', HAWK_COL = '#b8e07a', BRAVO = [HAWK_NAME, 'BRICK', 'NOMAD', 'SPARKS'];
 const HAWK_BRIEF = [
-  'Whole base, one fence. GREEN card: motor pool office, east side. YELLOW: officers\' quarters in the barracks, west. RED: war room vault in the HQ. Then Voss. Gate code is in the gatehouse — or take the broken fence, far east.',
-];
+  'Whole base, one fence. GREEN card: motor pool office, east side.',
+  'YELLOW: officers\' quarters in the barracks, west. RED: war room vault in the HQ. Then Voss.',
+  'Gate code is in the gatehouse — or take the broken fence, far east.',
+]; // 3 radio calls, a few seconds apart (one long call lost its end on a phone)
 const hawk = () => OPS.find(o => o.cmdr && o.state === 'ok');
 function hawkSay(t) { msg(HAWK_NAME + ': "' + t + '"', HAWK_COL); sfx('radio'); }
 function hawkKnows(t) { let full = false, a = false, b = false; for (const n of L.notes) if (n.read) for (const [g, part] of n.gives) if (g === t.gate) { if (part === 'full') full = true; else if (part === 'a') a = true; else b = true; } return full || (a && b); }
@@ -4427,7 +4430,7 @@ function startOp(i, diff) {
   }
   G.allyJoin = false; G.bravoMode = 'solo'; G.bravoStealth = true; G.talk = false; G.scoutT = 0;
   L.camp = { x: P.x, y: P.y }; // your camp: retreat here to hide and heal
-  setTimeout(() => { if (L === lvl && G.state === 'play' && G.useBravo !== false) hawkSay(HAWK_BRIEF[0] + ' BRAVO is on your right' + (touch.on ? '.' : ' — press T to radio me.')); }, 4200);
+  HAWK_BRIEF.forEach((t, i) => setTimeout(() => { if (L === lvl && G.state === 'play' && G.useBravo !== false) hawkSay(t + (i === HAWK_BRIEF.length - 1 ? ' BRAVO is on your right' + (touch.on ? '.' : ' — press T to radio me.') : '')); }, 4200 + i * 2600));
   L.focus = P;
   spawnK9(); k9Intro();
   G.alert = def.base; G.stance = 'stealth';
@@ -4435,7 +4438,7 @@ function startOp(i, diff) {
   prerender(); computeFlow();
   G.state = 'play'; termNewMission();
   banner(def.name, ALERTS[def.base].label + ' · YOU + 3 ('  + TIERS[tier].name + ')' + (G.useBravo !== false ? ' · BRAVO SQUAD ON YOUR RIGHT' + (touch.on ? '' : ' · T = RADIO') : ' · NO SECOND SQUAD'), ALERTS[def.base].c, 3.5);
-  setTimeout(() => L === lvl && G.state === 'play' && msg((touch.on ? 'CROUCH button' : 'C') + ' crouch · ' + (touch.on ? 'USE' : 'E') + ' behind a guard = silent takedown · ' + (touch.on ? 'SQUAD' : 'R') + ' opens squad orders', '#9aa7b3'), 3800);
+  setTimeout(() => L === lvl && G.state === 'play' && msg((touch.on ? 'Tap CROUCH to crouch' : 'C crouch') + ' · ' + (touch.on ? 'USE' : 'E') + ' behind a guard = silent takedown · ' + (touch.on ? 'SQUAD' : 'R') + ' opens squad orders', '#9aa7b3'), 3800);
   last = performance.now();
 }
 function levelComplete() {
@@ -5791,6 +5794,7 @@ function drawHUD(now) {
       b.tf = Math.min(46, Math.floor(W * 1.5 / Math.max(6, b.title.length))); ctx.font = `bold ${b.tf}px "Black Ops One",Impact,sans-serif`; const tw = ctx.measureText(b.title).width; if (tw > W - 16) b.tf = Math.max(12, Math.floor(b.tf * (W - 16) / tw)); // a long title on a phone: smaller letters instead of running off both edges
       ctx.font = 'bold 13px "Share Tech Mono",monospace'; b.ln = wrapLines(b.sub, W - 20, 3); } // and a long line under it takes 2 or 3 rows instead of losing its end
     const ex = (b.ln.length - 1) * 17;
+    if (!touch.on && !small && !short && bY - 44 < 184 && 228 + 40 + ex <= H) bY = 228; // a short laptop window (or the iPad filling its bottom half): below the minimap, its room name and key hint (to y≈180), which hid the end of the title
     if (compact && touch.on) { let tb = 0; for (const el of document.querySelectorAll('#touch .tbtn')) { if (!el.offsetParent) continue; const r = el.getBoundingClientRect(); if (r.top + r.bottom < VH) tb = Math.max(tb, (r.bottom - SAFE.t) / u); } // the iPad is open on a phone: under the buttons up top (and the room name), not behind them
       if (tb && tb + 50 + 40 + ex <= H) bY = Math.max(bY, tb + 50); }
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, bY - 44, W, 84 + ex);
@@ -6784,7 +6788,7 @@ const DIR_EVENTS = {
   drop:   { name: 'SUPPLY DROP',     color: '#ffd23f', sub: 'A cargo chopper is dropping a crate on the north HELIPAD — walk over it, or send a guard' },
   intel:  { name: 'INTEL LEAK',      color: '#4fd8ff', sub: 'We cracked their radio — we know where the next wave comes in' },
   storm:  { name: 'STORM FRONT',     color: '#9fb0ff', sub: 'Rain and lightning all next wave — the cameras see less, and so do they' },
-  convoy: { name: 'FRIENDLY CONVOY', color: '#9bd36a', sub: 'A National Guard patrol heard the shooting — 3 soldiers at the main gate in 40s' },
+  convoy: { name: 'FRIENDLY CONVOY', color: '#9bd36a', sub: 'A National Guard patrol heard the shooting — 3 soldiers at the main gate in 40 seconds' },
   k9:     { name: 'FRESH K9 TEAMS',  color: '#c8a070', sub: 'The kennels just sent two more dog teams out on patrol' },
   pizza:  { name: 'PIZZA NIGHT',     color: '#ff8a3d', sub: 'The mess hall sent pizza — every guard fights harder next wave' },
 };
@@ -6895,7 +6899,7 @@ function dirEventCardHTML() {
   if (!k && !W.evPend) return crate ? `<div class="ipcard"><div class="iph">SHIFT EVENT</div>${crate}</div>` : '';
   if (!k) return `<div class="ipcard"><div class="iph">SHIFT EVENT</div><div class="iprow"><span class="grow">Incoming on the radio…</span></div>${crate}</div>`;
   const E = DIR_EVENTS[k];
-  const st = k === 'drop' ? (c && c.got ? 'collected ✓' : c && c.landed ? '<b style="color:#ffd23f">on the helipad — go get it, or select a guard and tap the crate</b>' : 'chopper inbound') :
+  const st = k === 'drop' ? (c && c.got ? 'collected ✓' : c && c.landed ? '<b style="color:#ffd23f">on the helipad — go get it, or select a guard and ' + tapW() + ' the crate</b>' : 'chopper inbound') :
     k === 'intel' ? (W.intelMarks ? 'next wave in at <b>' + W.intelMarks.map(m => esc(m.name)).join(' + ') + '</b>' : 'used') :
     k === 'storm' ? (W.storm ? '<b style="color:#9fb0ff">raging</b> — cameras at 70%, intruders see less too' : 'blew over') :
     k === 'convoy' ? (W.convoyAt ? 'arriving in ' + Math.max(0, Math.ceil(W.convoyAt - G.time)) + 's' : 'on site') :
@@ -7316,7 +7320,7 @@ function drawK9Panel(py) {
   ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(18, py + 16, 208, 5); ctx.fillStyle = k.state === 'ok' ? '#c8a070' : '#ff8a3d'; ctx.fillRect(18, py + 16, 208 * clamp(k.hp / k.maxhp, 0, 1), 5);
   const cd = s => s > 0 ? Math.ceil(s) + 's' : 'OK';
   ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = '#9aa58e';
-  ctx.fillText(fitText(touch.on ? 'K9 button = 8 orders · bark ' + cd(k.barkCd) + ' · sniff ' + cd(k.sniffCd) + ' · track ' + cd(k.trackCd) : 'G ORDERS · X SIC · H ' + (k.mode === 'heel' ? 'STAY' : 'HEEL') + ' · B ' + cd(k.barkCd) + ' · K ' + cd(k.sniffCd), 208), 18, py + 33);
+  ctx.fillText(fitText(touch.on ? 'bark ' + cd(k.barkCd) + ' · sniff ' + cd(k.sniffCd) + ' · track ' + cd(k.trackCd) : 'G ORDERS  X SIC  H ' + (k.mode === 'heel' ? 'STAY' : 'HEEL') + '  B ' + cd(k.barkCd) + '  K ' + cd(k.sniffCd), 208), 18, py + 33); // both fit the panel now (they lost their ends: "…B 12s · K…", "…bark 12s · sni…")
   return py + 44;
 }
 
@@ -7400,7 +7404,7 @@ function drawTacMap(W, H, now, u) {
     else if (b1 - top >= full * .88) bB = b1; } // a shorter phone: above the bottom row at least (a little smaller if need be; the small buttons up top only meet one corner)
   const sc = Math.min((W - 30) / L.w, (bB - bT) / L.h), mw = L.w * sc, mh = L.h * sc, x0 = (W - mw) / 2, y0 = bT + (bB - bT - mh) / 2;
   ctx.textAlign = 'center'; ctx.fillStyle = '#d6a93c'; ctx.font = 'bold 15px "Share Tech Mono",monospace';
-  ctx.fillText(fitText('◈ TACTICAL MAP — ' + L.def.name + ' · ' + L.def.sub, W - 16), W / 2, 26);
+  ctx.fillText(fitText(['◈ TACTICAL MAP — ' + L.def.name + ' · ' + L.def.sub, '◈ TACTICAL MAP — ' + L.def.name, '◈ TACTICAL MAP'].find(t => ctx.measureText(t).width <= W - 16) || '◈ TACTICAL MAP', W - 16), W / 2, 26);
   ctx.fillStyle = '#7d8a76'; ctx.font = '11px "Share Tech Mono",monospace'; hint.forEach((t, i) => ctx.fillText(fitText(t, W - 16), W / 2, 42 + i * 13));
   ctx.fillStyle = '#0b0f0a'; ctx.fillRect(x0 - 4, y0 - 4, mw + 8, mh + 8);
   { const key = Math.round(mw) + 'x' + Math.round(mh) + '@' + DPR, tc = L.tacCache; // the tiles are cached; doors and people are drawn live
@@ -8103,9 +8107,9 @@ function dirRepairDoors() { // between waves the base engineers weld the wrecked
     if (g === 0 || isSideGate(g)) setGate(g, true, true); // the main gate and the side gates go back to shut
   }
   if (!fixed.length) return;
-  const bunker = fixed.some(g => g && !isSideGate(g)), names = fixed.map(g => GATE_NAME[g]);
-  dirLog('Engineers welded the ' + names.join(' + ').toLowerCase() + ' back together' + (bunker ? ' — the bunker doors are OPEN: shut them before the next wave' : ''), '#ffd23f');
-  setTimeout(() => G.dir === W && G.state === 'play' && msg('🔧 ENGINEERS FIXED THE ' + names.join(' + ') + (bunker ? ' — they\'re OPEN: shut them (' + (touch.on ? 'USE' : 'E') + ' next to one, or iPad → CODES)' : ''), '#ffd23f'), 3400);
+  const bunker = fixed.some(g => g && !isSideGate(g)), names = fixed.map(g => (isSideGate(g) ? '' : 'THE ') + GATE_NAME[g]); // "THE MAIN GATE", but "SIDE GATE 3"
+  dirLog('Engineers welded ' + names.join(' + ').toLowerCase() + ' back together' + (bunker ? ' — the bunker doors are OPEN: shut them before the next wave' : ''), '#ffd23f');
+  setTimeout(() => G.dir === W && G.state === 'play' && msg('🔧 ENGINEERS FIXED ' + names.join(' + ') + (bunker ? ' — they\'re OPEN: shut them (' + (touch.on ? 'USE' : 'E') + ' next to one, or iPad → CODES)' : ''), '#ffd23f'), 3400);
   ipadDirty();
 }
 function powerCut() {
@@ -8445,7 +8449,7 @@ function dirAirStrike() {
   if (W.strikes > 0) { msg('The General only has ONE strike for you', '#86907a'); return; }
   if (!inBunker(P)) { msg('The secure line only works in the BUNKER', '#ff8a3d'); sfx('deny'); return; }
   const t = OPS.filter(o => o.team === 'A' && o.state === 'ok' && o.markT > G.time).sort((a, b) => b.markT - a.markT)[0];
-  if (!t) { msg('Mark a target first (tap an intruder on a camera feed)', '#ff8a3d'); sfx('deny'); return; }
+  if (!t) { msg('Mark a target first (' + tapW() + ' an intruder on a camera feed)', '#ff8a3d'); sfx('deny'); return; }
   W.strikes++; const a = rand(0, TAU);
   W.strike = { x: t.x, y: t.y, a, t: -7, n: 0, who: t.name };
   msg('THE GENERAL: "Strike package inbound on ' + t.name + '. Seven seconds — keep your people clear."', '#e0b070'); sfx('radio');
@@ -8610,7 +8614,7 @@ function dirClick(wx, wy) {
     msg(dirSelName(n) + ' moving to ' + (roomNameAt(wx, wy) || 'that spot'), '#d6d0a0'); sfx('radio'); fxPing(wx, wy, '#ffd23f');
     return;
   }
-  msg('Tap a guard to select him, an intruder to mark him, or a camera to watch it', '#86907a');
+  msg(tapW(1) + ' a guard to select him, an intruder to mark him, or a camera to watch it', '#86907a');
 }
 const dirSelName = n => { const u = G.dir.sel.filter(dirUnit); return u.length && u.every(e => e.sf) ? paWhoName(u) : n + ' guard' + (n > 1 ? 's' : ''); }; // "1-ALPHA", "3 of 2-BETA", or "4 guards"
 const fxPing = (x, y, c) => { (G.dir.pings || (G.dir.pings = [])).push({ x, y, c, t: G.time }); };
@@ -9185,7 +9189,7 @@ function paAsk(text) {
     if (!end()) return;
     if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled'].includes(code)) { PA_AI.state = 'denied'; PA_AI.deny = code; } else if (code === 'rate_limited') PA_AI.cool = performance.now() + 60000;
     PA_AI.err = secWhyErr(code, err);
-    paLocal(text, code === 'not_granted' ? 'built-in (Claude wasn\'t allowed: reload and tap Allow)' : code === 'rate_limited' ? 'built-in (Claude is busy — back in a minute)' : 'built-in (Claude: ' + code + ')');
+    paLocal(text, code === 'not_granted' ? 'built-in (Claude wasn\'t allowed: reload and ' + tapW() + ' Allow)' : code === 'rate_limited' ? 'built-in (Claude is busy — back in a minute)' : 'built-in (Claude: ' + code + ')');
   };
   let call; try { call = PA_AI.fn.json(paPrompt(text), { modelTier: 'default', signal: ac.signal }); } catch (e) { call = Promise.reject(e); }
   Promise.resolve(call).then(use, err => {
@@ -9324,7 +9328,7 @@ function ipadUnitsHTML() {
   const W = G.dir, sel = W.sel, where = u => esc(roomNameAt(u.x, u.y) || 'GROUNDS'), hpw = u => u.hp > u.maxhp * .6 ? 'OK' : u.hp > u.maxhp * .25 ? 'HURT' : 'CRITICAL';
   const ord = e => e.camSeat ? (e.dirOrder ? 'TO THE MONITORS' : 'ON THE CAMERAS') : e.dirOrder ? ({ move: 'MOVING', hunt: 'HUNTING ' + (e.dirOrder.t ? e.dirOrder.t.name : ''), escort: 'ESCORTING YOU' })[e.dirOrder.kind] || '' : e.state === 'combat' ? 'FIGHTING' : e.station && e.post && !e.post.station ? 'HOLDING' : '';
   const marked = OPS.filter(o => o.team === 'A' && o.state === 'ok' && o.markT > G.time);
-  let h = `<div class="ipcard"><div class="iph">SELECTED · ${sel.length}</div><div class="chips">${sel.length ? sel.map(e => `<span class="chip">${e.vetName ? '<b class="vet">' + esc(vetName(e)) + '</b>' : esc(ETYPES[e.type].name)} · ${where(e)} · ${hpw(e)}${ord(e) ? ' · ' + esc(ord(e)) : ''}</span>`).join('') : '<span class="dim">Nobody. Tap guards on the live view, or use quick select.</span>'}</div>
+  let h = `<div class="ipcard"><div class="iph">SELECTED · ${sel.length}</div><div class="chips">${sel.length ? sel.map(e => `<span class="chip">${e.vetName ? '<b class="vet">' + esc(vetName(e)) + '</b>' : esc(ETYPES[e.type].name)} · ${where(e)} · ${hpw(e)}${ord(e) ? ' · ' + esc(ord(e)) : ''}</span>`).join('') : '<span class="dim">Nobody. ' + tapW(1) + ' guards on the live view, or use quick select.</span>'}</div>
     <div class="btns"><button class="ipb" data-ip="o" data-arg="hold" ${sel.length ? '' : 'disabled'}>✋ HOLD THERE</button><button class="ipb" data-ip="o" data-arg="escort" ${sel.length ? '' : 'disabled'}>🛡 FOLLOW ME</button><button class="ipb red" data-ip="o" data-arg="hunt" ${sel.length && marked.length ? '' : 'disabled'}>🎯 ATTACK MARKED</button><button class="ipb" data-ip="o" data-arg="post" ${sel.length ? '' : 'disabled'}>↩ BACK TO POST</button><button class="ipb" data-ip="o" data-arg="cams" ${sel.length && camSeatsFree().length ? '' : 'disabled'}>📹 WATCH CAMS</button><button class="ipb" data-ip="selclear" ${sel.length ? '' : 'disabled'}>CLEAR</button></div>
     <div class="iphint">To move them: tap the floor on the live view.</div></div>
     <div class="ipcard"><div class="iph">QUICK SELECT</div><div class="btns"><button class="ipb" data-ip="qs" data-arg="view">ALL ON SCREEN</button><button class="ipb" data-ip="qs" data-arg="near">4 NEAREST ME</button><button class="ipb" data-ip="qs" data-arg="hq">HQ GUARDS</button><button class="ipb" data-ip="qs" data-arg="bunker">BUNKER GUARDS</button><button class="ipb" data-ip="qs" data-arg="handlers">ALL HANDLERS</button></div></div>`;
@@ -9353,8 +9357,8 @@ function ipadPAHTML() {
 }
 const PA_EXAMPLES = ['lockdown', 'send 4 guards to the motor pool', 'search the warehouse', 'lock down the hq and release the dogs', 'intruders at the fuel depot!', 'the director is heading to the runway', 'everyone back to your posts'];
 function paAILabel() {
-  if (!PA_AI.fn) return window.claude ? 'BRAIN: BUILT-IN · tap to connect Claude' : 'BRAIN: BUILT-IN';
-  if (!PA_AI.on) return 'BRAIN: BUILT-IN · tap for CLAUDE';
+  if (!PA_AI.fn) return window.claude ? 'BRAIN: BUILT-IN · ' + tapW() + ' to connect Claude' : 'BRAIN: BUILT-IN';
+  if (!PA_AI.on) return 'BRAIN: BUILT-IN · ' + tapW() + ' for CLAUDE';
   if (PA_AI.state === 'denied') return 'BRAIN: BUILT-IN (Claude not allowed)';
   if (performance.now() < PA_AI.cool) return 'BRAIN: BUILT-IN (Claude busy)';
   return 'BRAIN: CLAUDE ✓';
@@ -9427,7 +9431,7 @@ function ipadSquadsHTML() {
 function sqAct(k, op) { // one SQUADS button
   const W = G.dir, who = k === '*' ? 'squads' : String(k).toLowerCase(), m = sqMembers(k === '*' ? '*' : k);
   if (!m.length) { msg('⚔ ' + sqName(k === '*' ? '*' : k) + ' has nobody left', '#86907a'); return; }
-  if (op === 'sel') { const on = m.every(e => W.sel.includes(e)); W.sel = on ? W.sel.filter(e => !m.includes(e)) : m.slice(0, 12); sfx('beep', .5); msg(on ? sqName(k) + ' deselected' : sqName(k) + ' selected: tap the floor on the live view to send them, or an intruder', '#d6d0a0'); return; }
+  if (op === 'sel') { const on = m.every(e => W.sel.includes(e)); W.sel = on ? W.sel.filter(e => !m.includes(e)) : m.slice(0, 12); sfx('beep', .5); msg(on ? sqName(k) + ' deselected' : sqName(k) + ' selected: ' + tapW() + ' the floor on the live view to send them, or an intruder', '#d6d0a0'); return; }
   const act = { me: 'escort', atk: 'attack', hold: 'hold', home: 'posts' }[op]; if (!act) return;
   let r = null; try { r = paRun({ act, who, n: 0, place: null }, ''); } catch (e) { r = null; }
   if (!r) return;
@@ -9472,7 +9476,7 @@ function ipAct(a, arg) {
     case 'pa': dirPA(arg); break;
     case 'pasend': { const inp = document.getElementById('patext'); const t = inp ? inp.value.trim() : ''; if (!t) { msg('Type something first', '#86907a'); return; } if (PA_AI.busy) { msg('🧠 Still working out your last announcement… (✕ skips Claude)', '#9fd8ff'); return; } if (G.dir.paCd > G.time) { msg('The PA is busy — ' + Math.ceil(G.dir.paCd - G.time) + 's (your words are still in the box)', '#86907a'); return; } dirPA('custom', t); if (inp) { inp.value = ''; inp.blur(); } break; }
     case 'pachip': { const inp = document.getElementById('patext'); if (inp) inp.value = arg || ''; break; }
-    case 'paai': if (!PA_AI.fn && window.claude && typeof window.claude.use === 'function') { paConnect(); msg('🧠 Reconnecting to Claude… tap again in a moment if it still says BUILT-IN', '#9fd8ff'); } else if (!PA_AI.fn) msg('🧠 The Claude brain only works when you play IRONGATE inside the Claude app — the built-in one is listening', '#9fd8ff'); else { PA_AI.on = !PA_AI.on; if (PA_AI.on && PA_AI.state === 'denied') { PA_AI.state = 'ready'; PA_AI.deny = ''; } msg('🧠 PA brain: ' + (PA_AI.on ? 'CLAUDE' : 'BUILT-IN'), '#9fd8ff'); } break;
+    case 'paai': if (!PA_AI.fn && window.claude && typeof window.claude.use === 'function') { paConnect(); msg('🧠 Reconnecting to Claude… ' + tapW() + ' again in a moment if it still says BUILT-IN', '#9fd8ff'); } else if (!PA_AI.fn) msg('🧠 The Claude brain only works when you play IRONGATE inside the Claude app — the built-in one is listening', '#9fd8ff'); else { PA_AI.on = !PA_AI.on; if (PA_AI.on && PA_AI.state === 'denied') { PA_AI.state = 'ready'; PA_AI.deny = ''; } msg('🧠 PA brain: ' + (PA_AI.on ? 'CLAUDE' : 'BUILT-IN'), '#9fd8ff'); } break;
     case 'pastop': if (PA_AI.busy && PA_AI.busy.ac) { PA_AI.skip = true; try { PA_AI.busy.ac.abort(); } catch (e) {} } break;
     case 'code': dirSetCode(arg); break;
     case 'black': dirCodeBlack(); break;
@@ -9799,7 +9803,7 @@ function drawDirPanel(now, W0, H, small) {
   if (D.coffeeT > G.time) st.push('☕ ' + Math.ceil(D.coffeeT - G.time));
   if (D.moraleT > G.time) st.push('MORALE +15%');
   ctx.textAlign = 'center'; ctx.font = '10px "Share Tech Mono",monospace'; ctx.fillStyle = D.blackOn ? '#c070ff' : '#9fb0bf'; ctx.fillText(fitText(st.join('  ·  '), bw), Wd / 2, by + 50);
-  ctx.fillStyle = '#e9eee0'; ctx.font = 'bold 11px "Share Tech Mono",monospace'; ctx.fillText(fitText(objective(), bw), Wd / 2, by + 65);
+  ctx.fillStyle = '#e9eee0'; ctx.font = 'bold 11px "Share Tech Mono",monospace'; { const ob = objective(), c = [ob, ob.replace(/: [^:]*$/, ''), ob.replace(/^((First|Next) wave in \d+s) — .*$/, '$1')]; ctx.fillText(fitText(c.find(t => ctx.measureText(t).width <= bw) || ob, bw), Wd / 2, by + 65); } // narrower: "First wave in 11s — open your iPad (TAB)", then "First wave in 11s", rather than a line cut after "cameras, guards,"
 }
 function dirObjective() {
   const D = G.dir; if (!D) return '';
@@ -10248,7 +10252,7 @@ function secStatus() {
 }
 function secBrainWhy() { // in plain words: which brain is answering, and why
   if (!PA_AI.fn) return PA_AI.trying ? 'Brain: built-in (connecting to Claude…)' : 'Brain: built-in (' + (PA_AI.why || (window.claude ? 'Claude isn\'t available in this view' : 'Claude only works when you play IRONGATE inside the Claude app')) + ')';
-  if (PA_AI.state === 'denied') return !PA_AI.deny || PA_AI.deny === 'not_granted' ? 'Brain: built-in (Claude wasn\'t allowed: reload the game and tap Allow when it asks)' : 'Brain: built-in (Claude is off here: ' + PA_AI.deny + ')';
+  if (PA_AI.state === 'denied') return !PA_AI.deny || PA_AI.deny === 'not_granted' ? 'Brain: built-in (Claude wasn\'t allowed: reload the game and ' + tapW() + ' Allow when it asks)' : 'Brain: built-in (Claude is off here: ' + PA_AI.deny + ')';
   const cool = Math.max(PA_AI.cool, SEC.cool) - performance.now(); if (cool > 0) return 'Brain: built-in for ' + Math.ceil(cool / 1000) + 's (Claude is busy)';
   return 'Brain: Claude ✓' + (PA_AI.noTools || (PA_AI.lim && !PA_AI.lim.tools) ? ' (this app can\'t run page tools, so orders go as text lines)' : '');
 }
@@ -10393,7 +10397,7 @@ function secDo(run, t, fin) { // run each finished DO line once
 }
 const secWhyErr = (code, e) => [code, e && e.message && e.message !== code ? String(e.message) : ''].filter(Boolean).join(': ').slice(0, 200) || 'no details given';
 function secErrNote(code) {
-  return code === 'not_granted' ? 'Claude isn\'t allowed here: built-in brain on. To use Claude, reload the game and tap Allow when it asks.'
+  return code === 'not_granted' ? 'Claude isn\'t allowed here: built-in brain on. To use Claude, reload the game and ' + tapW() + ' Allow when it asks.'
     : code === 'sampling_disabled' ? 'Claude is switched off for this account: built-in brain on.'
     : code === 'rate_limited' ? 'Claude is busy: built-in brain for a minute.'
     : code === 'session_expired' ? 'Sign in to Claude again: built-in answer for now.'
@@ -11536,7 +11540,7 @@ function termLocal(text) { // TERMINATOR's built-in brain (null: not one of its 
   const info = /^(what|how|why|explain)\b/.test(t) && /\b(does|do|is|are|works?|mean)\b/.test(t);
   const k = termIntent(t);
   if (info && /\b(cam(era)?s? tap|tap|feeds?|cctv)\b/.test(t) && !/\bloop\b/.test(t)) return 'CAMERA TAP: I patch you into any of their cameras, live on the big screen. Every man in the picture gets marked for you. Watching costs a little trace; LOOP IT blinds just that camera.';
-  if (info && /\b(map|intel map)\b/.test(t)) return 'INTEL MAP: their floor plans with every camera and what it covers, the guards I know about, keycards, codes and locked doors. Tap guards, tap a spot, SEND: a fake order walks them there.';
+  if (info && /\b(map|intel map)\b/.test(t)) return 'INTEL MAP: their floor plans with every camera and what it covers, the guards I know about, keycards, codes and locked doors. ' + tapW(1) + ' guards, ' + tapW() + ' a spot, SEND: a fake order walks them there.';
   if (info && /\b(guide|route)\b/.test(t)) return 'GUIDE: a red line on the floor to your next objective. It moves on by itself when you get there. No trace: I use their floor plans.';
   if (k && info) return HACKS[k].name + ': ' + ({ ping: 'every guard, camera and lock near you shows up for 8 seconds, through walls.', loop: 'the cameras near you play a recording for 25 seconds. They see nothing.', crack: 'I brute-force the nearest locked door, gate or keypad. Takes 4 to 9 seconds: stay close.', lock: 'the plain doors around you lock for 15 seconds. They open for you, nobody else.', jam: 'their radios die for 22 seconds. Nobody can raise the alarm or call for help. When it ends, anything they were holding goes out.', black: 'lights and cameras out around you for 20 seconds. Guards can barely see you in there.', decoy: 'a fake radio call sends up to 6 guards near you to the far side.', sentry: 'their sentry gun shoots their own guards for 30 seconds.', drone: 'a hunter drone turns on them for 25 seconds, then I burn it out.', clear: 'a fake all-clear drops the alert one step. Not while they\'re shooting at you.', core: 'stand next to the SECURITY SYSTEM core in the security room for 12 seconds and the whole system goes down: no cameras, no trace.', order: 'a radio order in their own command voice. Up to 4 guards walk where I say, or freeze, for about 35 seconds, then go back. Name a place, or pick guards and a spot on the map.' })[k] + ' Every hack raises the trace.';
   if (k) return hkRun(k);
@@ -12532,6 +12536,12 @@ function jvGate(g) { // one gate or door's state, and its colour (shut = safe)
   if (ds.some(d => d.breach && !d.broken)) return { k: 'CHARGE SET', c: 'bad blink' };
   return gateShut(g) ? { k: 'SHUT', c: 'ok' } : { k: 'OPEN', c: 'warn' };
 }
+function scTitleFit(el, key) { // a big screen's title won't fit beside its status and ✕ (a 600px window: "JARVIS · THREAT PROJECTI…"): drop its "JARVIS · " part, then the word CLOSE, as a phone does
+  const b = el && el.querySelector('.schd b'), sy = b && b.querySelector('.scsys'), xt = el && el.querySelector('.schd .scxt'); if (!sy) return;
+  const k = innerWidth + 'x' + innerHeight + '|' + b.textContent.length + '|' + key; if (el.dataset.tf === k) return; el.dataset.tf = k;
+  sy.style.display = ''; if (xt) xt.style.display = '';
+  if (b.scrollWidth > b.clientWidth + 1) { sy.style.display = 'none'; if (xt && b.scrollWidth > b.clientWidth + 1) xt.style.display = 'none'; }
+}
 function jvEl() {
   if (JV.el) return JV.el;
   const el = document.createElement('div'); el.id = 'jv'; el.className = 'scw'; el.hidden = true;
@@ -12581,9 +12591,10 @@ function jvTick() { // every frame while it's up
   const hold = G.state !== 'play'; if (JV.el.classList.contains('hold') !== hold) JV.el.classList.toggle('hold', hold); // paused: out of the way, back when you resume
   if (hold) return;
   { const ins = ipadInset(), k = ins.x + ',' + ins.y; if (JV.fitK !== k) { JV.fitK = k; JV.el.style.paddingRight = ins.x ? Math.round(ins.x + 10) + 'px' : ''; JV.el.style.paddingBottom = ins.y ? Math.round(ins.y + 8) + 'px' : ''; JV.mk = ''; } } // the iPad keeps its side of the screen
+  scTitleFit(JV.el, JV.fitK + '|' + JV.kind + '|' + document.getElementById('jvSt').textContent);
   if (JV.kind === 'track') jvTrackTick(now); else if (JV.kind === 'status') jvStatusTick(now); else if (JV.kind === 'cyber') jvCyberTick(now); else if (JV.kind === 'net') hkNetTick(now); else if (JV.kind === 'tap') hkTapTick(now); else if (JV.kind === 'imap') hkImapTick(now); else if (JV.kind === 'bsc') bsConTick(now); else if (JV.kind === 'bfeed') bsFeedTick(now); else if (JV.kind === 'predict') jvPredictTick(now); else jvGridTick(now);
   if (now - (JV.mT || 0) > 200 || now < (JV.mT || 0)) { JV.mT = now; const tl = document.getElementById('jvTiles'); if (tl) { const more = tl.scrollHeight - tl.scrollTop - tl.clientHeight > 6; if (tl.classList.contains('more') !== more) tl.classList.toggle('more', more); } } // more tiles below: the bottom edge fades out
-  jvSet('jvHint', (JV.kind === 'track' ? '◀ ▶ switch target · ' : JV.kind === 'tap' || JV.kind === 'bfeed' ? '◀ ▶ switch camera · ' : JV.kind === 'bsc' ? 'tap a camera to watch it · ' : JV.kind === 'imap' ? 'tap guards, then a spot · ' : JV.kind === 'predict' ? 'tap an intruder to pick him · ' : JV.kind === 'net' ? 'tap a camera to watch it · ' : '') + (touch.on ? '✕ closes' : '✕ or Esc closes'));
+  jvSet('jvHint', (JV.kind === 'track' ? '◀ ▶ switch target · ' : JV.kind === 'tap' || JV.kind === 'bfeed' ? '◀ ▶ switch camera · ' : JV.kind === 'bsc' || JV.kind === 'net' ? tapW() + ' a camera to watch it · ' : JV.kind === 'imap' ? tapW() + ' guards, then a spot · ' : JV.kind === 'predict' ? tapW() + ' an intruder to pick him · ' : '') + (touch.on ? '✕ closes' : '✕ or Esc closes'));
 }
 function jvToast(t) { JV.ok = t || ''; JV.okT = performance.now() + 4000; JV.bk = ''; JV.tk = ''; }
 // ---- TRACKING
@@ -13191,7 +13202,7 @@ function hkImap() { // "show me the map", 🗺
   if (!hkLive()) return 'Start an INFILTRATE mission and I\'ll pull up their floor plans.';
   if (G.state !== 'play') return 'Unpause first, Operator.';
   if (!(JV.open && JV.kind === 'imap') && !jvOpen('imap')) return hkTraceLine();
-  return 'Intel map up: their cameras and what they cover, every guard I know about, keycards, codes, locked doors. Tap guards to pick them, tap a spot, then SEND: a fake order walks them there.';
+  return 'Intel map up: their cameras and what they cover, every guard I know about, keycards, codes, locked doors. ' + tapW(1) + ' guards to pick them, ' + tapW() + ' a spot, then SEND: a fake order walks them there.';
 }
 function hkConePoly(c, R, cone) { // what one camera covers, cut off by the walls (worked out 3 times a second)
   const q = c.hkPoly; if (q && G.time - q.t < .33 && q.a === c.angle) return q.pts;
@@ -13256,8 +13267,8 @@ function hkImapTiles() {
   return '<div class="jvt wide"><h4>OBJECTIVE</h4><div class="jvsub">' + esc(objective()) + '</div>' + (g ? '<div class="jvsub">◤ Next: <b>' + esc(g.what) + '</b> · ' + hkM(g.x, g.y) + (r && r.locked ? ' · ' + secPl(r.locked, 'locked door') + ' on the way' : '') + (h.guide ? ' · <b class="ok">GUIDE ON</b>' : '') + '</div>' : '') + '</div>'
     + '<div class="jvt"><h4>KEYCARDS</h4><div class="jvpills">' + ['green', 'yellow', 'red'].map(kk => '<span class="jvpill' + (P.keys[kk] ? ' ok' : '') + '"' + (P.keys[kk] ? ' style="color:' + KEYCOL[kk] + '"' : '') + '>' + (P.keys[kk] ? '✔ ' : '✖ ') + kk.toUpperCase() + '</span>').join('') + '</div></div>'
     + '<div class="jvt"><h4>CAMERAS</h4><div class="big' + (live ? ' t1' : '') + '">' + live + '<small>WATCHING</small></div><div class="jvsub">' + lp + ' looped · ' + (cams.length - live - lp) + ' dark or dead</div></div>'
-    + '<div class="jvt wide"><h4>FAKE ORDERS</h4>' + (ord.length ? '<div class="jvcyr">' + ord.slice(0, 6).map(e => '<span>📻 ' + hkUnit(e).toUpperCase() + '</span><em>' + esc((e.dirOrder ? 'walking to ' : 'holding at ') + hkTo((roomNameAt(e.hx, e.hy) || 'the spot').toLowerCase())) + '</em><b>' + Math.ceil(e.hkOrdT - t) + 's</b>').join('') + '</div>' : '<div class="jvsub">None running. Tap guards to pick them, tap a spot, then SEND.</div>') + '</div>'
-    + '<div class="jvt wide"><h4>PICKED</h4><div class="jvsub">' + (pk ? secPl(pk, 'guard') + ' picked' : 'Nobody picked: SEND moves the guards nearest you') + ' · ' + (h.ospot ? 'spot: ' + esc((roomNameAt(h.ospot.x, h.ospot.y) || 'the grounds').toLowerCase()) : 'no spot yet: tap the map') + '</div></div>';
+    + '<div class="jvt wide"><h4>FAKE ORDERS</h4>' + (ord.length ? '<div class="jvcyr">' + ord.slice(0, 6).map(e => '<span>📻 ' + hkUnit(e).toUpperCase() + '</span><em>' + esc((e.dirOrder ? 'walking to ' : 'holding at ') + hkTo((roomNameAt(e.hx, e.hy) || 'the spot').toLowerCase())) + '</em><b>' + Math.ceil(e.hkOrdT - t) + 's</b>').join('') + '</div>' : '<div class="jvsub">None running. ' + tapW(1) + ' guards to pick them, ' + tapW() + ' a spot, then SEND.</div>') + '</div>'
+    + '<div class="jvt wide"><h4>PICKED</h4><div class="jvsub">' + (pk ? secPl(pk, 'guard') + ' picked' : 'Nobody picked: SEND moves the guards nearest you') + ' · ' + (h.ospot ? 'spot: ' + esc((roomNameAt(h.ospot.x, h.ospot.y) || 'the grounds').toLowerCase()) : 'no spot yet: ' + tapW() + ' the map') + '</div></div>';
 }
 function hkImapBar(now) {
   const h = hk(), t = G.time, oc = (h.cd.order || -99) - t, pk = (JV.isel || []).filter(hkOrdOK).length, ok = JV.ok && now < JV.okT ? JV.ok : '';
@@ -13286,7 +13297,7 @@ function hkImapTap(ev) { // tap a guard: pick him (up to 4) · tap a camera: pic
   const wx = (ev.clientX - r.left) / r.width * L.w * TS, wy = (ev.clientY - r.top) / r.height * L.h * TS, tol = Math.max(14, 22 / r.width * L.w * TS), h = hk();
   if (!JV.isel) JV.isel = [];
   let best = null, bd = tol; for (const o of L.enemies) if (hkOrdOK(o) && hkKnown(o)) { const d = Math.hypot(o.x - wx, o.y - wy); if (d < bd) { bd = d; best = o; } }
-  if (best) { const i = JV.isel.indexOf(best); if (i >= 0) JV.isel.splice(i, 1); else { JV.isel.push(best); if (JV.isel.length > 4) JV.isel.shift(); } sfx('tick', .5); JV.bk = ''; JV.tk = ''; jvToast(JV.isel.length ? secPl(JV.isel.length, 'guard') + ' picked: tap a spot, then SEND' : ''); return; }
+  if (best) { const i = JV.isel.indexOf(best); if (i >= 0) JV.isel.splice(i, 1); else { JV.isel.push(best); if (JV.isel.length > 4) JV.isel.shift(); } sfx('tick', .5); JV.bk = ''; JV.tk = ''; jvToast(JV.isel.length ? secPl(JV.isel.length, 'guard') + ' picked: ' + tapW() + ' a spot, then SEND' : ''); return; }
   let cam = null, cd = tol * .8; for (const c of hkCams()) if (hkCamUp(c)) { const d = Math.hypot(c.x - wx, c.y - wy); if (d < cd) { cd = d; cam = c; } }
   if (cam) { JV.icam = cam === JV.icam ? null : cam; sfx('tick', .5); JV.bk = ''; jvToast(JV.icam ? hkCamName(cam) + ': press 🎥 VIEW to watch it' : ''); return; }
   const ti = tileIdx({ x: wx, y: wy }), f = L.t[ti] === 1 ? { x: wx, y: wy } : nearFloor(wx, wy, 2); if (!f) return;
@@ -13295,8 +13306,8 @@ function hkImapTap(ev) { // tap a guard: pick him (up to 4) · tap a camera: pic
 }
 function hkImapAct(n) { // the intel map's buttons
   const h = hk(), who = (JV.isel || []).filter(hkOrdOK);
-  if (n === 'send') { if (!h.ospot) return 'Tap a spot on the map first.'; const r = hkOrder({ who: who.length ? who : null, spot: { x: h.ospot.x, y: h.ospot.y } }); secLine('cso', r); if (SEC.hkOk) { JV.isel = []; h.ospot = null; } return (SEC.hkOk ? '✔ ' : '') + r; }
-  if (n === 'hold') { if (!who.length) return 'Pick guards first: tap their squares on the map.'; const r = hkOrder({ who, hold: true }); secLine('cso', r); if (SEC.hkOk) JV.isel = []; return (SEC.hkOk ? '✔ ' : '') + r; }
+  if (n === 'send') { if (!h.ospot) return tapW(1) + ' a spot on the map first.'; const r = hkOrder({ who: who.length ? who : null, spot: { x: h.ospot.x, y: h.ospot.y } }); secLine('cso', r); if (SEC.hkOk) { JV.isel = []; h.ospot = null; } return (SEC.hkOk ? '✔ ' : '') + r; }
+  if (n === 'hold') { if (!who.length) return 'Pick guards first: ' + tapW() + ' their squares on the map.'; const r = hkOrder({ who, hold: true }); secLine('cso', r); if (SEC.hkOk) JV.isel = []; return (SEC.hkOk ? '✔ ' : '') + r; }
   if (n === 'clear') { JV.isel = []; h.ospot = null; JV.icam = null; return ''; }
   if (n === 'guide') { const r = hkGuide(!h.guide); secLine('cso', r); return r; }
   if (n === 'cam') { const r = hkTap(JV.icam ? { cam: JV.icam } : {}); return JV.kind === 'tap' ? '' : r; }
@@ -13515,7 +13526,7 @@ function jvPredictTick(now) {
   const top = rows.find(r => isFinite(r.eta)), lvl = pjLevel(rows);
   const st = jvSet('jvSt', 'THREAT ' + lvl.k + (top ? ' · ETA ' + pjT(top.eta) : '')); if (st) { st.style.color = lvl.c; st.classList.toggle('hot', lvl.hot); }
   document.getElementById('jvPb').style.width = (top ? clamp(1 - top.eta / 150, 0, 1) * 100 : 0).toFixed(1) + '%';
-  jvSet('jvFt', a.on ? '🤖 AUTOPILOT ON · ' + (a.log[0] ? fmtT(a.log[0].t) + ' · ' + a.log[0].text : 'watching every camera') : rows.length ? 'Tap an intruder to pick him · 🛡 INTERCEPT sets an ambush on his way in.' : 'No contacts in the last 20 seconds. Scan, or put guards on the monitors.');
+  jvSet('jvFt', a.on ? '🤖 AUTOPILOT ON · ' + (a.log[0] ? fmtT(a.log[0].t) + ' · ' + a.log[0].text : 'watching every camera') : rows.length ? tapW(1) + ' an intruder to pick him · 🛡 INTERCEPT sets an ambush on his way in.' : 'No contacts in the last 20 seconds. Scan, or put guards on the monitors.');
   if (now - JV.tT > 300) { JV.tT = now; const h = pjTilesHTML(rows); if (h !== JV.tk) { JV.tk = h; document.getElementById('jvTiles').innerHTML = h; } }
   const sel = pjSel(rows), ok = JV.ok && now < JV.okT ? JV.ok : '', key = 'P|' + ok + '|' + a.on + '|' + (sel ? sel.o.name + (sel.seen ? 1 : 0) : '') + '|' + rows.length;
   if (key !== JV.bk) { JV.bk = key;
@@ -13734,7 +13745,7 @@ function jvArmTick() { // the ACTIVE DEFENSES panel: numbers every frame, button
   jvSet('jvHdS', [fr ? fr + ' HUNTING' : '', srch ? srch + ' SEARCHING' : '', stn ? stn + ' ON STATION' : '', dv ? dv + ' DIVING' : '', hm ? hm + ' RETURNING' : '', ready ? ready + ' READY' : '', pad.length - ready ? (pad.length - ready) + ' CHARGING' : '', dn ? dn + ' DOWN' : ''].filter(Boolean).join(' · ') || '—');
   const lk = JV.hsel + ':' + hs.map(d => d.st + (d.bat * 10 | 0) + (d.hp / d.maxhp * 4 | 0) + (d.tgt ? d.tgt.name : '') + (d.search ? '?' : '') + (d.wp ? '@' + (d.wp.me ? 'me' : d.wp.name) : '') + (d.st === 'down' ? Math.ceil(d.downT - G.time) : '')).join('|');
   if (lk !== JV.hl) { JV.hl = lk; const l = document.getElementById('jvHdL'); if (l) l.innerHTML = hs.map(d => { const c = { pad: d.bat < HD_MIN ? 'lo' : 'pd', home: 'hm', dive: 'dv', down: 'dn', fall: 'dn' }[d.st] || '', what = { pad: d.bat < HD_MIN ? 'charging on the pad' : 'on the pad, ready', up: d.wp ? 'taking off for ' + hdWhere(d) : 'taking off', hunt: d.search && d.tgt ? 'searching for ' + d.tgt.name : d.tgt ? 'hunting ' + d.tgt.name : d.wp ? 'holding over ' + hdWhere(d) : 'sweeping the base', home: 'heading home', dive: 'DIVING' + (d.tgt ? ' on ' + d.tgt.name : ''), fall: 'going down', down: 'being rebuilt, ' + Math.max(1, Math.ceil(d.downT - G.time)) + 's' }[d.st];
-    return '<button type="button" data-jv="hsel" data-n="' + d.id + '" class="jvhd ' + c + (JV.hsel === d.id ? ' sel' : '') + '" aria-pressed="' + (JV.hsel === d.id) + '"' + (d.st === 'down' ? ' disabled' : '') + ' title="' + d.name + ': ' + what + (d.st === 'down' || d.st === 'fall' ? '' : ' · battery ' + Math.round(d.bat * 100) + '% · hull ' + Math.round(d.hp / d.maxhp * 100) + '% · tap to pick it, then tap the map') + '"><b style="height:' + (d.st === 'down' || d.st === 'fall' ? 0 : Math.round(d.bat * 100)) + '%"></b><span>' + (d.st === 'down' ? '✕' : d.id + 1) + '</span></button>'; }).join(''); }
+    return '<button type="button" data-jv="hsel" data-n="' + d.id + '" class="jvhd ' + c + (JV.hsel === d.id ? ' sel' : '') + '" aria-pressed="' + (JV.hsel === d.id) + '"' + (d.st === 'down' ? ' disabled' : '') + ' title="' + d.name + ': ' + what + (d.st === 'down' || d.st === 'fall' ? '' : ' · battery ' + Math.round(d.bat * 100) + '% · hull ' + Math.round(d.hp / d.maxhp * 100) + '% · ' + tapW() + ' to pick it, then ' + tapW() + ' the map') + '"><b style="height:' + (d.st === 'down' || d.st === 'fall' ? 0 : Math.round(d.bat * 100)) + '%"></b><span>' + (d.st === 'down' ? '✕' : d.id + 1) + '</span></button>'; }).join(''); }
   const fl = up > 0, k2 = [ready > 0 || fl, fl, up + dv > 0].join();
   if (k2 !== JV.hb) { JV.hb = k2; const b = document.getElementById('jvHdB'); if (b) b.innerHTML = '<button type="button" data-jv="hd" data-n="launch"' + (ready > 0 || fl ? '' : ' disabled') + ' title="Send every charged drone to hunt the intruders we know about">✈ LAUNCH</button><button type="button" class="boom" data-jv="hd" data-n="dive"' + (fl ? '' : ' disabled') + ' title="The flying drones dive-bomb their targets (they\'re destroyed in the blast)">💥 DIVE</button><button type="button" data-jv="hd" data-n="recall"' + (up + dv > 0 ? '' : ' disabled') + ' title="Bring the drones home to recharge">⌂ RECALL</button>'; }
 }
@@ -13766,7 +13777,7 @@ function jvGridTick(now) {
   const S = D.shock, st = jvSet('jvSt', (S.on ? '⚡ LIVE · ' : '') + (D.steel ? (cov < .999 ? 'STEEL DROPPING' : 'LOCKDOWN ON') : cov > .01 ? 'STEEL LIFTING' : holes ? holes + (holes === 1 ? ' BREACH' : ' BREACHES') : 'FENCE INTACT')); if (st) { st.classList.toggle('hot', !D.steel && holes > 0); st.classList.toggle('zap', !!S.on); }
   const tap = (D.hds || []).some(d => d.st === 'hunt' || d.st === 'up' || (d.st === 'pad' && d.bat >= HD_MIN)) && secArmy().some(dirSees), hsel = JV.hsel >= 0 && D.hds ? D.hds[JV.hsel] : null;
   jvSet('jvFt', (S.on ? '⚡ The fence is live. ' : '') + (D.steel ? 'Steel on the whole fence: the main gate is the only way in.' : holes ? secPl(holes, 'hole') + ' cut in the fence: LOCKDOWN would seal ' + (holes > 1 ? 'them' : 'it') + '.' : 'The fence is intact.') + ' ' + shut + ' of ' + gs.length + ' gates shut.'
-    + (hsel ? ' ✈ ' + hsel.name + ' picked: tap the map.' : (tap ? ' Tap an intruder: the drones go after him.' : '') + ((D.hds || []).some(d => d.st !== 'down') ? ' Tap a drone (1-4) to pick it, then tap the map.' : '')));
+    + (hsel ? ' ✈ ' + hsel.name + ' picked: ' + tapW() + ' the map.' : (tap ? ' ' + tapW(1) + ' an intruder: the drones go after him.' : '') + ((D.hds || []).some(d => d.st !== 'down') ? ' ' + tapW(1) + ' a drone (1-4) to pick it, then ' + tapW() + ' the map.' : '')));
   if (now - JV.tT > 250) { JV.tT = now; const h = jvDoorsHTML(); if (h !== JV.tk) { JV.tk = h; document.getElementById('jvDoors').innerHTML = h; } }
   const ok = JV.ok && now < JV.okT ? JV.ok : '', key = [!!D.steel, ok].join('|');
   if (key !== JV.bk) { JV.bk = key; document.getElementById('jvBar').innerHTML = '<button type="button" class="' + (D.steel ? 'on' : '') + '" data-jv="lock" title="' + (D.steel ? 'Take the steel off the fence' : 'Drop steel on the whole fence: the main gate becomes the only way in') + '">' + (D.steel ? '🛡 LIFT LOCKDOWN' : '🛡 LOCKDOWN') + '</button><button type="button" data-jv="allshut" title="Shut the main gate and every side gate">SHUT ALL GATES</button><button type="button" class="off" data-jv="status" title="The base status board">📊 STATUS</button>' + (ok ? '<em class="scok">' + esc(ok) + '</em>' : ''); }
@@ -13842,7 +13853,7 @@ function defParse(q) { // the Defense Grid weapons in plain words: "electrify th
     return dirShock(/\btoggle\b/.test(t) ? undefined : !off);
   }
   const cnt = ids.length ? 0 : hdCount(t);
-  if (info) return (how && !ids.length ? 'The hunter drones are 4 armed drones, HAWK-1 to HAWK-4, on the north helipad. They hunt every intruder we know about, spot new ones from the air, fly home to recharge, and can dive-bomb a target. Pick one on the defense grid and tap the map to send it somewhere, or tell me: "HAWK-1 look for BLACKJACK", "put HAWK-2 over the main gate". ' : '') + hdLine(ids);
+  if (info) return (how && !ids.length ? 'The hunter drones are 4 armed drones, HAWK-1 to HAWK-4, on the north helipad. They hunt every intruder we know about, spot new ones from the air, fly home to recharge, and can dive-bomb a target. Pick one on the defense grid and ' + tapW() + ' the map to send it somewhere, or tell me: "HAWK-1 look for BLACKJACK", "put HAWK-2 over the main gate". ' : '') + hdLine(ids);
   const recall = /\b(recall|return|come back|come home|go home|head home|back to (the )?(pad|base|helipad)|land|rtb|stand down|call (them |the drones |the hunters )?off|ground (them|the drones)|stop|halt|abort|cancel|pull back|pull out|disengage|retreat|cease fire|hold fire|shut (them )?down|power down|enough|home|(bring|send|get|fall|call|pull) (them |the drones |the hunters |the hawks |it )?back)\b/.test(t) || (/\boff\b/.test(t) && !/\btake ?off\b/.test(t));
   const dive = /\b(dive|dive ?bomb\w*|kamikaze|crash into|ram|suicide|bomb|blow (him|them|it) up|self destruct|detonate)\b/.test(t);
   if (ids.length || cnt) { // orders for chosen drones: "HAWK-1 look for BLACKJACK", "put HAWK-2 over the helipad", "send 2 drones to the main gate", "HAWK-3 come home"
@@ -13955,7 +13966,7 @@ function scanTick() { // every frame while it's up
   if (G.mode !== 'dir' || !G.dir || !['play', 'paused', 'panel'].includes(G.state)) { scanClose(true); return; }
   const hold = G.state !== 'play'; if (SC.el.classList.contains('hold') !== hold) SC.el.classList.toggle('hold', hold); // paused: out of the way, back when you resume
   if (hold) return;
-  scanFit();
+  scanFit(); scTitleFit(SC.el, (SC.fitK || '') + '|' + document.getElementById('scSt').textContent);
   const d = SC.d, t = now - SC.t0; // it stays up until you close it
   const done = d.fail || t >= SC_SWEEP, p = d.fail ? 1 : Math.min(1, t / SC_SWEEP), n = d.order.filter(i => d.ti[i] <= t).length;
   const st = document.getElementById('scSt'), sk = d.fail ? 'NO POWER' : !done ? '<i>SCANNING </i>' + n + '/' + d.cams.length : d.hit.length ? scanPl(d.hit.length, 'CONTACT') : 'ALL CLEAR'; // the word SCANNING drops off on a narrow phone
