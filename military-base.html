@@ -253,7 +253,7 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #jv .jv-cyber .jvt{border-color:rgba(79,216,255,.35);background:rgba(79,216,255,.045)}
 #jv .jvcyr{display:grid;grid-template-columns:auto 1fr auto;gap:1px 8px;font-size:11px;align-items:baseline}
 #jv .jvcyr span{opacity:.75;white-space:nowrap}
-#jv .jvcyr em{font-style:normal;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#jv .jvcyr em{font-style:normal;opacity:.7;white-space:normal;overflow:hidden;text-overflow:ellipsis;min-width:0} /* a leader's name and where he is go over two lines on a narrow tile instead of "★ SHADO…" */
 #jv .jvcyr b{font-weight:normal;white-space:nowrap;text-align:right}
 #jv .jvcyr span.pjon{opacity:1;color:#fff;text-shadow:0 0 6px rgba(var(--sr),.8)}
 #jv[data-kind=predict] .jvbar button.on{background:rgba(var(--sr),.3);box-shadow:inset 0 0 12px rgba(var(--sr),.55),0 0 8px rgba(var(--sr),.35)}
@@ -274,7 +274,7 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #jv .jvt .big.t2,#jv .jvt .big.t3{color:#ff5c5c;text-shadow:0 0 8px rgba(255,60,60,.6)}
 #jv .jvsub{font-size:11px;opacity:.78;min-width:0}
 #jv .jvbars{display:grid;grid-template-columns:auto minmax(18px,1fr) auto;gap:1px 6px;align-items:center;font-size:10px;letter-spacing:.5px}
-#jv .jvbars span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jv .jvbars span{white-space:normal;overflow:hidden;text-overflow:ellipsis} /* a guard type that doesn't fit (SHIELD TROOPER on a phone) goes over two lines instead of "SHIELD TRO…" */
 #jv .jvbars i{height:5px;border-radius:3px;background:rgba(var(--sr),.14);overflow:hidden}
 #jv .jvbars i b{display:block;height:100%;background:var(--sg)}
 #jv .jvpills{display:flex;flex-wrap:wrap;gap:4px}
@@ -291,6 +291,7 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #jv .jvring::before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--sbg)}
 #jv .jvring b{position:relative;font-weight:normal;font-size:13px}
 #jv .jvsys{display:grid;grid-template-columns:auto auto;gap:1px 12px;font-size:11px;justify-content:start}
+@media (max-height:340px){#jv .jvsys{gap:1px 6px;font-size:10px}} /* the smallest landscape phones: the right column ran past the tile ("ASLEE") */
 #jv .jvsys span{opacity:.7;letter-spacing:.5px}
 #jv .jvsys b{font-weight:normal}
 #jv .jvbks{display:flex;flex-wrap:wrap;gap:3px 16px}
@@ -433,6 +434,8 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #ipad .iphead{display:flex;align-items:center;gap:9px;padding:6px 8px 6px 12px;background:#0d1319;border-bottom:1px solid #24303b;font-size:11px;letter-spacing:1px;white-space:nowrap;overflow:hidden}
 #ipad .iphead b{color:#d6a93c;font-family:'Black Ops One',Impact,sans-serif;letter-spacing:2px;font-weight:normal;font-size:14px;flex:none}
 #ipad .iphead>span{min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:.4px}
+#ipad .iphead .ipst{display:flex;flex-wrap:wrap;column-gap:9px;row-gap:1px} /* the alert code and the wave line: side by side, or the wave line under it when the bar is too narrow */
+#ipad .iphead .ipst>span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #ipad .ipx{margin-left:auto;flex:none;font:inherit;background:#2a1414;color:#ff9a9a;border:1px solid #5a2a2a;border-radius:9px;width:34px;height:30px;cursor:pointer;font-size:14px}
 #ipad .iptabs{display:flex;background:#080b0e;border-bottom:1px solid #24303b}
 #ipad .iptabs button{flex:1;font:inherit;font-size:10px;color:#9fb0bf;background:none;border:none;border-bottom:2px solid transparent;padding:9px 1px;cursor:pointer;white-space:nowrap;position:relative}
@@ -464,12 +467,12 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #ipad .ipb.code.on small{color:#eee}
 #ipad .ipb.black{border-color:#5a2a8a;background:#170d22;color:#e0c0ff;margin-top:8px}#ipad .ipb.black.on{background:#4a1f78;color:#fff;animation:ipblink 1s infinite}
 #ipad .camgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:6px}
-#ipad .camtile{position:relative;font:inherit;background:#05070a;border:2px solid #22303c;border-radius:7px;padding:0;cursor:pointer;overflow:hidden;color:#9fb0bf;text-align:left}
+#ipad .camtile{position:relative;font:inherit;background:#05070a;border:2px solid #22303c;border-radius:7px;padding:0;cursor:pointer;overflow:hidden;color:#9fb0bf;text-align:left;display:flex;flex-direction:column} /* a column: in a row taller because of a two-line name, every picture stays at the top */
 #ipad .camtile canvas{display:block;position:static;width:100%;height:auto;aspect-ratio:112/70;cursor:pointer}
-#ipad .camtile span{display:block;font-size:9px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ipad .camtile span{display:block;position:relative;font-size:9px;padding:2px 4px} /* a long room name goes onto a second line ("10 · DIRECTOR'S OFF…" before) */
 #ipad .camtile.eye::after{content:'👁';position:absolute;top:3px;left:4px;font-size:11px;line-height:1;filter:drop-shadow(0 0 2px #000)}#ipad .ipwatch{font-size:11px;color:#9fd8ff;line-height:1.4}#ipad .ipwatch b{color:#e8f6ff}
 #ipad .camf{gap:6px;margin:0 0 8px}#ipad .camf .ipb{flex:1}#ipad .camf .ipb.on{background:#173626;border-color:#3ddc84;color:#d6ffe4}
-#ipad .camtile.bk{border-color:#4a3566}#ipad .camtile.bk::before{content:'BUNKER';position:absolute;left:3px;bottom:19px;font-size:7px;line-height:1;letter-spacing:.6px;padding:2px 3px;border-radius:3px;background:rgba(150,90,220,.88);color:#fff;pointer-events:none}
+#ipad .camtile.bk{border-color:#4a3566}#ipad .camtile.bk span::before{content:'BUNKER';position:absolute;left:3px;bottom:calc(100% + 5px);font-size:7px;line-height:1;letter-spacing:.6px;padding:2px 3px;border-radius:3px;background:rgba(150,90,220,.88);color:#fff;pointer-events:none}
 #ipad .camtile.motion{border-color:#ff3b3b}#ipad .camtile.on{border-color:#4fd8ff;box-shadow:0 0 0 1px #4fd8ff}#ipad .camtile.off{opacity:.55}
 #ipad .chips{display:flex;flex-wrap:wrap;gap:4px}
 #ipad .chip{font-size:10px;border:1px solid #2f4252;border-radius:7px;padding:3px 6px;background:#0b1117}
@@ -570,7 +573,8 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #sec.bsy .sech button[data-sec=hue]{display:none} /* amber only: the colour button does nothing here */
 @media (max-width:420px){#secWave{display:none}.sech>b{letter-spacing:2.5px}#sec.bsy .sech>b{letter-spacing:1px}}
 #jvCore,#scCore{flex:none;width:28px;height:28px;margin:-6px -2px -6px -4px}
-#jv .jvt .big{overflow:hidden;text-overflow:ellipsis}
+#jv .jvt .big{overflow:hidden;text-overflow:ellipsis;white-space:normal;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px} /* on a narrow tile the label goes under its number, and a two-word value (NO CONTACT) over two lines, instead of being cut with "…"; text that fits is laid out as before */
+#jv .jvt .big small{margin-left:0} /* the gap is the column gap now, so a label that moves under its number isn't indented */
 .aisw{position:absolute;left:0;right:0;top:0;height:45%;pointer-events:none;z-index:2;background:linear-gradient(180deg,transparent,rgba(var(--sr),.045) 80%,rgba(var(--sr),.15) 99%,transparent);transform:translateY(-100%);animation:aisw 7s linear infinite}
 @keyframes aisw{0%{transform:translateY(-100%)}55%,100%{transform:translateY(240%)}}
 #secLog p.aiin{animation:aiin .36s cubic-bezier(.2,.9,.3,1) both}
@@ -592,6 +596,9 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 .scw .scbox{border:1px solid rgba(var(--sr),.62);border-radius:4px;background:linear-gradient(rgba(var(--sr),.05) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,rgba(var(--sr),.05) 1px,transparent 1px) 0 0/26px 26px,radial-gradient(ellipse at 50% -10%,rgba(var(--sr),.15),transparent 55%),var(--sbg);box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 0 5px rgba(var(--sr),.05),0 0 52px rgba(var(--sr),.28),0 24px 70px rgba(0,0,0,.75);animation:jvboot .44s cubic-bezier(.2,.9,.25,1)}
 .scw .scbox::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(var(--sg),var(--sg)) 0 0/18px 2px no-repeat,linear-gradient(var(--sg),var(--sg)) 0 0/2px 18px no-repeat,linear-gradient(var(--sg),var(--sg)) 100% 0/18px 2px no-repeat,linear-gradient(var(--sg),var(--sg)) 100% 0/2px 18px no-repeat,linear-gradient(var(--sg),var(--sg)) 0 100%/18px 2px no-repeat,linear-gradient(var(--sg),var(--sg)) 0 100%/2px 18px no-repeat,linear-gradient(var(--sg),var(--sg)) 100% 100%/18px 2px no-repeat,linear-gradient(var(--sg),var(--sg)) 100% 100%/2px 18px no-repeat}
 .scw .schd{position:relative;background:linear-gradient(90deg,rgba(var(--sr),.22),rgba(var(--sr),.05) 50%,transparent);border-bottom-color:rgba(var(--sr),.45);letter-spacing:3px}
+@media (orientation:portrait){.scw .schd{letter-spacing:1.5px}} /* the phone title spacing again: these came before the 3px above and lost to it, so on an upright phone the title was cut ("◤ HACK CONS…") */
+@media (max-width:420px){.scw .schd{letter-spacing:1px}}
+@media (max-width:370px){.scw .schd{font-size:12px}} /* and a size smaller under 370 wide, so every title fits from 360 up */
 .scw .schd::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--sg),transparent) 0 0/30% 100% no-repeat;animation:jvsweep 2.9s linear infinite;pointer-events:none}
 .scw .scst{border-radius:3px;background:rgba(0,0,0,.28)}
 .scw .scx{border-radius:3px}
@@ -5662,7 +5669,7 @@ function hbar(x, y, w, v, max, c, label) {
 function drawHUD(now) {
   G.banR = []; /* boxes of HUD lines drawn this frame (squad box, REX, the mode's panel): a banner over them hides their lines */
   if (G.mode === 'dir' && G.dir && G.dir.storm) drawStorm(now); // weather goes over the world, under the HUD
-  const A = ALERTS[G.alert], short = VH < 500 && VW > VH, small = VW < 640, u = small ? .8 : short ? .66 : 1; G.hudShort = short && !small; // phones held sideways: a smaller HUD, panels squeezed between the left column and the minimap
+  const A = ALERTS[G.alert], short = VH < 500 && VW > VH, small = VW < 640 && !short, u = small ? .8 : short ? .66 : 1; G.hudShort = short && !small; // phones held sideways: a smaller HUD, panels squeezed between the left column and the minimap
   ctx.setTransform(DPR * u, 0, 0, DPR * u, SAFE.l * DPR, SAFE.t * DPR);
   const ins = ipadInset(), W = (VW - SAFE.l - SAFE.r - ins.x) / u, H = (VH - SAFE.t - SAFE.b - ins.y) / u; // the iPad takes part of the screen
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
@@ -5682,24 +5689,24 @@ function drawHUD(now) {
   ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(14, 104, 216, 3); ctx.fillStyle = '#9aa58e'; ctx.fillRect(14, 104, 216 * P.stamina, 3);
   // stance + detection
   let det = 0; if (G.mode === 'op') for (const e of L.enemies) if (e.susOn === P || (e.state === 'combat' && e.target === P)) det = Math.max(det, e.state === 'combat' ? 1 : e.sus);
-  ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, 110, 220, 18);
+  ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, 110, 220, 18); G.banR.push([12, 232, 110, 128]);
   ctx.font = 'bold 11px "Share Tech Mono",monospace';
   ctx.fillStyle = P.crouch ? '#4fd8ff' : P.sprinting ? '#ff8a3d' : '#dfe5d6'; ctx.fillText(P.crouch ? '▼ CROUCHED' : P.sprinting ? '▲ SPRINTING (LOUD)' : '■ STANDING', 18, 123);
   if (G.mode === 'op') { ctx.fillStyle = det >= 1 ? '#ff3b3b' : det > .05 ? '#ffd23f' : '#3ddc84'; ctx.textAlign = 'right'; ctx.fillText(det >= 1 ? 'SPOTTED!' : det > .05 ? 'SUSPICIOUS ' + Math.round(det * 100) + '%' : 'HIDDEN', 226, 123); ctx.textAlign = 'left'; }
   // weapon
   const Wp = WEAPONS[P.weapon];
-  ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, 132, 220, 42);
+  ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, 132, 220, 42); G.banR.push([12, 232, 132, 174]);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 15px "Share Tech Mono",monospace'; ctx.fillText(Wp.name + (Wp.silenced && !/\bSD\b/.test(Wp.name) ? ' ·SD' : ''), 20, 150); // "SNIPER ·SD" (not "MP5-SD ·SD")
   ctx.fillStyle = '#ffd23f'; ctx.textAlign = 'right'; ctx.fillText(Wp.ammo ? P.ammo[Wp.ammo] : '∞', 224, 150); ctx.textAlign = 'left';
   ctx.font = '10px "Share Tech Mono",monospace';
   let wx = 18; WEAPON_ORDER.forEach((w, i) => { ctx.fillStyle = !P.weapons[w] ? '#333' : w === P.weapon ? '#ffd23f' : '#8a957e'; ctx.fillText((i + 1) + WEAPONS[w].short, wx, 167); wx += 30; });
-  ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, 178, 220, 18);
+  ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, 178, 220, 18); G.banR.push([12, 232, 178, 196]);
   ctx.font = 'bold 11px "Share Tech Mono",monospace'; let gx = 18;
   for (const k of GADGETS) { ctx.fillStyle = k === P.gadget ? '#9fff5f' : '#7d8a76'; const t = (k === P.gadget ? '▸' : '') + GADGET_NAME[k].slice(0, 5) + '×' + (P.gadgets[k] || 0); ctx.fillText(t, gx, 191); gx += ctx.measureText(t).width + 10; }
   py = 202;
   if (G.mode === 'op') {
     let kx = 12; for (const k of ['green', 'yellow', 'red']) { ctx.fillStyle = P.keys[k] ? KEYCOL[k] : 'rgba(255,255,255,.08)'; ctx.fillRect(kx, py, 30, 16); ctx.fillStyle = P.keys[k] ? '#111' : 'rgba(255,255,255,.2)'; ctx.fillRect(kx + 3, py + 5, 12, 3); kx += 36; }
-    ctx.fillStyle = '#7d8a76'; ctx.font = '11px "Share Tech Mono",monospace'; ctx.fillText('KEYCARDS', kx + 4, py + 12); py += 22;
+    ctx.fillStyle = '#7d8a76'; ctx.font = '11px "Share Tech Mono",monospace'; ctx.fillText('KEYCARDS', kx + 4, py + 12); G.banR.push([12, 232, py, py + 16]); py += 22;
   }
   // squad panel
   const mine = myOps();
@@ -9259,7 +9266,7 @@ function ipadRender(full) {
   const W = G.dir; if (!W) return;
   const army = OPS.filter(o => o.team === 'A' && o.state === 'ok');
   const head = `<div class="ipbar"><span>${ipClock()}</span><span>◉ IRONGATE-NET${W.power ? '' : ' · <b style="color:#ff6b6b">GRID DOWN</b>'}</span><span>${Math.max(9, 100 - Math.floor(G.time / 14))}% ▮</span></div>
-    <div class="iphead"><b>DIRECTOR</b><span style="color:${ALERTS[G.alert].c}">${ALERTS[G.alert].label}${W.steel ? ' <span style="color:#c8d6e4">· 🛡 LOCKDOWN</span>' : ''}</span><span>${W.phase === 'wave' ? 'WAVE ' + W.wave + '/' + W.waves + ' · ' + army.length + ' HOSTILE' : W.phase === 'done' ? 'SHIFT OVER' : 'WAVE ' + (W.wave + 1) + ' IN ' + Math.max(0, Math.ceil(W.t)) + 's'}</span><button class="ipx" data-ip="close">✕</button></div>
+    <div class="iphead"><b>DIRECTOR</b><span class="ipst"><span style="color:${ALERTS[G.alert].c}">${ALERTS[G.alert].label}${W.steel ? ' <span style="color:#c8d6e4">· 🛡 LOCKDOWN</span>' : ''}</span><span>${W.phase === 'wave' ? 'WAVE ' + W.wave + '/' + W.waves + ' · ' + army.length + ' HOSTILE' : W.phase === 'done' ? 'SHIFT OVER' : 'WAVE ' + (W.wave + 1) + ' IN ' + Math.max(0, Math.ceil(W.t)) + 's'}</span></span><button class="ipx" data-ip="close">✕</button></div>
     <div class="iptabs">${IP_TABS.map(([k, ic, l], i) => `<button data-ip="tab" data-arg="${k}" class="${IP.tab === k ? 'on' : ''}">${ic} ${l}<i>${i + 1}</i></button>`).join('')}</div>`;
   let hd = document.getElementById('iphd');
   if (!hd || full) { ipad.innerHTML = `<div id="iphd"></div><div class="ipbody" id="ipbody"></div>`; hd = document.getElementById('iphd'); IP.built = ''; IP.html = ''; }
