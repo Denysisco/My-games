@@ -2483,7 +2483,7 @@ function nearInteractable() {
   if (takedownTarget(P)) return 'TAKEDOWN';
   const dn = OPS.find(o => o.team === P.team && o.state === 'down' && Math.hypot(o.x - P.x, o.y - P.y) < 48);
   if (dn) return P.revive ? 'REVIVING…' : 'REVIVE ' + dn.name;
-  { const c = nearConsole(); if (c) return c.dir ? dirConLabel(c) : G.mode === 'dir' && c.kind === 'cams' ? 'CAMERA WALL — OPEN THE FEEDS' : c.used ? null : c.kind === 'armoury' ? 'ARMOURY — PICK ONE WEAPON' : 'CAMERAS OFF'; }
+  { const c = nearConsole(); if (c) return c.dir ? dirConLabel(c) : G.mode === 'dir' && c.kind === 'cams' ? 'CAMERA WALL — OPEN THE FEEDS' : c.used ? null : c.kind === 'armoury' ? 'ARMORY — PICK ONE WEAPON' : 'CAMERAS OFF'; }
   { const g = nearBlast(); if (g !== null) return G.retina && !G.retina.res ? '◉ SCANNING — HOLD STILL' : gateShut(g) ? '◉ RETINA SCAN — OPEN THE ' + GATE_NAME[g] : 'SHUT THE ' + GATE_NAME[g]; }
   if (G.mode === 'op') for (const t of L.terminals) if (Math.hypot(t.x - P.x, t.y - P.y) < 48) return t.solved ? null : 'USE KEYPAD';
   for (const n of L.notes) if ((n.read || armyMode()) && Math.hypot(n.x - P.x, n.y - P.y) < 48) return 'READ NOTE';
@@ -2552,11 +2552,11 @@ function useConsole(c, ai) {
 /* ---------------- ARMOURY: take any ONE weapon (your SD pistol stays as a sidearm) ---------------- */
 const ARMOURY = [['smgsd', 'silenced, quiet', 400], ['rifle', 'loud, all-round', 210], ['shotgun', 'loud, close range', 28], ['sniper', 'silenced, one-shot, 5 rounds', SNIPER_MAX], ['lmg', 'loud, huge mag', 320]];
 function openArmoury(c) {
-  if (c.used) { msg('The armoury is empty — you already took your weapon', '#86907a'); return; }
+  if (c.used) { msg('The armory is empty — you already took your weapon', '#86907a'); return; }
   if (G.cmdOpen) closeCmd();
   G.cmdOpen = true; G.armoury = c;
   const box = document.getElementById('cmd');
-  box.innerHTML = '<h4>▣ ARMOURY · TAKE ONE WEAPON — ANY WEAPON (SD pistol stays)</h4>' +
+  box.innerHTML = '<h4>▣ ARMORY · TAKE ONE WEAPON — ANY WEAPON (SD pistol stays)</h4>' +
     ARMOURY.map(([w, d], i) => `<button data-c="${i}"><b>${i + 1}</b>${WEAPONS[w].name} <span style="color:#86907a">· ${d}</span></button>`).join('') + `<button data-c="x"><b>${touch.on ? '✕' : 'E'}</b>Leave</button>`;
   box.classList.remove('hidden');
   box.querySelectorAll('button').forEach(b => {
@@ -2790,7 +2790,7 @@ function damageEnemy(e, dmg, src, silent) {
     e.pings = (e.pings || 0) + 1; e.hp -= dmg * CAM_ARMOR; e.flash = .05; e.lastHitT = G.time;
     burst(e.x, e.y, '#ffd27a', 4, 170, .18, 2);
     if (fresh > .07 && v > .1) tone(2400 + rand(-350, 350), .05, 'triangle', .05 * v, -900);
-    if (e.pings <= CAM_GIVEUP && fresh > .6) floater(e.x, e.y - e.r - 12, 'ARMOURED', '#9fd8ff'); // the first few hits only, not every stray round
+    if (e.pings <= CAM_GIVEUP && fresh > .6) floater(e.x, e.y - e.r - 12, 'ARMORED', '#9fd8ff'); // the first few hits only, not every stray round
     e.pingT = G.time;
     if (e.hp <= 0) killEnemy(e, src);
     return;
@@ -2810,7 +2810,7 @@ function damageEnemy(e, dmg, src, silent) {
   if (ETYPES[e.type].armor) { // armour: soaks part of each hit but cracks as it takes damage
     if (e.plate === undefined) e.plate = 1;
     const raw = dmg; dmg *= 1 - ETYPES[e.type].armor * e.plate;
-    if (e.plate > 0) { e.plate = Math.max(0, e.plate - raw / (e.maxhp * .4)); if (e.plate === 0) floater(e.x, e.y - e.r - 16, 'ARMOUR BROKEN', '#ffd23f'); }
+    if (e.plate > 0) { e.plate = Math.max(0, e.plate - raw / (e.maxhp * .4)); if (e.plate === 0) floater(e.x, e.y - e.r - 16, 'ARMOR BROKEN', '#ffd23f'); }
   }
   if (e.armorD) dmg *= 1 - dirSoak(e); // Director mode: your guards wear body armour
   e.hp -= dmg; e.flash = .08; e.lastHitT = G.time;
@@ -2978,7 +2978,7 @@ function enterCombat(e, h, startle) {
   if (e.dog && e.dog.leash === e && L.enemies.includes(e.dog) && e.dog.hp > 0 && e.dog.state !== 'combat' && !(e.dog.stun > 0)) { const dg = e.dog; enterCombat(dg, h); if (Math.hypot(e.x - P.x, e.y - P.y) < 700) msg('K9 HANDLER: "' + pick(['Get him!', 'Release — go!', 'Take him down, boy!']) + '"', '#c8a24a'); k9Released(dg, h); }
   if (e.leash && L.enemies.includes(e.leash) && e.leash.hp > 0 && e.leash.state !== 'combat' && !e.leash.sleep && !(e.leash.stun > 0)) enterCombat(e.leash, h);
   if (e.type === 'dog') { sfx('bark'); } else sfx('spot');
-  const why = (e.type === 'dog' ? 'A K9 UNIT' : 'A ' + ETYPES[e.type].name) + ' SPOTTED SOMEONE';
+  const why = aUnit(e.type) + ' SPOTTED SOMEONE';
   if (startle) { e.radioT = startle; e.radioX = h.x; e.radioY = h.y; e.radioWhy = why; e.alarmT = -startle; return; } // just got shot: takes a moment to get on the radio
   if (G.alert === 'GREEN') setAlert('YELLOW', why);
   radioNearby(e, h.x, h.y);
@@ -3127,7 +3127,7 @@ function updateGuard(e, dt) {
   // ---- raising the alarm takes a few seconds of contact: drop them fast and nobody hears about it
   if (e.state === 'combat' && h && T.alarm && A.lvl < 2) {
     e.alarmT += dt;
-    if (e.alarmT > T.alarm * D.alarm) setAlert('RED', (e.type === 'dog' ? 'A K9 UNIT' : 'A ' + T.name) + ' RAISED THE ALARM', h.x, h.y);
+    if (e.alarmT > T.alarm * D.alarm) setAlert('RED', aUnit(e.type) + ' RAISED THE ALARM', h.x, h.y);
   }
   if (e.type === 'officer' && e.state === 'combat' && h && G.time - (e.orderT || -9) > 7) {
     e.orderT = G.time; let n = 0;
@@ -3613,7 +3613,7 @@ function planHawk(o) {
 }
 const compass = (dx, dy) => ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'][((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
 function talkList() {
-  return [['stick', G.bravoMode === 'join' ? 'Go on without me' : 'Stick with me'], ['bstealth', G.bravoStealth ? 'Go loud (weapons free)' : 'Go quiet (full stealth)'], ['bretreat', 'Fall back to camp'], ['bkill', 'Quiet takedown — click the target'], ['bhold', G.bravoMode === 'hold' ? 'Holding — move out (go on without me)' : 'Hold position (stop moving)']];
+  return [['stick', G.bravoMode === 'join' ? 'Go on without me' : 'Stick with me'], ['bstealth', G.bravoStealth ? 'Go loud (weapons free)' : 'Go quiet (full stealth)'], ['bretreat', 'Fall back to camp'], ['bkill', 'Quiet takedown — ' + (touch.on ? 'tap' : 'click') + ' the target'], ['bhold', G.bravoMode === 'hold' ? 'Holding — move out (go on without me)' : 'Hold position (stop moving)']];
 }
 function openTalk() {
   if (P.dead || G.mode !== 'op') return;
@@ -5613,6 +5613,10 @@ function secChipBox() { // where the SECURITY chip is on screen (CSS px), re-mea
   }
   return secBoxC;
 }
+function aWord(w) { return (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w; } // "an office door", "a keypad"
+function aUnit(type, lc) { // "A SNIPER", "AN OFFICER" (lc: "an officer", in a sentence); no "a" before the general's own name or a team's ("CYBER SECURITY SPOTTED SOMEONE")
+  const n = ETYPES[type] ? ETYPES[type].name : 'UNIT'; if (type === 'boss' || type === 'cyber') return lc && type === 'cyber' ? lcName(n) : n;
+  const w = aWord(lc ? lcName(n) : n); return lc ? w : w.replace(/^an? /, m => m.toUpperCase()); }
 function lcName(s) { return String(s || '').toLowerCase().replace(/\b(k9|hq|qrf|cctv)\b/g, m => m.toUpperCase()); } // "K9 HANDLER" in a sentence: "K9 handler", not "k9 handler"
 function mapKey(g, items, u, W, H, bg, fg, dry) { // a map's colour key along its bottom edge; it wraps onto more rows when the map is too narrow for one (dry: only work out its box)
   const rows = [[]]; let x = 6 * u, mx = 0;
@@ -5656,11 +5660,11 @@ function drawHUD(now) {
   ctx.globalAlpha = blink; ctx.fillStyle = A.c; ctx.fillRect(12, 12, 8, 44); ctx.globalAlpha = 1;
   ctx.strokeStyle = A.c; ctx.lineWidth = 1; ctx.strokeRect(12.5, 12.5, 219, 43);
   ctx.fillStyle = A.c; ctx.font = 'bold 20px "Share Tech Mono",monospace'; ctx.fillText(A.label, 28, 34);
-  ctx.fillStyle = '#9aa58e'; ctx.font = '11px "Share Tech Mono",monospace'; { const dd = G.alert === 'BLACK' ? 'BUNKER LOCKDOWN' : G.mode === 'dir' ? ({ YELLOW: 'ON EDGE · PATROLS DOUBLE-TIME', RED: 'ALARM · ARMOURY OPEN' }[G.alert] || A.desc) : A.desc, sub = G.mode === 'def' ? 'BASE DEFENDER · ' + CLASSES[P.cls || 'assault'].name : G.mode === 'dir' ? (ctx.measureText('THE DIRECTOR · ' + dd).width <= 198 ? 'THE DIRECTOR · ' + dd : dd) : A.desc; ctx.fillText(fitText(sub, 198), 28, 49); } // never spill out of the badge
+  ctx.fillStyle = '#9aa58e'; ctx.font = '11px "Share Tech Mono",monospace'; { const dd = G.alert === 'BLACK' ? 'BUNKER LOCKDOWN' : G.mode === 'dir' ? ({ YELLOW: 'ON EDGE · PATROLS DOUBLE-TIME', RED: 'ALARM · ARMORY OPEN' }[G.alert] || A.desc) : A.desc, sub = G.mode === 'def' ? 'BASE DEFENDER · ' + CLASSES[P.cls || 'assault'].name : G.mode === 'dir' ? (ctx.measureText('THE DIRECTOR · ' + dd).width <= 198 ? 'THE DIRECTOR · ' + dd : dd) : A.desc; ctx.fillText(fitText(sub, 198), 28, 49); } // never spill out of the badge
   // --- you
   hbar(12, 62, 220, P.hp, P.maxhp, P.hp < 30 ? '#ff3b3b' : '#d2334c', 'HEALTH ' + Math.ceil(Math.max(0, P.hp)));
   hbar(12, 84, 220, P.armor, 200, P.armor > 100 ? '#2f7dff' : '#3aa6d0', 'ARMOR ' + Math.ceil(P.armor));
-  const compact = G.mode === 'dir' && IP.open && (small || short); // the iPad is open on a phone: keep the live view clear
+  const compact = G.mode === 'dir' && IP.open && (small || short || H < 400); // the iPad is open on a phone (or fills the bottom of a narrow upright window): keep the live view clear
   let py = 110;
   if (!compact) {
   ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(14, 104, 216, 3); ctx.fillStyle = '#9aa58e'; ctx.fillRect(14, 104, 216 * P.stamina, 3);
@@ -5673,7 +5677,7 @@ function drawHUD(now) {
   // weapon
   const Wp = WEAPONS[P.weapon];
   ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, 132, 220, 42);
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 15px "Share Tech Mono",monospace'; ctx.fillText(Wp.name + (Wp.silenced ? ' ·SD' : ''), 20, 150);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 15px "Share Tech Mono",monospace'; ctx.fillText(Wp.name + (Wp.silenced && !/\bSD\b/.test(Wp.name) ? ' ·SD' : ''), 20, 150); // "SNIPER ·SD" (not "MP5-SD ·SD")
   ctx.fillStyle = '#ffd23f'; ctx.textAlign = 'right'; ctx.fillText(Wp.ammo ? P.ammo[Wp.ammo] : '∞', 224, 150); ctx.textAlign = 'left';
   ctx.font = '10px "Share Tech Mono",monospace';
   let wx = 18; WEAPON_ORDER.forEach((w, i) => { ctx.fillStyle = !P.weapons[w] ? '#333' : w === P.weapon ? '#ffd23f' : '#8a957e'; ctx.fillText((i + 1) + WEAPONS[w].short, wx, 167); wx += 30; });
@@ -5716,17 +5720,27 @@ function drawHUD(now) {
     ctx.fillStyle = '#7d8a76'; ctx.font = '11px "Share Tech Mono",monospace';
     { let nt = L.def.name + ' // ' + ({ op: 'INFILTRATION', def: 'DEFENSE', dir: 'DIRECTOR' }[G.mode] || '') + ' · ' + TIERS[G.diff].name, nx = W / 2; const ny = small || short ? H - 10 : 22;
       if (ny > chY) { const nw = ctx.measureText(nt).width; if (nx - nw / 2 < chX) { nx = chX + nw / 2; if (nx + nw / 2 > W - 6) { nt = fitText(nt, W - 6 - chX); nx = (chX + W - 6) / 2; } } } // phones: slide it right of the chip
+      if (!small && !short && nx - ctx.measureText(nt).width / 2 < 244) { nx = (244 + W - 212) / 2; if (ctx.measureText(nt).width > W - 464) nt = fitText(({ op: 'INFILTRATION', def: 'DEFENSE', dir: 'DIRECTOR' }[G.mode] || '') + ' · ' + TIERS[G.diff].name, W - 464); } // a narrow desktop window: between the left column and the minimap
       ctx.fillText(nt, nx, ny); }
     ctx.font = 'bold 13px "Share Tech Mono",monospace';
-    let ow = Math.min(W - 24, ctx.measureText(obj).width + 24), objY = small || short ? H - 50 : 32;
-    if (objY + 22 > chY && W / 2 - ow / 2 < chX) { if (W - 2 * chX >= .75 * ow) ow = W - 2 * chX; else { hudLift = objY + 22 - chY; objY -= hudLift; } } // phones: narrower, or just above the chip
-    let ol = [fitText(obj, ow - 12)]; // a phone: a long objective takes 2 lines instead of losing its end
+    let ow = Math.min(W - 24, ctx.measureText(obj).width + 24), objY = small || short ? H - 50 : 32, ox = W / 2, ol = null;
+    if (!small && !short && ox - ow / 2 < 244) { // a desktop window too narrow for the line (it sat over the left column and the minimap): between them, on 2 lines if need be, or just below the minimap
+      const two = w => { if (ctx.measureText(obj).width <= w - 12) return [obj]; const wd = obj.split(' '); let a = ''; while (wd.length > 1 && ctx.measureText(a ? a + ' ' + wd[0] : wd[0]).width <= w - 12) a = a ? a + ' ' + wd.shift() : wd.shift(); return a ? [a, wd.join(' ')] : [obj]; };
+      const gw = W - 456; ol = two(gw);
+      if (gw >= 160 && ol.every(t => ctx.measureText(t).width <= gw - 12)) { ox = (244 + W - 212) / 2; ow = Math.min(ow, gw); }
+      else if (H >= 600) { ow = Math.min(ow, W - 268); ox = 250 + ow / 2; objY = 196; ol = two(ow); }
+      else ol = null; // a window short as well as narrow: no room below the minimap (the player is just under it), so as before
+      if (ol) ol = ol.map(t => fitText(t, ow - 12));
+    }
+    if (objY + 22 > chY && ox - ow / 2 < chX) { if (W - 2 * chX >= .75 * ow) ow = W - 2 * chX; else { hudLift = objY + 22 - chY; objY -= hudLift; } } // phones: narrower, or just above the chip
+    ol = ol || [fitText(obj, ow - 12)]; // a phone: a long objective takes 2 lines instead of losing its end
     if ((small || short) && ol[0] !== obj) { const wd = obj.split(' '); let a = ''; while (wd.length > 1 && ctx.measureText(a ? a + ' ' + wd[0] : wd[0]).width <= ow - 12) a = a ? a + ' ' + wd.shift() : wd.shift(); if (a) { ol = [a, fitText(wd.join(' '), ow - 12)]; objY -= 18; hudLift += 18; } }
-    ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(W / 2 - ow / 2, objY, ow, 22 + (ol.length - 1) * 18); txB.push([W / 2 - ow / 2, objY, W / 2 + ow / 2, objY + 22 + (ol.length - 1) * 18]);
-    ctx.fillStyle = '#e9eee0'; ol.forEach((t, i) => ctx.fillText(t, W / 2, objY + 15 + i * 18));
+    ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(ox - ow / 2, objY, ow, 22 + (ol.length - 1) * 18); txB.push([ox - ow / 2, objY, ox + ow / 2, objY + 22 + (ol.length - 1) * 18]);
+    ctx.fillStyle = '#e9eee0'; ol.forEach((t, i) => ctx.fillText(t, ox, objY + 15 + i * 18));
+    const oDn = !small && !short && objY < 100 ? (ol.length - 1) * 18 : 0; G.hudObjDn = oDn; G.hudObjB = !small && !short && objY > 100 ? objY + 22 + (ol.length - 1) * 18 : 0; // a 2-line mission line up top: the countdown and TERMINATOR's panel go under it (below the minimap: TERMINATOR's panel goes under it there)
     const tall = small && VH >= VW, rsL = 238, rsR = tall ? W - 6 : W - 201, rs = small && rsR - rsL >= 150, rcx = (rsL + rsR) / 2; // a phone: the squad list and REX's panel fill the left side down past y 300, so these go right of them (held sideways: up top, left of the map buttons)
     if (G.alert === 'BLACK') {
-      const tx = tall && rs ? rcx : W / 2, ty = tall ? 290 : 116, ly = tall ? 248 : 74; // held sideways: up top, as on a bigger screen (it sat between the thumb buttons)
+      const tx = tall && rs ? rcx : !small && !short && W / 2 - 96 < 244 ? (244 + W - 212) / 2 : W / 2, ty = tall ? 290 : 116 + oDn, ly = tall ? 248 : 74 + oDn; // held sideways: up top, as on a bigger screen (it sat between the thumb buttons)
       ctx.font = 'bold 42px "Black Ops One",Impact,sans-serif'; const tm = Math.max(0, G.meltdown);
       ctx.fillStyle = tm < 20 && Math.sin(now * 12) > 0 ? '#fff' : '#ff3b3b';
       ctx.fillText(Math.floor(tm / 60) + ':' + String(Math.floor(tm % 60)).padStart(2, '0') + '.' + Math.floor((tm % 1) * 10), tx, ty);
@@ -6092,7 +6106,7 @@ function defMenu() {
   G.state = 'menu'; stopSiren(); G.menuFn = defMenu;
   const d = G.ddiff || 2, T = TIERS[d], F = TIERS[Math.max(0, d - 1)];
   showScreen(`<div class="card"><h2 style="color:#3ddc84">DEFEND THE BASE</h2>
-    <p class="sub">You are base security with real guns: <b>M4, shotgun, SD pistol, grenades</b>. Three armoured sergeants (HARD rank) with ballistic shields follow you, shoot on sight and take your orders, and every soldier, dog, camera and turret in the base is on your side.<br>An intruder <b>ARMY</b> starts outside the fence: two squads of five, each with its own leader. The leaders split up, sneak, knife lone guards and hunt keycards and codes across the whole base. Their target: <b>the General's computer</b> in the HQ. Wipe them out, or hold for ${fmtT(T.time * 2.5)}.</p>
+    <p class="sub">You are base security with real guns: <b>M4, shotgun, SD pistol, grenades</b>. Three armored sergeants (HARD rank) with ballistic shields follow you, shoot on sight and take your orders, and every soldier, dog, camera and turret in the base is on your side.<br>An intruder <b>ARMY</b> starts outside the fence: two squads of five, each with its own leader. The leaders split up, sneak, knife lone guards and hunt keycards and codes across the whole base. Their target: <b>the General's computer</b> in the HQ. Wipe them out, or hold for ${fmtT(T.time * 2.5)}.</p>
     <div class="lbl">INTRUDER SQUAD</div><div>${diffButtons(d, 'ddiff')}</div>
     <div style="margin:8px 0;font-size:12px;color:#9aa58e">Leaders SHADOW & REAPER: <span style="color:${T.color}">${T.name}</span> (same stats) · 8 troopers: <span style="color:${F.color}">${F.name}</span> (one level lower)</div>
     <div style="margin:6px 0 8px;font-size:12px;color:#ffb347">⛨ The base's own <b>SECURITY SYSTEM</b> is on your side: tap ${touch.on ? 'the amber light' : '⌘'} (bottom left) for camera sweeps, leader traces, guards, the dogs and the vault seal.</div>
@@ -6111,7 +6125,7 @@ function resume() { hideScreen(); G.state = 'play'; last = performance.now(); }
 
 /* ================= CLASSES ================= */
 const CLASSES = {
-  assault:  { name: 'ASSAULT',     color: '#ff8a3d', icon: '▲', desc: 'M4 rifle from the start, +50 armour and an extra frag. Takes 15% less damage from bullets.' },
+  assault:  { name: 'ASSAULT',     color: '#ff8a3d', icon: '▲', desc: 'M4 rifle from the start, +50 armor and an extra frag. Takes 15% less damage from bullets.' },
   recon:    { name: 'RECON',       color: '#4fd8ff', icon: '◉', desc: 'Silenced sniper rifle + extra smoke. Quieter footsteps, harder to spot when crouched, spots guards on the map from much farther.' },
   breacher: { name: 'BREACHER',    color: '#ffd23f', icon: '■', desc: 'Shotgun, 3 flashbangs, 2 frags, 125 HP. Explosions do half damage to you.' },
   handler:  { name: 'DOG HANDLER', color: '#c8a070', icon: '◆', desc: 'Your K9 partner REX fights beside you. G opens his own command screen with 8 orders: SIC \'EM (silent takedown on anyone who hasn\'t seen him), HEEL, STAY, BARK lure, SNIFF (see them through walls), GUARD ME, FETCH items, TRACK the nearest scent. He gets his own cutscenes.' },
@@ -6151,14 +6165,14 @@ const SAVE = (() => {
 })();
 function saveGame() { try { localStorage.setItem('irongate_save', JSON.stringify(SAVE)); } catch (e) {} }
 const UPGRADES = [
-  { k: 'kevlar',  tab: 'you',  icon: '🦺', name: 'KEVLAR WEAVE',          max: 3, cost: [60, 120, 200], what: 'Start every mission with more armour', desc: l => '+' + 15 * l + ' armour at the start' },
+  { k: 'kevlar',  tab: 'you',  icon: '🦺', name: 'KEVLAR WEAVE',          max: 3, cost: [60, 120, 200], what: 'Start every mission with more armor', desc: l => '+' + 15 * l + ' armor at the start' },
   { k: 'medic',   tab: 'you',  icon: '✚',  name: 'FIELD MEDIC',           max: 3, cost: [80, 150, 240], what: 'More health', desc: l => '+' + 10 * l + ' max health' },
   { k: 'bando',   tab: 'you',  icon: '💣', name: 'BANDOLIER',             max: 2, cost: [100, 220],     what: 'Extra grenades', desc: l => '+' + l + ' frag, smoke and flashbang' },
   { k: 'legs',    tab: 'you',  icon: '👟', name: 'CONDITIONING',          max: 3, cost: [70, 140, 220], what: 'Faster on your feet', desc: l => '+' + 6 * l + '% speed · stamina refills ' + 25 * l + '% faster' },
   { k: 'ammo',    tab: 'you',  icon: '📦', name: 'AMMO CACHE',            max: 2, cost: [60, 140],      what: 'More rounds for every gun', desc: l => '+' + 30 * l + '% ammo (MP5, M4, LMG, shotgun) · +' + l + ' rocket' },
   { k: 'k9',      tab: 'you',  icon: '🐕', name: 'K9 TRAINING',           max: 3, cost: [90, 170, 260], what: 'REX gets tougher (DOG HANDLER class)', desc: l => 'REX: +' + 25 * l + '% health · bites ' + 15 * l + '% harder' },
   { k: 'cams',    tab: 'base', icon: '📹', name: 'HD CAMERAS',            max: 3, cost: [80, 160, 260], what: 'Better cameras all over the base', desc: l => 'cameras see ' + 15 * l + '% farther · ' + 50 * l + '% tougher' },
-  { k: 'detail',  tab: 'base', icon: '👥', name: 'PROTECTIVE DETAIL',     max: 2, cost: [150, 300],     what: 'A bigger, tougher bodyguard team', desc: l => 'a third bodyguard, AGENT REYES' + (l >= 2 ? ' · every bodyguard +25% health and heavier armour' : '') },
+  { k: 'detail',  tab: 'base', icon: '👥', name: 'PROTECTIVE DETAIL',     max: 2, cost: [150, 300],     what: 'A bigger, tougher bodyguard team', desc: l => 'a third bodyguard, AGENT REYES' + (l >= 2 ? ' · every bodyguard +25% health and heavier armor' : '') },
   { k: 'sentry',  tab: 'base', icon: '🎯', name: 'BUNKER SENTRIES',       max: 2, cost: [120, 240],     what: 'More sentry guns in CODE BLACK', desc: l => '+' + l + ' sentry gun' + (l > 1 ? 's' : '') + ' in the airlock (' + (2 + l) + ' total)' },
   { k: 'doors',   tab: 'base', icon: '🚪', name: 'REINFORCED BLAST DOORS', max: 3, cost: [100, 180, 280], what: 'Tougher bunker doors — and they look it', desc: l => ['', 'MK I bolted plate', 'MK II cross-braced', 'MK III vault-grade, glowing seams'][l] + ' · drills and torches take ' + 30 * l + '% longer' },
   { k: 'hotline', tab: 'base', icon: '☎️', name: 'HOTLINE',               max: 3, cost: [90, 170, 250], what: 'Backup gets there sooner', desc: l => 'every backup team arrives ' + 15 * l + '% sooner' },
@@ -6173,7 +6187,7 @@ const rankOf = t => { let i = 0; for (let k = 0; k < RANKS.length; k++) if (t >=
 const DIFF_X = [1, .8, 1, 1.35, 1.8]; // merit multiplier by difficulty
 function rankLine() {
   const i = rankOf(SAVE.total), nx = RANKS[i + 1], pct = nx ? Math.round((SAVE.total - RANKS[i][0]) / (nx[0] - RANKS[i][0]) * 100) : 100;
-  return `<div class="rankline">RANK <b>${RANKS[i][1]}</b> · <b>◆ ${SAVE.merit}</b> MERIT TO SPEND <span style="white-space:nowrap">· <b>🎖 ${medalCount()}/${MEDALS.length}</b> MEDALS</span><div class="rkbar" title="${nx ? nx[1] + ' at ' + nx[0] + ' merit earned' : 'top rank'}"><i style="width:${pct}%"></i></div><small>${nx ? 'next rank: ' + nx[1] + ' (' + (nx[0] - SAVE.total) + ' more merit)' : 'the highest rank there is'}</small></div>`;
+  return `<div class="rankline">RANK <b>${RANKS[i][1]}</b>&nbsp;· <b>◆ ${SAVE.merit}</b> MERIT TO SPEND&nbsp;· <span style="white-space:nowrap"><b>🎖 ${medalCount()}/${MEDALS.length}</b> MEDALS</span><div class="rkbar" title="${nx ? nx[1] + ' at ' + nx[0] + ' merit earned' : 'top rank'}"><i style="width:${pct}%"></i></div><small>${nx ? 'next rank: ' + nx[1] + ' (' + (nx[0] - SAVE.total) + ' more merit)' : 'the highest rank there is'}</small></div>`;
 }
 // paid once per run, from the end screen: [[label, amount], ...] × the difficulty multiplier
 function awardMerit(lines) {
@@ -7153,8 +7167,8 @@ function updateTrack(dt) {
   const d = Math.hypot(t.x - k.x, t.y - k.y);
   if ((d < 170 && sightLine(k.x, k.y, t.x, t.y)) || d < 60) { // found them: he points and growls, and they're marked for everyone
     markUnit(t, 14); k.mode = 'stay'; k.stayX = k.x; k.stayY = k.y; k.target = null; k.angle = Math.atan2(t.y - k.y, t.x - k.x); k.lookA = k.angle; k.lookT = 4;
-    floater(k.x, k.y - 20, 'GRRR…', '#ffd23f'); msg('REX found ' + (t.op ? t.name : 'a ' + lcName(ETYPES[t.type].name)) + ' and is pointing — marked for 14s. He holds there ' + (touch.on ? '(K9 button → HEEL)' : '(H = heel)'), '#ffd23f'); sfx('radio');
-    cine({ key: 'track', focus: { x: (k.x + t.x) / 2, y: (k.y + t.y) / 2 }, title: 'REX FOUND THEM', sub: (t.op ? t.name : 'A ' + ETYPES[t.type].name) + ' — marked for 14 seconds', dur: 1.6, slow: .35, zoom: 1.5, gap: 10 });
+    floater(k.x, k.y - 20, 'GRRR…', '#ffd23f'); msg('REX found ' + (t.op ? t.name : aUnit(t.type, true)) + ' and is pointing — marked for 14s. He holds there ' + (touch.on ? '(K9 button → HEEL)' : '(H = heel)'), '#ffd23f'); sfx('radio');
+    cine({ key: 'track', focus: { x: (k.x + t.x) / 2, y: (k.y + t.y) / 2 }, title: 'REX FOUND THEM', sub: (t.op ? t.name : aUnit(t.type)) + ' — marked for 14 seconds', dur: 1.6, slow: .35, zoom: 1.5, gap: 10 });
     return;
   }
   k9Go(t.x, t.y, 160, dt, 420);
@@ -7519,14 +7533,14 @@ const DIR_WAVES = [
 const DIR_WAVE_COUNT = [0, 3, 4, 5, 6];
 // Director mode: every intruder is tougher than in the other modes, and HARD / ELITE bring more of them with plate carriers and night vision
 const DIR_BUFF = [null,
-  { hp: 1.6,  dmg: 1.25, rate: 1.25, armor: .1,  speed: 1.08, extra: 1, from: 3, from2: 99, txt: 'intruders +60% health, +25% damage, body armour, faster on their feet · bigger squads from wave 3' },
-  { hp: 1.75, dmg: 1.32, rate: 1.2,  armor: .13, speed: 1.1,  extra: 1, from: 2, from2: 99, txt: 'intruders +75% health, +32% damage, body armour, faster · +1 man in every squad from wave 2' },
-  { hp: 1.95, dmg: 1.42, rate: 1.12, armor: .17, speed: 1.13, extra: 1, from: 1, from2: 5,  txt: 'intruders +95% health, +42% damage, heavy armour, faster · +1 man in every squad (+2 in the last wave)' },
+  { hp: 1.6,  dmg: 1.25, rate: 1.25, armor: .1,  speed: 1.08, extra: 1, from: 3, from2: 99, txt: 'intruders +60% health, +25% damage, body armor, faster on their feet · bigger squads from wave 3' },
+  { hp: 1.75, dmg: 1.32, rate: 1.2,  armor: .13, speed: 1.1,  extra: 1, from: 2, from2: 99, txt: 'intruders +75% health, +32% damage, body armor, faster · +1 man in every squad from wave 2' },
+  { hp: 1.95, dmg: 1.42, rate: 1.12, armor: .17, speed: 1.13, extra: 1, from: 1, from2: 5,  txt: 'intruders +95% health, +42% damage, heavy armor, faster · +1 man in every squad (+2 in the last wave)' },
   { hp: 2.15, dmg: 1.5,  rate: 1.05, armor: .21, speed: 1.16, extra: 1, from: 1, from2: 4,  txt: 'intruders more than double health, +50% damage, heavy plate, night vision, 16% faster · +1 man in every squad, +2 from wave 4' },
 ];
 const dirExtra = (B, wave) => (wave >= B.from ? B.extra : 0) + (wave >= B.from2 ? 1 : 0);
 const dirBuff = () => DIR_BUFF[G.diff] || DIR_BUFF[2];
-const DIR_GUARD = { hp: 1.8, dmg: 1.5, acc: .68, armor: .15, bg: 1.4, txt: 'your guards: +80% health, +50% damage, sharper aim, body armour · they heal between fights and earn veteran stars ★' }; // fewer of them on your base, but every one is a veteran
+const DIR_GUARD = { hp: 1.8, dmg: 1.5, acc: .68, armor: .15, bg: 1.4, txt: 'your guards: +80% health, +50% damage, sharper aim, body armor · they heal between fights and earn veteran stars ★' }; // fewer of them on your base, but every one is a veteran
 // Director mode: two guards on every gate (perimeter, HQ, compounds, the bunker's blast doors) and extra patrols
 const DIR_POSTS = [
   [57, 80, 'heavy', 90, 'MAIN GATE'], [62, 80, 'guard', 90, 'MAIN GATE'],
@@ -7725,7 +7739,7 @@ const BG_NAMES = ['AGENT HALE', 'AGENT MORROW'];
 // the red phone: who you can call, what they send, how long it takes
 const BACKUP = {
   ss:  { who: 'SECRET SERVICE', unit: 'COUNTER ASSAULT TEAM', tag: 'USSS', n: 4, eta: 60, color: '#7fb2ff', tier: 4, hpX: 1.45, armorX: .25, kit: ['rifle', 'rifle', 'shotgun', 'rifle'], arrive: 'gate', guard: true,
-         gear: '4 agents · rifles + shotgun · heavy armour · they stay on YOU', names: ['AGENT BRANDT', 'AGENT OKAFOR', 'AGENT LINDQVIST', 'AGENT PRICE'],
+         gear: '4 agents · rifles + shotgun · heavy armor · they stay on YOU', names: ['AGENT BRANDT', 'AGENT OKAFOR', 'AGENT LINDQVIST', 'AGENT PRICE'],
          line: ['"This is the Secret Service duty desk."', '"Counter Assault Team is rolling. Stay alive, Director — four agents, one minute."'],
          look: { body: '#1b2230', head: '#0b0e13', vest: '#26324a', edge: '#7fb2ff', visor: '#cfe0ff' } },
   fbi: { who: 'FBI', unit: 'HOSTAGE RESCUE TEAM', tag: 'FBI', n: 5, eta: 90, color: '#ffd23f', tier: 3, hpX: 1.35, armorX: .2, kit: ['rifle', 'shotgun', 'rifle', 'lmg', 'rifle'], arrive: 'heli',
@@ -8383,7 +8397,7 @@ function bkSeenText(p) { // "1 ELITE leader, 2 HARD, 3 MID · 2 LMGs, an RPG"
   const guns = Object.entries(gun).map(([w, n]) => n + ' ' + (w === 'lmg' ? 'LMG' : w === 'rpg' ? 'RPG' : w === 'sniper' ? 'SNIPER' : 'SHOTGUN') + (n > 1 ? 'S' : ''));
   return order.map(k => by[k] + ' ' + k + (by[k] > 1 && k.endsWith('LEADER') ? 'S' : '')).join(', ') + (guns.length ? ' · ' + guns.join(', ') : '');
 }
-const bkKit = (p, B) => p.grade ? TIERS[p.tier].name + ' GRADE · +' + Math.round((p.hpX / B.hpX - 1) * 100) + '% health · armour ' + Math.round(p.armorX * 100) + '%' : 'standard kit';
+const bkKit = (p, B) => p.grade ? TIERS[p.tier].name + ' GRADE · +' + Math.round((p.hpX / B.hpX - 1) * 100) + '% health · armor ' + Math.round(p.armorX * 100) + '%' : 'standard kit';
 const bkWhy = p => p.blind ? 'no cameras (the power is cut): sized blind for ' + secPl(p.unseen, 'intruder') : p.seen.length ? 'sized to beat ' + bkSeenText(p) + (p.unseen ? ' + ' + p.unseen + ' off camera' : '')
   : p.unseen ? 'nobody on camera · sized for ' + secPl(p.unseen, 'intruder') + ' off camera' : 'nothing on the cameras: the standard team';
 function dirCall(k) {
@@ -9368,7 +9382,7 @@ function ipadCodesHTML() {
   return `<div class="ipcard"><div class="iph">ALERT CODE</div><div class="btns">
       <button class="ipb code g${G.alert === 'GREEN' ? ' on' : ''}" data-ip="code" data-arg="GREEN">GREEN<small>all quiet</small></button>
       <button class="ipb code y${G.alert === 'YELLOW' ? ' on' : ''}" data-ip="code" data-arg="YELLOW">YELLOW<small>patrols double-time · cams on high · floodlights</small></button>
-      <button class="ipb code r${G.alert === 'RED' ? ' on' : ''}" data-ip="code" data-arg="RED">RED<small>alarm · every guard hunts · armoury open</small></button></div>
+      <button class="ipb code r${G.alert === 'RED' ? ' on' : ''}" data-ip="code" data-arg="RED">RED<small>alarm · every guard hunts · armory open</small></button></div>
       ${W.hold ? '<div class="iprow"><span class="grow"><b>CODE ' + W.hold + ' held</b>: it stays on until you change it</span></div>' : ''}
       <button class="ipb wide black${W.blackOn ? ' on' : ''}" data-ip="black" ${why ? 'disabled' : ''}><b>⬛ CODE BLACK · ${W.black} LEFT</b><small>${W.blackOn ? 'ACTIVE — bunker sealed, sentry guns at the stairs and the main gate, weapons free. Lifts when the breach team is dead.' : why ? esc(why) : 'Seal yourself in the bunker: sentry guns at the stairs and the main gate, weapons free. They WILL bring drills.'}</small></button></div>
     <div class="ipcard"><div class="iph">BLAST DOORS</div>${gate(0, 'MAIN GATE')}${gate(3, 'OFFICE BLAST DOOR')}${gate(4, 'INNER BLAST DOOR (STAIRS)')}${gate(5, 'SAFE ROOM DOOR')}</div>
@@ -9486,7 +9500,7 @@ function dirSetCode(c) {
     W.hold = 'RED';
     const k = OPS.filter(o => o.team === 'A' && o.state === 'ok' && (o.markT > G.time || G.time - (o.spottedT || -99) < 20))[0];
     if (G.alert === 'GREEN') G.alert = 'YELLOW';
-    setAlert('RED', 'THE DIRECTOR SOUNDED THE ALARM', k ? k.x : P.x, k ? k.y : P.y); dirLog('CODE RED: alarm sounded, armoury open (heavier vests for every guard).', '#ff3b3b');
+    setAlert('RED', 'THE DIRECTOR SOUNDED THE ALARM', k ? k.x : P.x, k ? k.y : P.y); dirLog('CODE RED: alarm sounded, armory open (heavier vests for every guard).', '#ff3b3b');
   } else if (c === 'YELLOW') { W.hold = 'YELLOW'; if (G.alert === 'GREEN') setAlert('YELLOW', 'THE DIRECTOR: EVERYONE ON EDGE'); else { lowerAlert('YELLOW', 'Director: down to CODE YELLOW'); stopSiren(); } dirLog('CODE YELLOW.', '#ffd23f'); }
   else if (c === 'GREEN') {
     if (L.enemies.some(e => e.state === 'combat')) { msg('Not while your people are fighting', '#86907a'); return; }
@@ -9589,7 +9603,7 @@ function dirConsole(c) {
       W.lockerWave = W.wave; P.ammo.smg = Math.max(P.ammo.smg, 300); if (P.weapons.rifle || P.weapons.lmg) P.ammo.rifle = Math.max(P.ammo.rifle, 210); P.armor = Math.max(P.armor, 100); P.gadgets.frag++; P.gadgets.smoke++; P.gadgets.flash++;
       if (!P.weapons.shotgun) { P.weapons.shotgun = true; P.ammo.shells = 24; msg('ARMORY LOCKER: shotgun added (key 4)', '#ff8a3d'); }
       else P.ammo.shells = Math.max(P.ammo.shells, 24);
-      sfx('pick'); msg('ARMORY LOCKER: ammo, armour and grenades topped up', '#ffd23f'); return;
+      sfx('pick'); msg('ARMORY LOCKER: ammo, armor and grenades topped up', '#ffd23f'); return;
     case 'tunnel': dirTunnel(c); return;
     case 'mon': case 'desk': openIpad('cams'); return;
     case 'panic': dirPanic(); return;
@@ -9740,7 +9754,7 @@ function drawCCTV(now) {
 // the camera feed's label, drawn with the HUD so it never sits under a panel
 function drawCCTVLabel(now, W, H, small, chX = -1e9, chY = 1e9) {
   const cv0 = G.camView; if (!cv0) return;
-  const idx = camNo(cv0.e), pb = panelBox(W, small, 500), y = small || G.hudShort || IP.open && VH < 500 ? H - 14 : pb.by + 96;
+  const idx = camNo(cv0.e), pb = panelBox(W, small, 500), y = small || G.hudShort || IP.open && (VH < 500 || H < 400) ? H - 14 : pb.by + 96;
   let cx = pb.cx, t = 'REC · CAM ' + String(Math.max(idx, 0)).padStart(2, '0') + ' · ' + (roomNameAt(cv0.x, cv0.y) || 'GROUNDS') + (cv0.e.eyeBy ? ' · 👁 ' + camWho(cv0.e.eyeBy) : '') + ' · ' + ipClock() + ':' + String(Math.floor(G.time * 7) % 60).padStart(2, '0');
   ctx.font = 'bold 12px "Share Tech Mono",monospace'; ctx.textAlign = 'center'; let tw = ctx.measureText(t).width;
   if (y + 6 > chY && cx - tw / 2 - 22 < chX) { // phones: slide it right of the SECURITY chip, shortened if it has to be
@@ -9758,8 +9772,9 @@ function drawDirPanel(now, W0, H, small) {
   const army = OPS.filter(o => o.team === 'A' && o.state === 'ok'), wv = DIR_WAVES[Math.max(0, Math.min(D.wave, DIR_WAVES.length) - 1)];
   ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(bx - 6, by - 4, bw + 12, 74);
   ctx.textAlign = 'center'; ctx.font = 'bold 12px "Share Tech Mono",monospace';
-  if (D.phase === 'wave') { ctx.fillStyle = '#ff8a3d'; ctx.fillText('WAVE ' + D.wave + '/' + D.waves + ' · ' + wv.name + ' · ' + army.length + ' INTRUDER' + (army.length === 1 ? '' : 'S') + ' LEFT', Wd / 2, by + 10); }
-  else { ctx.fillStyle = D.t < 6 && Math.sin(now * 10) > 0 ? '#fff' : '#ffd23f'; ctx.fillText((D.wave ? 'WAVE ' + D.wave + ' DOWN · ' : 'GET READY · ') + 'WAVE ' + (D.wave + 1) + ' IN ' + fmtT(Math.max(0, D.t)), Wd / 2, by + 10); }
+  if (D.phase === 'wave') { ctx.fillStyle = '#ff8a3d'; const n = army.length, a = 'WAVE ' + D.wave + '/' + D.waves; // a squeezed panel (the iPad open in a narrow window): a shorter title, not one running past the box
+    ctx.fillText([a + ' · ' + wv.name + ' · ' + n + ' INTRUDER' + (n === 1 ? '' : 'S') + ' LEFT', a + ' · ' + wv.name + ' · ' + n + ' LEFT', a + ' · ' + n + ' LEFT'].find(t => ctx.measureText(t).width <= bw + 8) || fitText(a + ' · ' + n + ' LEFT', bw + 8), Wd / 2, by + 10); }
+  else { ctx.fillStyle = D.t < 6 && Math.sin(now * 10) > 0 ? '#fff' : '#ffd23f'; ctx.fillText(fitText((D.wave ? 'WAVE ' + D.wave + ' DOWN · ' : 'GET READY · ') + 'WAVE ' + (D.wave + 1) + ' IN ' + fmtT(Math.max(0, D.t)), bw + 8), Wd / 2, by + 10); }
   // squads
   const sqs = [0, 1, 2, 3].filter(s => OPS.some(o => o.team === 'A' && o.sq === s && o.wave === D.wave || o.team === 'A' && o.sq === s && o.drillTeam && o.state === 'ok'));
   const cw = sqs.length ? (bw - 8 * (sqs.length - 1)) / sqs.length : bw;
@@ -10204,11 +10219,28 @@ function secRenderLast(m) { // a streaming answer: only its own line changes
   if (stick) secLogEl.scrollTop = secLogEl.scrollHeight;
 }
 const secAI = () => !!PA_AI.fn && PA_AI.state !== 'denied' && performance.now() > PA_AI.cool && performance.now() > SEC.cool;
+function secStShort(term, bsys) { // the header status, shorter and shorter, for a narrow terminal ("LOCKED OUT 31s" → "LOCKED 31s" → "31s")
+  let l;
+  if (term) { const a = hkStatusText(); l = [a, a.replace('LOCKED OUT ', 'LOCKED ').replace('NETWORK OWNED', 'OWNED').replace('HACKING ', 'HACK '), a.replace(/^[A-Z ]+ (?=\d)/, '')]; }
+  else if (bsys) { const a = bsStatusText(), sl = a.match(/^SEALED (\d+s)/), th = a.match(/(\d+%)$/); l = [a, sl ? 'SEALED ' + sl[1] : a, sl ? sl[1] : th ? th[1] : a]; }
+  else l = ['CODE ' + G.alert, G.alert];
+  return l.filter((x, i) => i === 0 || x.length < l[i - 1].length);
+}
+let secPhC = null;
+function secPhFit(a) { // the input's hint: the longest that fits the box (a narrow phone cut "· / for commands" short)
+  const w = secIn.clientWidth, k = a + '@' + w + '@' + (document.fonts ? document.fonts.status : ''), all = [a + ' · / for commands', a + ' · / commands', a];
+  if (secIn.dataset.phk === k) return secIn.dataset.ph || all[0];
+  if (!w) return all[0];
+  const cs = getComputedStyle(secIn); secPhC = secPhC || document.createElement('canvas').getContext('2d');
+  secPhC.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  const room = w - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2;
+  const t = all.find(x => secPhC.measureText(x).width <= room) || a; secIn.dataset.phk = k; secIn.dataset.ph = t; return t;
+}
 function secStatus() {
   const st = document.getElementById('secSt');
   const term = SEC.per === 'term' && hkLive(), bsys = SEC.per === 'bsys' && bsLive(), shift = secDir() && G.state !== 'menu', t = SEC.busy ? 'THINKING… ' + Math.max(0, Math.floor((performance.now() - SEC.busy.t) / 1000)) + 's' : term ? (secAI() ? 'CLAUDE · ' : '') + hkStatusText() : bsys ? (secAI() ? 'CLAUDE · ' : '') + bsStatusText() : shift ? (secAI() ? 'CLAUDE · ' : '') + 'CODE ' + G.alert : secAI() ? 'CLAUDE' : 'BUILT-IN';
-  if (st.dataset.t !== t || st.dataset.w !== String(st.clientWidth)) { st.dataset.t = t; st.dataset.w = String(st.clientWidth); st.textContent = t; if (st.scrollWidth > st.clientWidth + 1 && (shift || term || bsys) && !SEC.busy) st.textContent = term ? hkStatusText() : bsys ? bsStatusText() : 'CODE ' + G.alert; } // too narrow: drop the CLAUDE part
-  const ph = SEC.rec ? secIn.placeholder : SEC.per === 'term' ? 'name a hack · / for commands' : SEC.per === 'bsys' ? 'your orders · / for commands' : 'talk to me · / for commands'; if (secIn.placeholder !== ph) secIn.placeholder = ph;
+  if (st.dataset.t !== t || st.dataset.w !== String(st.clientWidth)) { st.dataset.t = t; st.dataset.w = String(st.clientWidth); st.textContent = t; if (st.scrollWidth > st.clientWidth + 1 && (shift || term || bsys) && !SEC.busy) for (const c of secStShort(term, bsys)) { st.textContent = c; if (st.scrollWidth <= st.clientWidth + 1) break; } } // too narrow: drop the CLAUDE part, then shorter and shorter
+  const ph = SEC.rec ? secIn.placeholder : secPhFit(SEC.per === 'term' ? 'name a hack' : SEC.per === 'bsys' ? 'your orders' : 'talk to me'); if (secIn.placeholder !== ph) secIn.placeholder = ph;
   st.style.color = term && !SEC.busy ? hkStatusColor() : bsys && !SEC.busy ? bsStatusColor() : shift && !SEC.busy ? ({ RED: '#ff6b6b', YELLOW: '#ffd23f', BLACK: '#c98aff' })[G.alert] || '' : '';
   secEl.classList.toggle('busy', !!SEC.busy);
   const why = secBrainWhy(); if (st.title !== why) st.title = why;
@@ -10286,7 +10318,7 @@ function secBrief() {
 const SEC_PROMPT = `You are JARVIS, the security system of Fort Irongate in the video game IRONGATE. You live in a small green terminal in the corner of the player's screen, and everything you write is read out loud. The player is THE DIRECTOR.
 HOW TO TALK: calm, sharp and quick. Answer exactly what the Director asked, nothing more: no extra tips, no reminders, no status they didn't ask for. 1 or 2 short sentences, plain text, no markdown, no lists, no emoji, under 40 words unless they ask for detail. Call them Director. If they only say your name, answer only: Yes, Director?
 WHAT YOU KNOW: the LIVE STATUS block sent with each message. Use it (where intruders were seen, which cameras are down, who is fighting, doors, alert code). Only claim what it shows; if something isn't known, say so.
-ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "get 6 guards on the cameras", "everyone back to your posts"), then confirm in a few words what happened. LOCKDOWN (steel on the whole fence, the main gate the only way in) is only ever the Director's call: base_lockdown when they say lockdown or to lift it, never on your own. show_camera puts a camera on their iPad. camera_scan sweeps every camera at once and pops the scan up big in the middle of their screen: it stays up until they press its ✕, they can tap a contact there and send 2, 4, 6 or 8 guards after him, and "send 4 after him" means the contact they picked (a call for backup does not: the agency just sizes its team to what the cameras see). The bunker has an EAST WING off the bunker hall: the OPS CENTER (its holo table runs the full camera scan), the SERVER CORE (FIREWALL: their drones can't ping the Director's phone for 60s), the AI CORE (OVERWATCH: for 25s every intruder that crosses a camera is tracked) and the BUNK ROOM (wakes 4 off-shift guards once a wave, they take the hall at the bottom of the blast stairs: base_order "wake the off-shift" does it from anywhere); the Director works the others by hand down there. Every bunker room has cameras (show_bunker_cameras puts them on the iPad). Every side way in has a SIDE GATE, numbered 1 to 6 clockwise from the north-west (1 north-west, 2 north-east, 3 east road, 4 east fence, 5 south-west, 6 west road; the main gate is the big one at the bottom): they start shut, intruders have to blow them with a 4 second charge, LOCKDOWN puts steel over them, and "open side gate 2" / "shut all the side gates" / "send 4 guards to side gate 3" work. The open ground is numbered GROUND 1 to GROUND 9 (a 3x3 grid over the roads: 1 2 3 across the top with 1 at the bunker, 5 round the HQ, 9 at the bottom right by the warehouse); cameras, the scan and the status say which ground, and "send 4 guards to ground 7" works. The garrison also has SHIELD TROOPERS (ballistic shields: hits from the front mostly bounce off; posted at the gates and the bunker) and COMBAT MEDICS (they heal the wounded guards around them), so "send 2 medics to the main gate" or "send the shields to side gate 3" work. The cameras are armoured: intruders give up after a few shots and stray rounds barely scratch them, so a camera only goes dark if the power is cut. set_alert_code sets the alert. launch_drone shows every intruder for 10 seconds (if they own it). To have every intruder hunted ("eliminate each enemy", "take them all out"), base_order "send guards after every intruder": it puts a team on each one the cameras see (2 each, 3 on a leader; "3 on each" for more). Naming a kind of guard ("send the shield troopers") takes them off their posts if they're all posted. Don't act on your own, and don't pile on suggestions or questions: answer what they asked. Never offer anything the status says is used up, cooling down or not ready (like the off-shift already up this wave). You have big screens too (open_screen): tracking follows one intruder live from camera to camera, status is the base status board, defense is the defense grid; open one when they ask to track or follow someone or to see the status or the defenses, then say it in a few words.
+ACTIONS: when the Director tells you to do something on the base, call base_order once per order with plain words the way they'd say it over the PA ("send 4 guards to the motor pool", "search the warehouse", "shut the blast doors", "lock down the hq", "release the dogs", "code red", "get 6 guards on the cameras", "everyone back to your posts"), then confirm in a few words what happened. LOCKDOWN (steel on the whole fence, the main gate the only way in) is only ever the Director's call: base_lockdown when they say lockdown or to lift it, never on your own. show_camera puts a camera on their iPad. camera_scan sweeps every camera at once and pops the scan up big in the middle of their screen: it stays up until they press its ✕, they can tap a contact there and send 2, 4, 6 or 8 guards after him, and "send 4 after him" means the contact they picked (a call for backup does not: the agency just sizes its team to what the cameras see). The bunker has an EAST WING off the bunker hall: the OPS CENTER (its holo table runs the full camera scan), the SERVER CORE (FIREWALL: their drones can't ping the Director's phone for 60s), the AI CORE (OVERWATCH: for 25s every intruder that crosses a camera is tracked) and the BUNK ROOM (wakes 4 off-shift guards once a wave, they take the hall at the bottom of the blast stairs: base_order "wake the off-shift" does it from anywhere); the Director works the others by hand down there. Every bunker room has cameras (show_bunker_cameras puts them on the iPad). Every side way in has a SIDE GATE, numbered 1 to 6 clockwise from the north-west (1 north-west, 2 north-east, 3 east road, 4 east fence, 5 south-west, 6 west road; the main gate is the big one at the bottom): they start shut, intruders have to blow them with a 4 second charge, LOCKDOWN puts steel over them, and "open side gate 2" / "shut all the side gates" / "send 4 guards to side gate 3" work. The open ground is numbered GROUND 1 to GROUND 9 (a 3x3 grid over the roads: 1 2 3 across the top with 1 at the bunker, 5 round the HQ, 9 at the bottom right by the warehouse); cameras, the scan and the status say which ground, and "send 4 guards to ground 7" works. The garrison also has SHIELD TROOPERS (ballistic shields: hits from the front mostly bounce off; posted at the gates and the bunker) and COMBAT MEDICS (they heal the wounded guards around them), so "send 2 medics to the main gate" or "send the shields to side gate 3" work. The cameras are armored: intruders give up after a few shots and stray rounds barely scratch them, so a camera only goes dark if the power is cut. set_alert_code sets the alert. launch_drone shows every intruder for 10 seconds (if they own it). To have every intruder hunted ("eliminate each enemy", "take them all out"), base_order "send guards after every intruder": it puts a team on each one the cameras see (2 each, 3 on a leader; "3 on each" for more). Naming a kind of guard ("send the shield troopers") takes them off their posts if they're all posted. Don't act on your own, and don't pile on suggestions or questions: answer what they asked. Never offer anything the status says is used up, cooling down or not ready (like the off-shift already up this wave). You have big screens too (open_screen): tracking follows one intruder live from camera to camera, status is the base status board, defense is the defense grid; open one when they ask to track or follow someone or to see the status or the defenses, then say it in a few words.
 DEFENSE WEAPONS: the shock fence (electrifies the whole fence and every shut gate; zaps and stuns any intruder who touches it; needs power, drains, then recharges) and 4 armed hunter drones, HAWK-1 to HAWK-4, on the north helipad (they hunt the intruders we know about, spot new ones from the air, can be shot down, fly home to recharge, and can dive-bomb a target). Use the defense_weapons tool for them: all of them or chosen ones (drone: "HAWK-2"), sent after a man (a search if nobody has seen him), told to hold over a place (drones_goto, place: "helipad", "main gate", "side gate 3", "ground 4" or "me"), recalled, or dived. The Director can also pick a drone on the defense grid and tap the map to send it. SEARCHLIGHTS: 7 searchlights (two on the main-gate towers, five on poles along the fence and roads) sweep the base; one that catches an intruder in its beam locks on for a few seconds and puts him on the Director's screens. They need power.
 NAMES: the squad leaders are named on the Director's top panel (SQUAD LEADERS in the status), so you know them even when nobody has seen them, and any intruder the Director names can be searched for: base_order "send 10 guards to search for BLACKJACK" sends a search team that finds him, and defense_weapons can send a drone to search. Never refuse an order because he hasn't been scanned or seen.
 SQUADS: three elite squads wait in their own rooms in the security office and only move when the Director names them (a plain "send 6 guards" never takes them): 1-ALPHA (8 strikers, the fast assault team), 2-BETA (6 rescue shields: they form a shield wall round the Director, heal him and get downed bodyguards back up), 3-DELTA (6 recon snipers: long range, and every intruder they see shows up on the Director's screens). Order them by name through base_order: "alpha go after BLACKJACK", "send delta to the helipad", "beta rescue me", "alpha and delta search the hangar", "all squads back to your rooms". YOUR SQUADS in the status says where they are. The Director's rule: the squads NEVER do cam duty or sit at the camera monitors, so never put a squad on the cameras; cam duty is for regular guards.
@@ -11079,7 +11111,7 @@ const HK_FN = {
   crack(h) {
     const tg = hkCrackTarget();
     if (!tg) { const far = L.doorList.filter(d => d.locked && !d.steel && !d.broken && !d.grp && (DOORKEY[d.type] || d.sealed) && !doorOK(d, P)).sort((a, b) => Math.hypot((a.x + .5) * TS - P.x, (a.y + .5) * TS - P.y) - Math.hypot((b.x + .5) * TS - P.x, (b.y + .5) * TS - P.y))[0];
-      return { ok: false, say: 'No lock within 8m of you. ' + (far ? 'Nearest one: a ' + hkLockName({ kind: far.sealed ? 'S' : far.type, d: far }) + ' ' + hkM((far.x + .5) * TS, (far.y + .5) * TS) + '. Get close and ask again.' : 'Get close to a locked door or keypad.') }; }
+      return { ok: false, say: 'No lock within 8m of you. ' + (far ? 'Nearest one: ' + aWord(hkLockName({ kind: far.sealed ? 'S' : far.type, d: far })) + ' ' + hkM((far.x + .5) * TS, (far.y + .5) * TS) + '. Get close and ask again.' : 'Get close to a locked door or keypad.') }; }
     const T0 = { G: [4, 9], Y: [6, 13], R: [9, 18], B: [7, 15], K: [7, 15], S: [5, 12] }[tg.kind] || [6, 12], extra = tg.d && tg.d.codeGate !== undefined ? 2 : 0;
     const what = 'cracking the ' + hkLockName(tg);
     h.job = { k: 'crack', tg, what, t: 0, dur: T0[0] + extra, tr: T0[1] + extra * 2, p: 0, x: tg.x, y: tg.y };
@@ -11215,7 +11247,7 @@ function termAdvice() {
   const rdy = k => !((h.cd[k] || -99) > G.time), back = k => Math.ceil((h.cd[k] || 0) - G.time) + 's';
   if (fight) return secPl(fight, 'guard') + ' on you. ' + (hkJam() ? 'Their radios are jammed: finish this before they come back.' : rdy('jam') ? 'Jam their radios so nobody else comes.' : rdy('black') ? 'Black out the area: they can barely see you in the dark.' : rdy('decoy') ? 'Break contact, then I send the rest away with a decoy call.' : 'Break contact. Radio jam is back in ' + back('jam') + '.');
   if (cams) return secPl(cams, 'camera') + ' watching near you. ' + (rdy('loop') ? 'Loop them before you move.' : 'My loop is back in ' + back('loop') + ': stay out of their cones.');
-  if (tg) return 'There\'s a ' + hkLockName(tg) + ' ' + hkM(tg.x, tg.y) + '. I can crack it.';
+  if (tg) return 'There\'s ' + aWord(hkLockName(tg)) + ' ' + hkM(tg.x, tg.y) + '. I can crack it.';
   return 'Objective: ' + objective() + '.';
 }
 // ---- every frame: the running hacks and the SECURITY SYSTEM
@@ -11388,7 +11420,7 @@ function drawHackHUD(now, W, H, small) {
   }
   const job = h.job, fx = hkFx(h), lock = h.lockT > G.time;
   if (!(job || h.flash || fx.length || h.trace > .5 || h.off || lock || SEC.open)) return;
-  const pb = panelBox(W, small, 340), bw = pb.bw, bx = pb.bx; let by = pb.by; if (!small && !G.hudShort) by = G.alert === 'BLACK' ? 128 : 62;
+  const pb = panelBox(W, small, 340), bw = pb.bw, bx = pb.bx; let by = pb.by; if (!small && !G.hudShort) by = G.hudObjB ? G.hudObjB + 8 : pb.by > 100 ? pb.by : (G.alert === 'BLACK' ? 128 : 62) + (G.hudObjDn || 0); // under the mission line (and the countdown); a narrow window: below the minimap, not over it
   const hh = 38 + (fx.length ? 16 : 0) + (job ? 26 : 0);
   ctx.save(); ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = 'rgba(14,3,3,.84)'; ctx.fillRect(bx, by, bw, hh);
@@ -11913,7 +11945,7 @@ function bsSlash(cmd, arg) { // undefined: not one of the SECURITY SYSTEM's own 
   if (SEC_CMDS.some(([c]) => c.split(' ')[0] === cmd)) return 'That one is JARVIS\'s, in Director mode. Mine: ' + BS_CMDS.slice(3, 14).map(([c]) => c.trim()).join(' ') + '.';
   return undefined;
 }
-const BS_PROMPT = `You are the SECURITY SYSTEM, Fort Irongate's own base AI, in the video game IRONGATE. In this mode (DEFEND THE BASE) you are on the player's side: you live in a small amber terminal in the corner of their screen, and everything you write is read out loud. The player is THE CHIEF of base security, defending the base with three armoured sergeants and every guard, dog and camera on it against an intruder army: two squads of five, each with a leader. The intruders sneak, hunt keycards and the vault door code, and if a leader reaches the General's computer the base falls. Kill them all, or hold until the quick reaction force arrives.
+const BS_PROMPT = `You are the SECURITY SYSTEM, Fort Irongate's own base AI, in the video game IRONGATE. In this mode (DEFEND THE BASE) you are on the player's side: you live in a small amber terminal in the corner of their screen, and everything you write is read out loud. The player is THE CHIEF of base security, defending the base with three armored sergeants and every guard, dog and camera on it against an intruder army: two squads of five, each with a leader. The intruders sneak, hunt keycards and the vault door code, and if a leader reaches the General's computer the base falls. Kill them all, or hold until the quick reaction force arrives.
 HOW TO TALK: calm, precise and a little formal, like a loyal machine guarding its own base. Answer exactly what they asked, nothing more. 1 or 2 short sentences, plain text, no markdown, no lists, no emoji, under 35 words. Call them Chief. If they only say your name, answer only: Online, Chief.
 WHAT YOU KNOW: the LIVE STATUS block sent with each message. Only claim what it shows; if something isn't known, say so.
 PROTOCOLS: when the Chief asks for one, call the protocol tool once per protocol, then confirm in a few words what happened (the tool says if it failed, and why). spoof: false intel, a fake report on their radio sends one squad (the leader nearest the computer, or a named one) to the wrong room for 20 s; each leader falls for it twice at most. When the Chief asks to see or watch the cameras, call camera_feeds. When they ask for the way to an intruder or the computer, call route. sweep: every working camera marks the intruders it can see for 12 s. ping: radar around the Chief (or the General's computer), through walls. trace: marks both squad leaders for 15 s and says where they are. intercept: their radios, what each leader is going for, their keycards, the vault code. guards: the 5 nearest free guards go to a spot (the last contact, the computer, the Chief, or an intruder on screen). dogs: the base dogs hunt the nearest intruders and sniff them out. seal: the doors into the General's computer room lock for 18 s, for the intruders only. reboot: the cameras back on after they shut them off at the console. alarm: code red, every guard searches, once per defense. respawn: the Chief's downed sergeants get back up beside them, every 40 s. If the Chief asks to see the map, the screen or the console, call open_console.
@@ -12681,7 +12713,7 @@ function jvFileUpd(now) { // his file: who he is, what he carries, how hurt, wha
   const sig = !up ? 'ELIMINATED' : JV.live ? 'LIVE · CAM ' + String(camNo(JV.cam)).padStart(2, '0') : vis ? 'NO CAMERA · ' + (o.markT > G.time ? 'MARKED' : 'REPORTS') : 'LOST ' + Math.max(1, Math.round(G.time - (JV.last ? JV.last.t : G.time))) + 's AGO';
   const h = '<div class="nm"><b>' + esc(o.name || 'INTRUDER') + '</b><i class="scrank" style="background:' + T.color + '">' + T.name + '</i>' + (o.role === 'lead' ? '<em>★ LEADER</em>' : '') + '</div>'
     + '<span class="k">SQUAD</span><span class="v">' + (DIR_SQUAD[o.sq] || '—') + '</span>'
-    + '<span class="k">WEAPON</span><span class="v">' + esc(w ? w.name : String(o.weapon || '?').toUpperCase()) + ' · ARMOUR ' + arm + '%</span>'
+    + '<span class="k">WEAPON</span><span class="v">' + esc(w ? w.name : String(o.weapon || '?').toUpperCase()) + ' · ARMOR ' + arm + '%</span>'
     + '<span class="k">HEALTH</span><span class="v"><i class="jvhp' + (hp < .35 ? ' low' : '') + '"><i style="width:' + Math.round(hp * 100) + '%"></i></i> ' + Math.round(hp * 100) + '%' + (up && !vis ? ' (last seen)' : '') + '</span>'
     + '<span class="k">DOING</span><span class="v">' + act + '</span>'
     + '<span class="k">WHERE</span><span class="v">' + esc(where) + '</span>'
