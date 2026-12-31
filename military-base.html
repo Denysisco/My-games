@@ -28,6 +28,7 @@ h2{font-family:'Black Ops One',Impact,sans-serif;font-size:clamp(28px,8vw,54px);
 .code{padding:6px 10px;border:1px solid;font-size:12px;letter-spacing:2px}
 .keys{display:grid;grid-template-columns:auto auto;gap:4px 18px;text-align:left;margin:16px auto;width:max-content;max-width:100%;font-size:13px;color:var(--dim)}
 .keys b{color:var(--text);font-weight:normal}
+@media (pointer:coarse){.keys .kb{display:none}}@media (pointer:fine){.keys .tc{display:none}}
 .stats{margin:14px auto 20px;display:grid;grid-template-columns:1fr auto;gap:6px 24px;max-width:340px;text-align:left;font-size:15px}
 .stats b{color:var(--yellow);font-weight:normal;text-align:right}
 #screen,.data{touch-action:pan-y}
@@ -2621,7 +2622,7 @@ function openCmd() {
   const title = (G.mode === 'op' ? '▣ SQUAD ORDERS' : G.mode === 'dir' ? '▣ BODYGUARD ORDERS' : '▣ TROOP ORDERS') + ' · ' + up + '/' + mine.length + ' UP' + (K9 ? ' + REX' : '');
   box.className = '';
   box.innerHTML = `<h4>${title} · aim first, then pick</h4>` + rosterHTML() +
-    cmdList().map(([id, label], i) => `<button data-c="${i}"><b>${i < 9 ? i + 1 : i === 9 ? 0 : i === 10 ? '-' : '='}</b>${label}</button>`).join('') + `<button data-c="x"><b>${touch.on ? '✕' : 'R'}</b>Close</button>`;
+    cmdList().map(([id, label], i) => `<button data-c="${i}"><b>${i < 9 || touch.on ? i + 1 : i === 9 ? 0 : i === 10 ? '-' : '='}</b>${label}</button>`).join('') + `<button data-c="x"><b>${touch.on ? '✕' : 'R'}</b>Close</button>`;
   box.classList.remove('hidden');
   box.querySelectorAll('button').forEach(b => {
     const go = e => { e.preventDefault(); e.stopPropagation(); if (b.dataset.c === 'x') closeCmd(); else if (b.dataset.c === 'dog') openDogMenu(); else runCmd(+b.dataset.c); };
@@ -3349,7 +3350,7 @@ function bossAI(e, dt) {
   const see = sightLine(e.x, e.y, t.x, t.y);
   const D = gd(), dmul = (G.mode === 'op' ? D.dmg / .8 : 1) * (e.dmgMul || 1);
   const src = { team: 'D', who: e, x: e.x, y: e.y };
-  if (!e.awakeMsg) { e.awakeMsg = true; banner('WARNING', 'GENERAL VOSS HAS SEEN YOU', '#c8a24a', 3); sfx('bosswake'); shake(6); msg('GENERAL VOSS: "' + pick(['You came all this way to die in my office?', 'Guards! Kill them!', 'Nobody walks into my office uninvited.']) + '"', '#c8a24a'); }
+  if (!e.awakeMsg) { e.awakeMsg = true; banner('WARNING', armyMode() ? 'GENERAL VOSS IS UNDER ATTACK' : 'GENERAL VOSS HAS SEEN YOU', '#c8a24a', 3); /* in Director and Defend he's on your side: the intruders woke him, not you */ sfx('bosswake'); shake(6); msg('GENERAL VOSS: "' + pick(['You came all this way to die in my office?', 'Guards! Kill them!', 'Nobody walks into my office uninvited.']) + '"', '#c8a24a'); }
   e.calls = e.calls || 0; // at 75%, 50% and 25% health he shouts for help: the closest free guards come running
   if (e.calls < 3 && e.hp < e.maxhp * [.75, .5, .25][e.calls]) {
     e.calls++; msg('GENERAL VOSS: "' + pick(['Guards! To me!', 'Get in here, now!', 'Protect your general!']) + '"', '#c8a24a');
@@ -5642,9 +5643,9 @@ function fitText(t, w) { if (ctx.measureText(t).width <= w) return t; while (t.l
 function wrapLines(t, w, n) { // a line too long for w px breaks onto up to n rows (current font); anything left over rides on the last row, which fitText then cuts
   t = String(t == null ? '' : t); if (ctx.measureText(t).width <= w) return [t];
   const wd = t.split(' '), ln = [];
-  while (wd.length && ln.length < n) { let a = wd.shift(); while (wd.length && ctx.measureText(a + ' ' + wd[0]).width <= w) a += ' ' + wd.shift(); ln.push(a); }
+  while (wd.length && ln.length < n) { let a = wd.shift(); if (a === '·' && ln.length && wd.length) a = wd.shift(); /* a new row doesn't start with the · that separated it from the last */ while (wd.length && ctx.measureText(a + ' ' + wd[0]).width <= w) a += ' ' + wd.shift(); ln.push(a); }
   if (wd.length) ln[ln.length - 1] += ' ' + wd.join(' ');
-  return ln;
+  return ln.map((r, i) => i < ln.length - 1 ? r.replace(/ ·$/, '') : r); // nor does a row end on one
 }
 function hbar(x, y, w, v, max, c, label) {
   ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(x, y, w, 18);
@@ -5652,6 +5653,7 @@ function hbar(x, y, w, v, max, c, label) {
   ctx.fillStyle = '#fff'; ctx.font = 'bold 11px "Share Tech Mono",monospace'; ctx.textAlign = 'left'; ctx.fillText(label, x + 6, y + 13);
 }
 function drawHUD(now) {
+  G.banR = []; /* boxes of HUD lines drawn this frame (squad box, REX, the mode's panel): a banner over them hides their lines */
   if (G.mode === 'dir' && G.dir && G.dir.storm) drawStorm(now); // weather goes over the world, under the HUD
   const A = ALERTS[G.alert], short = VH < 500 && VW > VH, small = VW < 640, u = small ? .8 : short ? .66 : 1; G.hudShort = short && !small; // phones held sideways: a smaller HUD, panels squeezed between the left column and the minimap
   ctx.setTransform(DPR * u, 0, 0, DPR * u, SAFE.l * DPR, SAFE.t * DPR);
@@ -5695,7 +5697,7 @@ function drawHUD(now) {
   // squad panel
   const mine = myOps();
   if (mine.length) {
-    ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, py, 220, 16 + mine.length * 16);
+    ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, py, 220, 16 + mine.length * 16); G.banR.push([12, 232, py, py + 16 + mine.length * 16]);
     ctx.fillStyle = '#7fe0d0'; ctx.font = 'bold 10px "Share Tech Mono",monospace';
     ctx.fillText(fitText((G.mode === 'op' ? 'SQUAD · ' + (P.crouch && !['attack', 'cover', 'assault'].includes(G.cmd.kind) ? 'HOLDING FIRE' : G.stance === 'stealth' ? 'STEALTH' : 'WEAPONS FREE') + '' : G.mode === 'dir' ? 'BODYGUARDS' : 'TROOPS') + ' · ' + CMD_NAME[G.cmd.kind] + (touch.on ? '' : ' [R]'), 208), 18, py + 12);
     mine.forEach((o, k) => {
@@ -5798,6 +5800,7 @@ function drawHUD(now) {
     if (compact && touch.on) { let tb = 0; for (const el of document.querySelectorAll('#touch .tbtn')) { if (!el.offsetParent) continue; const r = el.getBoundingClientRect(); if (r.top + r.bottom < VH) tb = Math.max(tb, (r.bottom - SAFE.t) / u); } // the iPad is open on a phone: under the buttons up top (and the room name), not behind them
       if (tb && tb + 50 + 40 + ex <= H) bY = Math.max(bY, tb + 50); }
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, bY - 44, W, 84 + ex);
+    ctx.fillStyle = 'rgba(0,0,0,.75)'; for (const [x0, x1, y0, y1] of G.banR || []) { const t0 = Math.max(bY - 44, y0), t1 = Math.min(bY + 40 + ex, y1); if (t1 > t0) ctx.fillRect(x0, t0, x1 - x0, t1 - t0); } // where the strip crosses a box of HUD lines: dark enough that they don't show through the title
     ctx.fillStyle = b.color; ctx.fillRect(0, bY - 44, W, 2); ctx.fillRect(0, bY + 38 + ex, W, 2);
     ctx.font = `bold ${b.tf}px "Black Ops One",Impact,sans-serif`; ctx.fillStyle = b.color; ctx.fillText(fitText(b.title, W - 16), W / 2, bY + 4);
     ctx.font = 'bold 13px "Share Tech Mono",monospace'; ctx.fillStyle = '#e9eee0'; b.ln.forEach((t, i) => ctx.fillText(fitText(t, W - 20), W / 2, bY + 28 + i * 17));
@@ -5841,7 +5844,7 @@ function panelBox(W, small, bw) {
 function drawIntruderPanel(now, W, H, small) {
   const T = TIERS[G.diff], ints = OPS.filter(o => o.team === 'A');
   const { bw, bx, by, cx } = panelBox(W, small, 470); W = cx * 2;
-  ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(bx - 6, by - 4, bw + 12, 86);
+  ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(bx - 6, by - 4, bw + 12, 86); G.banR.push([bx - 6, bx + bw + 6, by - 4, by + 82]);
   ctx.fillStyle = '#ff8a3d'; ctx.font = 'bold 12px "Share Tech Mono",monospace'; ctx.textAlign = 'center';
   const left = ints.filter(o => o.state === 'ok').length;
   ctx.fillText('INTRUDER ARMY (' + T.name + ') ' + left + '/' + ints.length + '   ·   HOLD ' + fmtT(G.htime), W / 2, by + 10);
@@ -6078,18 +6081,19 @@ function menu() {
     <button class="btn" data-act="opmenu">▶ Infiltrate</button><button class="btn" data-act="defmenu" style="border-color:#3ddc84">⛨ Defend the Base</button><button class="btn" data-act="dirmenu" style="border-color:#c070ff">★ The Director</button><br>${upBtn('menu')}
     <div class="lbl">CLASS</div>${classButtons()}
     <div class="keys">
-      <b>WASD</b><span>move · SHIFT sprint (loud) · C crouch (quiet)</span>
-      <b>MOUSE</b><span>aim · click to shoot · hold right-click to aim / scope</span>
-      <b>1–7 / WHEEL</b><span>weapons: SD pistol, MP5-SD, M4, shotgun, sniper, LMG, RPG</span>
-      <b>E</b><span>takedown · revive · keypad · note</span>
-      <b>Q · Z</b><span>throw grenade · switch frag / smoke / flashbang</span>
-      <b>R</b><span>orders menu: follow, hold, go there, attack, ATTACK ALL, knife, retreat, cover me, heal up, grenade, hide bodies (click the ones to move), guard exit, hunt, respawn troops, alarm (keys 1–9, 0, -, =)</span>
-      <b>F · V</b><span>quick orders: hold / follow · stealth / weapons free</span>
-      <b>T</b><span>radio SGT. KANE of BRAVO (Infiltrate): stick with me / go on without me, quiet / loud, fall back to camp, quiet takedown, hold position</span>
-      <b>M</b><span>tactical map: every room by name, doors, keycards, your squad</span>
-      <b>G</b><span>DOG HANDLER: the K9 screen — sic 'em, heel, stay, bark, sniff, guard me, fetch, track (keys 1–8). Hotkeys: X sic · H heel/stay · B bark · K sniff</span>
-      <b>TAB · ESC</b><span>datapad (THE DIRECTOR: your iPad — cameras, guard orders, PA, alert codes, blast doors, the red phone; keys 1–5 switch tabs, [ ] flip cameras) · pause (U mutes)</span>
+      <b class="kb">WASD</b><span class="kb">move · SHIFT sprint (loud) · C crouch (quiet)</span>
+      <b class="kb">MOUSE</b><span class="kb">aim · click to shoot · hold right-click to aim / scope</span>
+      <b class="kb">1–7 / WHEEL</b><span class="kb">weapons: SD pistol, MP5-SD, M4, shotgun, sniper, LMG, RPG</span>
+      <b class="kb">E</b><span class="kb">takedown · revive · keypad · note</span>
+      <b class="kb">Q · Z</b><span class="kb">throw grenade · switch frag / smoke / flashbang</span>
+      <b class="kb">R</b><span class="kb">orders menu: follow, hold, go there, attack, ATTACK ALL, knife, retreat, cover me, heal up, grenade, hide bodies (click the ones to move), guard exit, hunt, respawn troops, alarm (keys 1–9, 0, -, =)</span>
+      <b class="kb">F · V</b><span class="kb">quick orders: hold / follow · stealth / weapons free</span>
+      <b class="kb">T</b><span class="kb">radio SGT. KANE of BRAVO (Infiltrate): stick with me / go on without me, quiet / loud, fall back to camp, quiet takedown, hold position</span>
+      <b class="kb">M</b><span class="kb">tactical map: every room by name, doors, keycards, your squad</span>
+      <b class="kb">G</b><span class="kb">DOG HANDLER: the K9 screen — sic 'em, heel, stay, bark, sniff, guard me, fetch, track (keys 1–8). Hotkeys: X sic · H heel/stay · B bark · K sniff</span>
+      <b class="kb">TAB · ESC</b><span class="kb">datapad (THE DIRECTOR: your iPad — cameras, guard orders, PA, alert codes, blast doors, the red phone; keys 1–5 switch tabs, [ ] flip cameras) · pause (U mutes)</span>
       <b>TOUCH</b><span>left stick move · right stick aim+fire · double-tap NADE to switch grenade</span>
+      <b class="tc">BUTTONS</b><span class="tc">USE takedown · revive · keypad · note · GUN weapons · NADE grenade · CROUCH · SQUAD orders · MAP tactical map · PAD datapad (the Director's iPad) · II pause · K9 the dog (DOG HANDLER)</span>
     </div>
   </div>`, ACTIONS.opmenu);
 }
@@ -6217,7 +6221,7 @@ function upgradesScreen(tab) {
   showScreen(`<div class="card upcard"><h2 style="color:#d6a93c">◆ UPGRADES</h2>${rankLine()}
     <div class="uptabs"><button class="btn ${G.upTab === 'you' ? '' : 'alt'}" data-act="uptab" data-arg="you">YOU<small>every mode</small></button><button class="btn ${G.upTab === 'base' ? '' : 'alt'}" data-act="uptab" data-arg="base">FORT IRONGATE<small>the Director · Defend</small></button><button class="btn ${G.upTab === 'medals' ? '' : 'alt'}" data-act="uptab" data-arg="medals">🎖 MEDALS<small>${medalCount()} / ${MEDALS.length} earned</small></button></div>${um ? `<div class="upmedal">🎖 MEDAL EARNED: ${esc(um.name)} · +${um.m} MERIT</div>` : ''}
     <div class="upgrid">${G.upTab === 'medals' ? MEDALS.map(medalCardHTML).join('') : list.map(upCardHTML).join('')}</div>
-    <div class="uphint">${G.upTab === 'medals' ? 'Medals are one-time feats — each pays its MERIT the moment you earn it. A few are for Infiltrate and Defend; most are for THE DIRECTOR.' : G.upTab === 'you' ? 'Your own gear and training — they work in Infiltrate, Defend and as the Director.' : 'The base itself. All of it works for THE DIRECTOR; HD cameras and the kennels help in DEFEND too.'} Merit comes from every mission: kills, takedowns, waves survived, wins — more on harder difficulties.</div>
+    <div class="uphint">${G.upTab === 'medals' ? 'Medals are one-time feats — each pays its MERIT the moment you earn it: in Infiltrate, in Defend, as THE DIRECTOR, and for your rank and upgrades.' : G.upTab === 'you' ? 'Your own gear and training — they work in Infiltrate, Defend and as the Director.' : 'The base itself. All of it works for THE DIRECTOR; HD cameras and the kennels help in DEFEND too.'} Merit comes from every mission: kills, takedowns, waves survived, wins — more on harder difficulties.</div>
     <button class="btn" data-act="upback">Back</button>${owned ? `<button class="btn alt" data-act="uprefund" style="font-size:12px;padding:8px 12px">↺ Refund all (◆ ${owned})</button>` : ''}</div>`, ACTIONS.upback);
 }
 function upCardHTML(u) {
@@ -7312,7 +7316,7 @@ function drawK9(now) {
 }
 function drawK9Panel(py) {
   const k = K9; if (!k) return py;
-  ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, py, 220, 40);
+  ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(12, py, 220, 40); G.banR.push([12, 232, py, py + 40]);
   ctx.textAlign = 'left'; ctx.font = 'bold 10px "Share Tech Mono",monospace';
   ctx.fillStyle = k.state === 'ok' ? '#c8a070' : '#ff8a3d';
   const st = k.state === 'ok' ? K9_MODE[k.mode] : k.state === 'down' ? 'DOWN ' + Math.ceil(k.downT) + 's · ' + useKey() + ' TO REVIVE' : 'KIA';
@@ -7403,8 +7407,11 @@ function drawTacMap(W, H, now, u) {
     if (b1 - t1 >= full) { bT = t1; bB = b1; } // between the buttons up top and the ones at the bottom
     else if (b1 - top >= full * .88) bB = b1; } // a shorter phone: above the bottom row at least (a little smaller if need be; the small buttons up top only meet one corner)
   const sc = Math.min((W - 30) / L.w, (bB - bT) / L.h), mw = L.w * sc, mh = L.h * sc, x0 = (W - mw) / 2, y0 = bT + (bB - bT - mh) / 2;
-  ctx.textAlign = 'center'; ctx.fillStyle = '#d6a93c'; ctx.font = 'bold 15px "Share Tech Mono",monospace';
-  ctx.fillText(fitText(['◈ TACTICAL MAP — ' + L.def.name + ' · ' + L.def.sub, '◈ TACTICAL MAP — ' + L.def.name, '◈ TACTICAL MAP'].find(t => ctx.measureText(t).width <= W - 16) || '◈ TACTICAL MAP', W - 16), W / 2, 26);
+  ctx.textAlign = 'center'; ctx.font = 'bold 15px "Share Tech Mono",monospace';
+  const mapTtl = fitText(['◈ TACTICAL MAP — ' + L.def.name + ' · ' + L.def.sub, '◈ TACTICAL MAP — ' + L.def.name, '◈ TACTICAL MAP'].find(t => ctx.measureText(t).width <= W - 16) || '◈ TACTICAL MAP', W - 16);
+  { let tw = ctx.measureText(mapTtl).width; ctx.font = '11px "Share Tech Mono",monospace'; for (const t of hint) tw = Math.max(tw, ctx.measureText(fitText(t, W - 16)).width);
+    ctx.fillStyle = 'rgba(2,5,3,.85)'; ctx.fillRect(W / 2 - tw / 2 - 10, 10, tw + 20, 37 + (hint.length - 1) * 13); } // behind the title and its key line: the HUD under the map (the wave panel, the objective line) showed through between them
+  ctx.fillStyle = '#d6a93c'; ctx.font = 'bold 15px "Share Tech Mono",monospace'; ctx.fillText(mapTtl, W / 2, 26);
   ctx.fillStyle = '#7d8a76'; ctx.font = '11px "Share Tech Mono",monospace'; hint.forEach((t, i) => ctx.fillText(fitText(t, W - 16), W / 2, 42 + i * 13));
   ctx.fillStyle = '#0b0f0a'; ctx.fillRect(x0 - 4, y0 - 4, mw + 8, mh + 8);
   { const key = Math.round(mw) + 'x' + Math.round(mh) + '@' + DPR, tc = L.tacCache; // the tiles are cached; doors and people are drawn live
@@ -9774,7 +9781,7 @@ function drawDirPanel(now, W0, H, small) {
   const D = G.dir; if (!D) return;
   const { bw, bx, by, cx } = panelBox(W0, small, 500), Wd = cx * 2;
   const army = OPS.filter(o => o.team === 'A' && o.state === 'ok'), wv = DIR_WAVES[Math.max(0, Math.min(D.wave, DIR_WAVES.length) - 1)];
-  ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(bx - 6, by - 4, bw + 12, 74);
+  ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(bx - 6, by - 4, bw + 12, 74); G.banR.push([bx - 6, bx + bw + 6, by - 4, by + 70]);
   ctx.textAlign = 'center'; ctx.font = 'bold 12px "Share Tech Mono",monospace';
   if (D.phase === 'wave') { ctx.fillStyle = '#ff8a3d'; const n = army.length, a = 'WAVE ' + D.wave + '/' + D.waves; // a squeezed panel (the iPad open in a narrow window): a shorter title, not one running past the box
     ctx.fillText([a + ' · ' + wv.name + ' · ' + n + ' INTRUDER' + (n === 1 ? '' : 'S') + ' LEFT', a + ' · ' + wv.name + ' · ' + n + ' LEFT', a + ' · ' + n + ' LEFT'].find(t => ctx.measureText(t).width <= bw + 8) || fitText(a + ' · ' + n + ' LEFT', bw + 8), Wd / 2, by + 10); }
@@ -10651,7 +10658,7 @@ function secLocal(text) {
     if (/^(bye|goodbye|good bye|see you|see ya|later|good night|goodnight|night)$/.test(s0)) return 'Standing by, Director.';
     if (/\b(tell me a joke|a joke|make me laugh|say something funny)\b/.test(s0)) { SEC.joke = SEC.joke === undefined ? 0 : (SEC.joke + 1) % 3; return ['Why did the guard bring a ladder to work? He heard security was being raised.', 'I\'d tell you a joke about the blast doors, but you wouldn\'t get through it.', 'Our cameras are so good, they caught the intruders napping. Twice.'][SEC.joke]; } }
   if (!order) for (const [re, tip] of SEC_TIPS) if (re.test(t)) return tip;
-  if (has('how do i play', 'how does director', 'how to play', 'controls', 'what do i do in')) return 'Run the base and survive the waves. TAB (PAD) opens the iPad: cameras, guards, PA, codes, calls. Your bunker is behind the office blast door (retina scan): shut the blast doors, CODE BLACK when they\'re close, red phone for backup. Watch for 💻 hackers: tell me "trace the hacker", "counter-hack" or "restore the cameras", or type /cyber for the CYBER OPS screen.';
+  if (has('how do i play', 'how does director', 'how to play', 'controls', 'what do i do in')) return 'Run the base and survive the waves. ' + (touch.on ? 'PAD' : 'TAB (PAD)') + ' opens the iPad: cameras, guards, PA, codes, calls. Your bunker is behind the office blast door (retina scan): shut the blast doors, CODE BLACK when they\'re close, red phone for backup. Watch for 💻 hackers: tell me "trace the hacker", "counter-hack" or "restore the cameras", or type /cyber for the CYBER OPS screen.';
   if (has('help', 'what can you', 'commands')) return 'Ask: "status", "where are they", "cameras", "doors", "guards", "what now", "top guards". Screens: "track their leader", "status board", "defense grid". Weapons: "electrify the fence", "launch the drones", "HAWK-1 look for BLACKJACK", "put HAWK-2 over the main gate", "drones dive". Orders: "send 4 guards to the hangar", "send 6 guards to search for BLACKJACK", "shut the blast doors", "code red", "scan". Squads: "alpha go after BLACKJACK", "beta rescue me", "delta to the helipad", "squads back to your rooms", "squads?". Type / for every command.';
   if (/\bradar\b/.test(t)) { secRadarToggle(/\boff\b|\bhide\b|\bclose\b/.test(t) ? false : /\bon\b|\bshow\b|\bopen\b/.test(t) ? true : undefined); return 'Radar ' + (SEC.radar ? 'on.' : 'off.'); }
   if (secCanSpeak && /\b(voice|speak|talk out loud|read (it |them |that )?out)\b/.test(t)) { secVoiceToggle(/\boff\b|\bstop\b|\bquiet\b|\bmute\b/.test(t) ? false : /\bon\b|\bstart\b/.test(t) ? true : undefined); return SEC.voice ? 'Voice on: I\'ll read my answers out loud.' : 'Voice off.'; }
@@ -11427,7 +11434,7 @@ function drawHackHUD(now, W, H, small) {
   const pb = panelBox(W, small, 340), bw = pb.bw, bx = pb.bx; let by = pb.by; if (!small && !G.hudShort) by = G.hudObjB ? G.hudObjB + 8 : pb.by > 100 ? pb.by : (G.alert === 'BLACK' ? 128 : 62) + (G.hudObjDn || 0); // under the mission line (and the countdown); a narrow window: below the minimap, not over it
   const hh = 38 + (fx.length ? 16 : 0) + (job ? 26 : 0);
   ctx.save(); ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = 'rgba(14,3,3,.84)'; ctx.fillRect(bx, by, bw, hh);
+  ctx.fillStyle = 'rgba(14,3,3,.84)'; ctx.fillRect(bx, by, bw, hh); G.banR.push([bx, bx + bw, by, by + hh]);
   ctx.strokeStyle = 'rgba(255,74,61,.45)'; ctx.lineWidth = 1; ctx.strokeRect(bx + .5, by + .5, bw - 1, hh - 1);
   ctx.fillStyle = '#ff4a3d'; for (const [x, y, w, hg] of [[bx, by, 9, 2], [bx, by, 2, 9], [bx + bw - 9, by, 9, 2], [bx + bw - 2, by, 2, 9], [bx, by + hh - 2, 9, 2], [bx, by + hh - 9, 2, 9], [bx + bw - 9, by + hh - 2, 9, 2], [bx + bw - 2, by + hh - 9, 2, 9]]) ctx.fillRect(x, y, w, hg);
   ctx.textAlign = 'left'; ctx.font = 'bold 11px "Share Tech Mono",monospace'; ctx.fillStyle = '#ff5a4a'; ctx.fillText('◤ TERMINATOR', bx + 9, by + 14);
@@ -11805,7 +11812,7 @@ const BS_FN = {
   },
   reboot(b) {
     const cams = bsCams(); if (!cams.length) return { ok: false, say: 'Every camera is destroyed: nothing to reboot.' };
-    if (!L.camsOff && !cams.some(e => e.off)) return { ok: false, say: 'All ' + cams.length + ' cameras are already up, Chief.' };
+    if (!L.camsOff && !cams.some(e => e.off)) return { ok: false, say: (cams.length === 1 ? 'The last camera is' : 'All ' + cams.length + ' cameras are') + ' already up, Chief.' };
     L.camsOff = false; for (const e of cams) { e.off = false; e.sus = 0; }
     const con = (L.consoles || []).filter(c => c.kind === 'cams'); for (const c of con) c.used = false;
     b.sweepT = G.time; b.camsOff = false; sfx('ok', .6);
