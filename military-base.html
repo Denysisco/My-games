@@ -202,7 +202,7 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #jv .jvfeed canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #jv .jvfeed>b{position:absolute;top:6px;z-index:1;font-weight:normal;font-size:12px;letter-spacing:1px;white-space:nowrap}
 #jv .jvfeed>b span{background:rgba(0,0,0,.62);padding:1px 6px;border-radius:3px}
-#jv .jvtl{left:8px;max-width:62%;overflow:hidden;text-overflow:ellipsis}
+#jv .jvtl{left:8px;max-width:min(62%,calc(100% - 124px));overflow:hidden;text-overflow:ellipsis} /* the timer on the right ("● LIVE 12:34") keeps its room on a narrow feed */
 #jv .jvtr{right:8px;color:#ff6b6b;text-shadow:0 0 6px rgba(255,60,60,.7)}
 #jv .jvlock{position:absolute;left:50%;bottom:10px;z-index:1;transform:translateX(-50%);max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 12px;border:1px solid currentColor;border-radius:4px;background:rgba(0,0,0,.62);font-size:12px;letter-spacing:2px;color:var(--sg)}
 #jv .jvlock.live{color:#ff6b6b;text-shadow:0 0 7px rgba(255,60,60,.8)}
@@ -229,6 +229,9 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #jv .jvcams button.me{animation:secbl .8s steps(2) infinite;border-color:#ff3b3b}
 #jv[data-kind=tap] .jvfile,#jv[data-kind=bfeed] .jvfile{flex:none}
 @media (orientation:portrait){#jv[data-kind=tap] .jvside,#jv[data-kind=bfeed] .jvside{flex-direction:column}#jv[data-kind=tap] .jvfile,#jv[data-kind=bfeed] .jvfile{flex:1 1 auto;min-height:0;overflow:hidden}#jv[data-kind=tap] .jvcams,#jv[data-kind=bfeed] .jvcams{flex:0 0 auto;max-height:62px;min-height:0}}
+#jv[data-kind=tap] .jvfile,#jv[data-kind=bfeed] .jvfile{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(var(--sr),.4) transparent} /* a camera's file longer than its box (a small phone, intruders in view) scrolls instead of losing its first and last lines */
+#jv .jvfile.over{align-content:start} /* too long to centre: from its top */
+#jv .jvfile.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),rgba(0,0,0,.15) calc(100% - 2px),#000 calc(100% - 1px));mask-image:linear-gradient(#000 calc(100% - 22px),rgba(0,0,0,.15) calc(100% - 2px),#000 calc(100% - 1px))} /* more lines below: the bottom one fades (the box's edge stays) */
 #jv[data-kind=bfeed] .jvbar button,#jv[data-kind=tap] .jvbar button,#jv[data-kind=imap] .jvbar button{min-width:0}
 #jv .jvhp{display:inline-block;vertical-align:middle;width:64px;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
 #jv .jvhp i{display:block;height:100%;background:#ff5c5c}
@@ -322,6 +325,9 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #jv .jvwb button.on{background:rgba(127,216,255,.22);border-color:#e6f9ff;color:#fff;box-shadow:0 0 10px rgba(127,216,255,.55)}
 #jv .jvwb button.boom{border-color:rgba(255,138,61,.75);color:#ffb070}
 #jv .jvhds{flex:1;min-width:0;display:flex;gap:5px}
+#jv .jvwr{flex-wrap:wrap;row-gap:5px} /* a weapon row too narrow for its buttons puts them on a line below (the drones on a landscape phone) */
+#jv .jvwr .jvhds{flex:1 1 87px;min-width:87px} /* room for the four drone squares at their smallest (18px): with less, the buttons go under them instead of covering them */
+#jv .jvwr .jvwb{flex:0 1 auto;min-width:0;flex-wrap:wrap;row-gap:4px} /* and on the smallest phones the buttons wrap among themselves */
 #jv .jvhd{position:relative;flex:none;width:26px;height:22px;border:1px solid currentColor;border-radius:3px;overflow:hidden;font-style:normal;color:#7fd8ff}
 #jv .jvhd b{position:absolute;left:0;right:0;bottom:0;background:currentColor;opacity:.32}
 #jv .jvhd span{position:relative;display:block;text-align:center;font-size:10px;line-height:20px}
@@ -432,6 +438,7 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #ipad .iptabs button{flex:1;font:inherit;font-size:10px;color:#9fb0bf;background:none;border:none;border-bottom:2px solid transparent;padding:9px 1px;cursor:pointer;white-space:nowrap;position:relative}
 #ipad .iptabs button.on{color:#fff;border-bottom-color:#4fd8ff;background:#101820}
 #ipad .iptabs i{position:absolute;top:1px;right:3px;font-style:normal;font-size:8px;color:#4d5a65}
+@media (max-height:340px){#ipad .iptabs button{font-size:9px}} /* the smallest landscape phones: the last tab ran past the edge */
 #ipad .ipbody{flex:1;overflow-y:auto;padding:8px;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
 #ipad .ipcard{background:#0f151b;border:1px solid #22303c;border-radius:11px;padding:8px;margin-bottom:8px}
 #ipad .iph{font-size:10px;letter-spacing:2px;color:#7f93a4;margin-bottom:6px}
@@ -12064,7 +12071,7 @@ function bsStrip(bx, y, bw) { // under the intruder panel: what the SECURITY SYS
   const b = L.bsy; if (!b) return;
   const fx = bsFx(b), fl = b.flash && b.flash.t > G.time ? b.flash : null; if (!fx.length && !fl) return;
   ctx.save(); ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = 'rgba(20,12,2,.84)'; ctx.fillRect(bx - 6, y, bw + 12, 18); ctx.strokeStyle = 'rgba(255,179,71,.5)'; ctx.lineWidth = 1; ctx.strokeRect(bx - 5.5, y + .5, bw + 11, 17);
+  ctx.fillStyle = 'rgba(20,12,2,.84)'; ctx.fillRect(bx - 6, y, bw + 12, 18); G.banR.push([bx - 6, bx + bw + 6, y, y + 18]); ctx.strokeStyle = 'rgba(255,179,71,.5)'; ctx.lineWidth = 1; ctx.strokeRect(bx - 5.5, y + .5, bw + 11, 17);
   ctx.textAlign = 'left'; ctx.font = 'bold 10px "Share Tech Mono",monospace'; ctx.fillStyle = '#ffb347'; ctx.fillText('⛨ SECURITY SYSTEM', bx, y + 13);
   let x = bx + ctx.measureText('⛨ SECURITY SYSTEM').width + 10; ctx.font = '10px "Share Tech Mono",monospace';
   for (const [tx, c] of (fl ? [['▶ ' + fl.text, '#fff0d6']] : []).concat(fx)) { const w = ctx.measureText(tx).width + 10; if (x + w > bx + bw + 4) break; ctx.strokeStyle = c; ctx.globalAlpha = .85; ctx.strokeRect(x + .5, y + 3.5, w - 1, 12); ctx.globalAlpha = 1; ctx.fillStyle = c; ctx.fillText(tx, x + 5, y + 13); x += w + 5; }
@@ -12111,7 +12118,9 @@ function bsMapDraw(now) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(scanBake('amber'), 0, 0, W, H);
   { const x = L.exit.x * k, y = L.exit.y * k, pr = (7 + 1.5 * Math.sin(now / 240)) * u, hot = bsThreat().prog > .75; // the General's computer
     g.save(); g.translate(x, y); g.strokeStyle = hot ? '#ff5c5c' : '#ffd88a'; g.fillStyle = hot ? 'rgba(255,92,92,.25)' : 'rgba(255,216,138,.2)'; g.lineWidth = 1.8 * u; g.beginPath(); g.moveTo(0, -pr); g.lineTo(pr, 0); g.lineTo(0, pr); g.lineTo(-pr, 0); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = g.strokeStyle; g.font = font(9); g.textAlign = 'center'; g.fillText('GENERAL\'S COMPUTER', 0, -pr - 4 * u); g.restore(); }
+    g.fillStyle = g.strokeStyle; g.font = font(9); g.textAlign = 'center';
+    { const lw = g.measureText('GENERAL\'S COMPUTER').width, dx = clamp(x, lw / 2 + 2 * u, W - lw / 2 - 2 * u) - x; g.fillText('GENERAL\'S COMPUTER', dx, y - pr - 13 * u > 25 * u ? -pr - 4 * u : pr + 11 * u); } /* inside the map, and below the marker when above it would run into the top line (a small screen) */
+    g.restore(); }
   for (const d of bsVault()) { const x = (d.x + .5) * TS * k, y = (d.y + .5) * TS * k, sealed = d.bsSealT > t; g.fillStyle = sealed ? '#ffb347' : 'rgba(255,179,71,.35)'; g.fillRect(x - 3 * u, y - 3 * u, 6 * u, 6 * u); if (sealed) { g.strokeStyle = '#fff0d6'; g.lineWidth = u; g.strokeRect(x - 3 * u, y - 3 * u, 6 * u, 6 * u); g.font = font(8); g.textAlign = 'center'; g.fillStyle = '#ffd88a'; g.fillText('SEALED ' + Math.ceil(d.bsSealT - t), x, y + 11 * u); } }
   const sw = t - b.sweepT < 1.2;
   for (const e of L.enemies) { // cameras, guards and dogs (ours)
@@ -12220,11 +12229,17 @@ function bsFeedTick(now) {
   document.getElementById('jvPb').style.width = (th.prog * 100).toFixed(1) + '%';
   jvSet('jvFt', st !== 'live' ? (L.camsOff ? 'They shut the cameras off at the camera console. REBOOT CAMS brings them back.' : 'No picture on ' + hkCamName(c) + '.') : n ? 'Intruders on this feed are marked on every screen while you watch. 👮 SEND GUARDS hits them.' : 'Watching ' + hkCamName(c) + '. 🎯 FIND THEM jumps to a camera that sees an intruder.');
   if (now - JV.tT > 300 || JV.fk !== c || JV.fs !== st) {
-    JV.tT = now; JV.fk = c; JV.fs = st;
+    const nc = JV.fk !== c; JV.tT = now; JV.fk = c; JV.fs = st;
     const f = bsFeedSide(c, st, v); if (f !== JV.tk) { JV.tk = f; const el = document.getElementById('jvFile'); if (el) el.innerHTML = f; }
+    jvFileFit(nc);
     const cg = camGridHTML(c, bsCamSt, bsCamHot, 'bf'); if (cg !== JV.ck) { JV.ck = cg; const el = document.getElementById('jvCams'); if (el) el.innerHTML = cg; }
   }
   bsFeedBar(c, st, v, now);
+}
+function jvFileFit(nc) { // a camera's file too long for its box: from its top (a new camera from its first line), scrolling, the bottom fading while there's more below
+  const el = document.getElementById('jvFile'); if (!el) return;
+  el.classList.toggle('over', el.scrollHeight > el.clientHeight + 1); if (nc) el.scrollTop = 0;
+  el.classList.toggle('more', el.scrollHeight - el.scrollTop - el.clientHeight > 2);
 }
 function bsFeedSide(c, st, v) {
   const foes = v ? v.foes : [], ours = v ? v.ours : [], dogs = ours.filter(e => e.type === 'dog').length, men = ours.length - dogs;
@@ -13036,8 +13051,9 @@ function hkTapTick(now) {
   document.getElementById('jvPb').style.width = (h.off ? 0 : h.trace).toFixed(1) + '%';
   jvSet('jvFt', st === 'lock' ? 'Their firewall threw me out. Back in ' + Math.ceil(h.lockT - G.time) + 's.' : 'Watching ' + hkCamName(c) + (v ? ' · ' + secPl(n, 'contact') : '') + (h.off ? ' · no trace: the network is yours.' : ' · tapping costs a little trace' + (hkSweep() ? ': a sweep is on, it costs 4x.' : '.')));
   if (now - JV.tT > 300 || JV.fk !== c || JV.fs !== st) {
-    JV.tT = now; JV.fk = c; JV.fs = st;
+    const nc = JV.fk !== c; JV.tT = now; JV.fk = c; JV.fs = st;
     const f = hkTapSide(c, st, v, me); if (f !== JV.tk) { JV.tk = f; const el = document.getElementById('jvFile'); if (el) el.innerHTML = f; }
+    jvFileFit(nc);
     const cg = hkTapCamsHTML(c); if (cg !== JV.ck) { JV.ck = cg; const el = document.getElementById('jvCams'); if (el) el.innerHTML = cg; }
   }
   hkTapBar(c, st, v, now);
@@ -13396,7 +13412,8 @@ function jvMapDraw(now, kind) { // the whole base: gates, your guards, you, the 
   g.font = font(9); g.textAlign = 'center';
   for (const m of marks) if (kind === 'grid' || m.gg === 0 || isSideGate(m.gg)) {
     const t = m.gg === 0 ? 'MAIN' : isSideGate(m.gg) ? 'SG ' + (m.gg - 10) : ({ 3: 'OFFICE BD', 4: 'INNER BD', 5: 'SAFE RM' })[m.gg], w = g.measureText(t).width, fh = 9 * u, a = m.y < 16 * u ? 15 * u : -6 * u;
-    for (const [lx, ly, i] of [[m.x, m.y + a, 0], [m.x, m.y + (a > 0 ? -6 * u : 15 * u), 1], [m.x - w / 2 - 6 * u, m.y + a, 2], [m.x + w / 2 + 6 * u, m.y + a, 3]]) {
+    for (const [lx0, ly, i] of [[m.x, m.y + a, 0], [m.x, m.y + (a > 0 ? -6 * u : 15 * u), 1], [m.x - w / 2 - 6 * u, m.y + a, 2], [m.x + w / 2 + 6 * u, m.y + a, 3]]) {
+      const lx = clamp(lx0, w / 2 + u, W - w / 2 - u); /* inside the map: a gate at its edge no longer has its label cut */
       const q = { l: lx - w / 2, r: lx + w / 2, t: ly - fh * .8, b: ly + fh * .2 };
       if (i && (q.l < 0 || q.r > W || q.t < 0 || q.b > H) || hits(q)) continue;
       taken.push(q); m.lab = [t, lx, ly]; break;
