@@ -10592,13 +10592,18 @@ function secName(text) { // null: his name isn't in it · '': only his name · o
   const bare = t.replace(/[\s.!?,]+$/, '');
   return !bare || SEC_CALL.test(bare) ? '' : t;
 }
+function chatFix(s) { /* chat shorthand and common typos → plain words: "wht code r we on", "sned 4 gaurds" */
+  return String(s).replace(/\b(wht|wat|wut|whta|waht)\b/gi, 'what').replace(/\b(whts|wats)\b/gi, 'whats').replace(/\b(wher|whr|wehre)\b/gi, 'where').replace(/\bhw\b/gi, 'how').replace(/\bteh\b/gi, 'the')
+    .replace(/\bur\b/gi, 'your').replace(/\bu\b/gi, 'you').replace(/\br(?= (we|you|they|the|there|my|our|any|all|he|she|it|those|these)\b)/gi, 'are')
+    .replace(/\b(sned|snd)\b/gi, 'send').replace(/\bscna\b/gi, 'scan').replace(/\bgaurd/gi, 'guard').replace(/\babt\b/gi, 'about').replace(/\bsmth\b/gi, 'something');
+}
 function secSend(text, byMic) {
   text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 280);
   if (!text) return;
   secAcHide(); if (SEC.inH[SEC.inH.length - 1] !== text) { SEC.inH.push(text); if (SEC.inH.length > 30) SEC.inH.shift(); } SEC.inI = -1;
   secVoiceWake();
   if (text[0] === '/') { secLine('you', text); SEC.stick = true; secIn.value = ''; const r = secSlash(text); if (r) { secLine('cso', r); if (!/^Commands: /.test(r)) secSpeak(r); } SEC.stick = true; secRender(); return; } // commands: instant, never sent to Claude (the long command list isn't read out)
-  const nm = secName(text), q = nm === null ? text : nm;
+  const nm = secName(text), q = chatFix(nm === null ? text : nm);
   if (nm === '') { // just his name: a short "yes" and nothing else, even while he's busy; said on the mic, he then listens for the question
     secLine('you', text); secLine('cso', secYes()); SEC.stick = true; secIn.value = ''; secRender();
     SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: secYes() }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24);
@@ -10615,7 +10620,7 @@ function secSend(text, byMic) {
     { const sw = q.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim(); const r = /^(close|hide|exit|shut)( the)? (hack )?(console|screen|map|network( map)?|feed|camera|cameras|cams|intel map)$/.test(sw) ? (JV.open && (JV.kind === 'net' || JV.kind === 'tap' || JV.kind === 'imap') ? (jvClose(), ({ net: 'Console', tap: 'Feed', imap: 'Map' })[JV.kind] + ' closed.') : 'Nothing is open.') : /^((open|show|pull up|bring up|put up|display)( me)?( the| your)? )?(hack(ing)? )?(console|network( map)?|net( map)?|the network|hacking screen|hack screen)$/.test(sw) ? hkNet() : null;
       if (r) { secLine('cso', r).src = 'instant'; secSpeak(r); SEC.stick = true; secRender(); SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: r }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24); return; } }
     { const r = termInstant(q); if (r) { secLine('cso', r).src = 'instant'; secSpeak(r); SEC.stick = true; secRender(); SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: r }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24); return; } } // "show me camera 4", "send the guards to the hangar", "guide me", "show me the map"
-    const info = /^(what|how|why|explain)\b/i.test(q) && /\b(does|do|is|are|works?|mean)\b/i.test(q), ks = info ? [] : [...new Set(q.split(/\s*(?:,|;|\band then\b|\bthen\b|\band\b|&|\+)\s*/i).filter(Boolean).map(termIntent).filter(Boolean))];
+    const info = /^(what|how|why|explain)\b/i.test(q) && /\b(does|do|is|are|works?|mean)\b/i.test(q) || ABOUT_Q.test(q.toLowerCase().trim()), ks = info ? [] : [...new Set(q.split(/\s*(?:,|;|\band then\b|\bthen\b|\band\b|&|\+)\s*/i).filter(Boolean).map(termIntent).filter(Boolean))];
     if (ks.length) { const r = ks.slice(0, 3).map(k => hkRun(k)).join(' '); secLine('cso', r).src = 'instant'; secSpeak(r); SEC.stick = true; secRender(); SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: r }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24); return; }
   }
   if (SEC.per === 'bsys') { const r = bsInstant2(q); if (r) { secLine('cso', r).src = 'instant'; secSpeak(r); SEC.stick = true; secRender(); SEC.hist.push({ role: 'user', content: text }, { role: 'assistant', content: r }); if (SEC.hist.length > 24) SEC.hist.splice(0, SEC.hist.length - 24); return; } } // "show me the cameras", "take me to SHADOW"
@@ -10695,12 +10700,15 @@ function secLocal(text) {
   if (SEC.per === 'term') { const r = termLocal(text); if (r) return r; const tl = String(text).toLowerCase(); for (const [re, tip] of SEC_TIPS) if (re.test(tl)) return tip.replace(/\bDirector\b/g, 'Operator'); return 'Didn\'t catch that, Operator. Try "loop the cameras", "crack the door", "jam the radios", or /hacks.'; }
   if (SEC.per === 'bsys') { const r = bsLocal(text); if (r) return r; const tl = String(text).toLowerCase(); for (const [re, tip] of SEC_TIPS) if (re.test(tl)) return tip.replace(/\bDirector\b/g, 'Chief'); return 'Didn\'t catch that, Chief. Try "sweep the cameras", "trace the leaders", "send guards to the computer", "seal the vault", or /help.'; }
   const t = String(text).toLowerCase(), has = (...w) => w.some(x => t.includes(x));
-  const ask = /\?\s*$/.test(t) || /^(what|where|how|who|is|are|was|were|has|any|anyone|can|could|should|do|does|did|why|when|which|tell (me|us)|show|status|report|sitrep|update)\b/.test(t); /* "was the alarm sounded" is a question too ("tell alpha to hold" is an order) */
+  const tp = t.replace(/^(?:(?:can|could|would|will) you (?:please |kindly |just )?|please )/, ''), polite = tp !== t && /^(send|go|move|search|sweep|patrol|attack|hunt|kill|shut|close|open|seal|lock|unlock|release|put|bring|call|sound|launch|electrify|deploy|dispatch|station|recall|track|trace|jam|wake|raise|lift|drop|turn|switch|start|cover|protect|follow|escort|evac\w*|rescue|hold|fall back|retreat|reinforce|man|fill|get (\d+|some|more|a few|all|every) )/.test(tp); /* "can you send 4 guards to the hangar?": an order, asked politely */
+  const ask = !polite && (/\?\s*$/.test(t) || /^((what|where|how|who)s?|is|are|was|were|has|any|anyone|can|could|should|do|does|did|why|when|which|tell (me|us)|show|status|report|sitrep|update)\b/.test(t)); /* "was the alarm sounded" is a question too ("tell alpha to hold" is an order) */
   const camDuty = /\b(cam|camera|monitor|feed|screen)s? duty\b/.test(t) || /\b(watch|watching|man|manning|monitor|get|put|sit|take|cover|eyes on|help|stay|keep)\b.*\b(cams?|cameras?|monitors?|feeds?|screens?)\b(?!\s*#?\d)/.test(t);
-  let order = camDuty && !/^(who|what|how|is|are|any|anyone|does|do)\b/.test(t) || /\b(send|go|move|search|sweep|patrol|attack|hunt|kill|shut|close|open|seal|lock|lockdown|unlock|release|code (red|yellow|green|black)|escort|cover me|protect me|follow (me|us)|stay with me|fall back|retreat|hold|cease ?fire|stop (shooting|firing)|(nobody|no one) (shoot|fire)|back to|deploy|dispatch|station|reinforce|stack up|recall|come back|come home|go home|head home|head back|rescue|evac|extract|shield me|save me)\b/.test(t) || /^clear (out |up )?(the |our |my )?(?!(screen|log|chat|terminal)\b)[a-z0-9]/.test(t) || /^(please )?(guard|defend|protect|secure|cover) (?!(the |our |my )?(doors?|base|exits?|everything)\b)(the |our |my |me\b|us\b|[0-9])/.test(t) /* "guard the bunker", "defend me" */ /* "clear the hangar": a sweep */
+  let order = camDuty && !/^((who|what|how)s?|is|are|any|anyone|does|do)\b/.test(t) || /\b(send|go|move|search|sweep|patrol|attack|hunt|kill|shut|close|open|seal|lock|lockdown|unlock|release|code (red|yellow|green|black)|escort|cover me|protect me|follow (me|us)|stay with me|fall back|retreat|hold|cease ?fire|stop (shooting|firing)|(nobody|no one) (shoot|fire)|back to|deploy|dispatch|station|reinforce|stack up|recall|come back|come home|go home|head home|head back|rescue|evac|extract|shield me|save me)\b/.test(t) || /^clear (out |up )?(the |our |my )?(?!(screen|log|chat|terminal)\b)[a-z0-9]/.test(t) || /^(please )?(guard|defend|protect|secure|cover) (?!(the |our |my )?(doors?|base|exits?|everything)\b)(the |our |my |me\b|us\b|[0-9])/.test(t) /* "guard the bunker", "defend me" */ /* "clear the hangar": a sweep */
     || /\b(get|put|bring|take|have|need|want|post|place)\b.*\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a few|some|more|guards?|men|soldiers?|troops?|units?|team|squad|dogs?|k9s?|handlers?|officers?|medics?|shields?|heav(?:y|ies)|patrols?)\b.*\b(to|at|on|into|in|over|near|by|outside|inside|around|after|on top of|check|clear|secure|guard|watch|cover|inspect)\b/.test(t)
     || !ask && /^(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|all|all the|every)\s+(guards?|men|soldiers?|troops?|units?|dogs?|k9s?|handlers?|officers?|medics?|shields?|heav(?:y|ies)|gunners?)\s+\S/.test(t); // terse: "4 guards hangar"
-  if (!order && !ask && sqIn(' ' + t.replace(/[^a-z0-9\- ]+/g, ' ') + ' ') && sqOrd(text)) order = true; // "delta to the helipad", "1-alpha main gate": a squad named with somewhere to go
+  if (!order && !ask && sqIn(' ' + t.replace(/[^a-z0-9\- ]+/g, ' ') + ' ') && sqOrd(text)) order = true;
+  const aboutQ = ABOUT_Q.test(t) || /^(what|how|why)( exactly)? (does|do|did|would|will|is|are)\b.*\b(do|does|mean|means|work|works|happen|happens)\b/.test(t); /* "what does code red do right now?", "should i lock down?": asked about, never run */
+  if (aboutQ) order = false; // "delta to the helipad", "1-alpha main gate": a squad named with somewhere to go
   if (/^(hi|hey|hello|yo|sup|hiya)\b/.test(t) && t.length < 14) return 'Hey, Director.';
   { const s0 = t.replace(/[\s.!?,]+$/, '');
     if (SEC_CALL.test(s0)) return secYes();
@@ -10715,7 +10723,7 @@ function secLocal(text) {
   if (!order && secDir()) { const W = G.dir; /* everyday questions that got the status line: your rank, how to win, the difficulty, who's hurt */
     if (SEC_RANK_Q.test(t)) return secRankLine();
     if (SCORE_Q.test(t)) return scoreLine();
-    { const c = ctrlLine(t); if (c) return c; }
+    { const c = ctrlLine(t) || dieLine(t); if (c) return c; }
     if (UPG_Q.test(t)) return upgLine();
     if (/^(who(?:'?s| is| are)|how many( guards)?( are)?|is (anyone|anybody)|are (any|the) guards|anyone|anybody)\b.*\b(on |doing )?(cam|camera|monitor)s? duty\b|^who(?:'?s| is| are) (on|watching|at|manning) the (cams?|cameras|monitors|screens|feeds)\b/.test(t)) { const w = camWatchers().length, fr = camSeatsFree().length; return 'CAM DUTY: ' + (w ? secPl(w, 'guard') + ' on the monitors' : 'nobody on the monitors') + ', ' + secPl(fr, 'chair') + ' free.' + (fr ? ' Say "cam duty" to fill them.' : ''); }
     if (/^(is it|it'?s) (raining|storming|stormy|rainy|clear|sunny|windy)\b|\b(the )?weather\b|^is (there )?a storm\b|^(is the )?storm (coming|over|still)\b/.test(t)) return W.storm ? 'A STORM FRONT is over the base: rain and lightning all wave ' + W.storm.wave + '. The cameras see less (70%), and so do the intruders.' : 'Clear skies over Fort Irongate. The cameras see fine.';
@@ -10733,7 +10741,7 @@ function secLocal(text) {
   }
   if (!order) for (const [re, tip] of SEC_TIPS) if (re.test(t)) return tip;
   if (has('how do i play', 'how does director', 'how to play', 'controls', 'what do i do in')) return 'Run the base and survive the waves. ' + (touch.on ? 'PAD' : 'TAB (PAD)') + ' opens the iPad: cameras, guards, PA, codes, calls. Your bunker is behind the office blast door (retina scan): shut the blast doors, CODE BLACK when they\'re close, red phone for backup. Watch for 💻 hackers: tell me "trace the hacker", "counter-hack" or "restore the cameras", or type /cyber for the CYBER OPS screen.';
-  if (has('help', 'what can you', 'commands')) return 'Ask: "status", "where are they", "cameras", "doors", "guards", "what now", "top guards". Screens: "track their leader", "status board", "defense grid". Weapons: "electrify the fence", "launch the drones", "HAWK-1 look for BLACKJACK", "put HAWK-2 over the main gate", "drones dive". Orders: "send 4 guards to the hangar", "send 6 guards to search for BLACKJACK", "shut the blast doors", "code red", "scan". Squads: "alpha go after BLACKJACK", "beta rescue me", "delta to the helipad", "squads back to your rooms", "squads?". Type / for every command.';
+  if (has('help', 'what can you', 'commands') && !/\b(would|will|does|did|could|can|might) (it|that|this) help\b/.test(t)) return 'Ask: "status", "where are they", "cameras", "doors", "guards", "what now", "top guards". Screens: "track their leader", "status board", "defense grid". Weapons: "electrify the fence", "launch the drones", "HAWK-1 look for BLACKJACK", "put HAWK-2 over the main gate", "drones dive". Orders: "send 4 guards to the hangar", "send 6 guards to search for BLACKJACK", "shut the blast doors", "code red", "scan". Squads: "alpha go after BLACKJACK", "beta rescue me", "delta to the helipad", "squads back to your rooms", "squads?". Type / for every command.';
   if (/\bradar\b/.test(t)) { secRadarToggle(/\boff\b|\bhide\b|\bclose\b/.test(t) ? false : /\bon\b|\bshow\b|\bopen\b/.test(t) ? true : undefined); return 'Radar ' + (SEC.radar ? 'on.' : 'off.'); }
   if (secCanSpeak && /\b(voice|speak|talk out loud|read (it |them |that )?out)\b/.test(t)) { secVoiceToggle(/\boff\b|\bstop\b|\bquiet\b|\bmute\b/.test(t) ? false : /\bon\b|\bstart\b/.test(t) ? true : undefined); return SEC.voice ? 'Voice on: I\'ll read my answers out loud.' : 'Voice off.'; }
   if (!secDir()) return order ? 'Orders work during a Director shift. Start THE DIRECTOR from the menu.' : 'No shift running. Start THE DIRECTOR and I\'ll watch the base with you. Ask me about passwords, scams or hacked accounts any time.';
@@ -10745,30 +10753,32 @@ function secLocal(text) {
   const cm = t.match(/\b(?:cam|camera)\s*#?\s*(\d{1,2})\b/);
   if (cm && has('show', 'open', 'switch', 'view', 'watch', 'put', 'see', 'look', 'pull up', 'go to')) return secShowCam(+cm[1]);
   if (secCamLook(' ' + t.replace(/[^a-z0-9#\- ]+/g, ' ') + ' ')) { const w = secWho(t); if (w) return w; } // "find SHADOW on the cameras": where he is, or that nobody has eyes on him
-  { const hu = !/^(who|what|where|how|is|are|does|do|why|when|which)\b/.test(t) ? huntParse(text) : null; // "send 4 guards after SHADOW" / "after him" (the one picked on the scan)
+  { const hu = !aboutQ && !/^(who|what|where|how|is|are|does|do|why|when|which)\b/.test(t) ? huntParse(text) : null; // "send 4 guards after SHADOW" / "after him" (the one picked on the scan)
     if (hu) { const r = huntRun(hu, 'sec'); return r.ok ? 'Done: ' + r.did + '.' : r.did[0].toUpperCase() + r.did.slice(1) + '.'; } }
   const info = /\b(how does|how do|what does|what do|what is|what's|whats|what are|explain|mean|means|work|works)\b/.test(t);
-  if (/\block ?down\b|\bunlock\b/.test(t) && (info || /^(is|are|what|how|does|do|why|when)\b/.test(t)) && !/\b(can you|could you|please|now)\b/.test(t)) return 'LOCKDOWN drops steel on the whole fence and seals every hole: the main gate becomes the only way in, and blowing it takes a big charge. Only you call it: say "lockdown", and "lift lockdown" to end it ("lock down the hq" seals the HQ doors instead). Right now it\'s ' + (G.dir.steel ? 'ON.' : 'off.');
+  if ((/\block ?down\b|\bunlock\b/.test(t) || /\bsteel\b/.test(t) && (aboutQ || info || /^how (do|can|should) (i|we)\b/.test(t))) && (aboutQ || (info || /^(is|are|what|how|does|do|why|when)\b/.test(t)) && !/\b(can you|could you|please|now)\b/.test(t))) return 'LOCKDOWN drops steel on the whole fence and seals every hole: the main gate becomes the only way in, and blowing it takes a big charge. Only you call it: say "lockdown", and "lift lockdown" to end it ("lock down the hq" seals the HQ doors instead). Right now it\'s ' + (G.dir.steel ? 'ON.' : 'off.');
   { const syn = secDir() && !/\bcode (green|yellow|red|black)\b/.test(t) && /^(what|which) (code|alert)( level)? (are we|is it|is the base|is this|now|right now)\b|\bwhat code (are we|is the base)\b|\b(alarm|alert) level\b|\bcurrent (alert |alarm )?(code|alert)\b|^what(?:'?s| is) the (current )?(alert|alarm) (level|code|status)\b|^(is|was|has) the (alarm|alert) (on|off|going|sounded|been sounded|up|raised|been raised)\b/.test(t), cq = syn ? [0, G.alert.toLowerCase()] : t.match(/\bcode (green|yellow|red|black)\b/); /* "what is code yellow?", "what does code red do?": told what it does, not run; "what code are we on?", "was the alarm sounded?": the code now (that one sounded the alarm) */
-    if (cq && (info || /^(what|how|why|when|which|is|are|was|has|does|do)\b/.test(t)) && (syn || !/\b(can you|could you|please|now)\b/.test(t))) { const a = cq[1].toUpperCase(), W = G.dir;
+    if (cq && (aboutQ || (info || /^(what|how|why|when|which|is|are|was|has|does|do)\b/.test(t)) && (syn || !/\b(can you|could you|please|now)\b/.test(t)))) { const a = cq[1].toUpperCase(), W = G.dir;
       return (syn && /\balarm\b/.test(t) ? (a === 'RED' || a === 'BLACK' ? 'Yes. ' : 'No alarm. ') : '') + { GREEN: 'CODE GREEN is all quiet: the guards stand down and go back to their rounds (not while your people are fighting).', YELLOW: 'CODE YELLOW puts everyone on edge: patrols double-time, cameras on high, floodlights on.', RED: 'CODE RED sounds the alarm: every guard hunts and the armory opens (heavier vests for every guard).', BLACK: 'CODE BLACK seals you in the bunker: sentry guns drop at the stairs and the main gate, weapons free. Only from inside the bunker with intruders close, ' + Math.max(0, W.black) + ' of 2 left this shift; it lifts when the breach team is dead.' }[a]
         + (G.alert === a ? ' The base is at CODE ' + a + ' now.' : ' Say "code ' + a.toLowerCase() + '"' + (a === 'BLACK' ? ' from the bunker' : '') + ' to call it. Right now it\'s CODE ' + G.alert + '.'); } }
-  if (/\b(jam|stop|kill|block)\b.*\bdrills?\b|\b(fire|use|hit|turn on|start|activate)\b.*\bjammer\b|^jam (the )?(drills?|jammer)$/.test(t)) { const W = G.dir; if (!inBunker(P)) return 'The drill jammer only works from inside the bunker, Director: through the blast door in your office.'; if (W.jamCd > G.time) return 'The jammer is recharging: ' + Math.ceil(W.jamCd - G.time) + 's.'; dirJam(); return 'DRILL JAMMER on: every drill on the bunker\'s blast doors is dead for 12 seconds.'; } /* "jam the drills": the iPad's JAM button */
+  if (!aboutQ && /\b(jam|stop|kill|block)\b.*\bdrills?\b|\b(fire|use|hit|turn on|start|activate)\b.*\bjammer\b|^jam (the )?(drills?|jammer)$/.test(t)) { const W = G.dir; if (!inBunker(P)) return 'The drill jammer only works from inside the bunker, Director: through the blast door in your office.'; if (W.jamCd > G.time) return 'The jammer is recharging: ' + Math.ceil(W.jamCd - G.time) + 's.'; dirJam(); return 'DRILL JAMMER on: every drill on the bunker\'s blast doors is dead for 12 seconds.'; } /* "jam the drills": the iPad's JAM button */
   if (/\b(drill )?jammers?\b/.test(t) && !/^(jam|fire|use|hit|turn on|start)\b/.test(t)) { const W = G.dir; return 'The DRILL JAMMER stops every drill on the bunker\'s blast doors for 12 seconds, then needs 45s to recharge. It works only inside the bunker: the JAM button on the iPad\'s CODES tab, or the jammer console. Right now: ' + (W.jamT > G.time ? 'jamming, ' + Math.ceil(W.jamT - G.time) + 's left.' : W.jamCd > G.time ? 'recharging, ' + Math.ceil(W.jamCd - G.time) + 's.' : 'ready.'); } /* JARVIS didn't know it */
   if ((/\bhow many waves\b|\bwaves? (left|to go)\b|\b(when|how long)\b.*\bshift\b|\bshift (end|over|done)\b/.test(t)) && !/\bevents?\b/.test(t)) { const W = G.dir; if (/\b(left|to go|remaining)\b/.test(t) && !/\bshift\b/.test(t)) { const rem = W.waves - W.wave; return W.phase === 'wave' ? 'Wave ' + W.wave + ' of ' + W.waves + ' is on now: ' + secPl(secArmy().length, 'intruder') + ' left.' + (rem > 0 ? ' ' + secPl(rem, 'more wave') + ' after this one.' : ' It\'s the last one.') : rem > 0 ? secPl(rem, 'wave') + ' to go: wave ' + (W.wave + 1) + ' starts in ' + fmtT(W.t) + '.' : 'No waves left: that was the last one.'; } /* "how many waves are left?" */
     return (/\bshift\b/.test(t) ? 'The shift ends when wave ' + W.waves + ' is beaten. ' : 'This shift has ' + W.waves + ' waves. ') + (W.phase === 'wave' ? 'Wave ' + W.wave + ' is on now: ' + secPl(secArmy().length, 'intruder') + ' left.' : W.wave < W.waves ? 'Wave ' + (W.wave + 1) + ' starts in ' + fmtT(W.t) + '.' : 'That was the last one.'); }
-  if (/\bhow many (dogs|k9s?|k-9s?)\b|\b(dogs|k9s?) (do we have|left|alive)\b|^(are|is) (the |our |my )?(dogs|k9s?|k-9s?|k9 teams?)( still)? (out|released|loose|hunting|up|alive|ok|okay|ready|working)\b/.test(t)) { const ds = L.enemies.filter(e => e.type === 'dog' && e.hp > 0), lsh = ds.filter(e => e.leash).length; return !ds.length ? 'No dogs left on the base.' : secPl(ds.length, 'dog') + ' on the base: ' + lsh + ' with ' + (lsh === 1 ? 'a handler' : 'their handlers') + ', ' + (ds.length - lsh) + ' loose.'; }
+  if (/^where(?:'?s| is| are)\s+(?:my |the |our )?(dogs?|k9s?|k-9s?|k9 teams?|dog teams?)\b|\bhow many (dogs|k9s?|k-9s?)\b|\b(dogs|k9s?) (do we have|left|alive)\b|^(are|is) (the |our |my )?(dogs|k9s?|k-9s?|k9 teams?)( still)? (out|released|loose|hunting|up|alive|ok|okay|ready|working)\b/.test(t)) { const ds = L.enemies.filter(e => e.type === 'dog' && e.hp > 0), lsh = ds.filter(e => e.leash).length; return !ds.length ? 'No dogs left on the base.' : secPl(ds.length, 'dog') + ' on the base: ' + lsh + ' with ' + (lsh === 1 ? 'a handler' : 'their handlers') + ', ' + (ds.length - lsh) + ' loose.' + (/^where\b/.test(t) ? ' The nearest: ' + ((d) => hkM(d.x, d.y) + ' of you, at ' + secAt(d))(ds.slice().sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0]) + '.' : ''); }
   if (/\b(power|generator|electricity)\b/.test(t) && !/\b(fence|shock|drones?|hawks?|hunters?)\b/.test(t)) { const W = G.dir; /* main power: JARVIS didn't know it */
     if ((/\b(restart|reboot|restore|turn on|switch on|start|fix|bring back|get back)\b|\bpower (back )?on\b/.test(t)) && !/^(is|are|what|how|when|why|does|do)\b/.test(t)) return W.power ? 'Main power is already on, Director.' : 'I can\'t start it from here: the backup generator is in the bunker\'s generator room. Walk up to it and press ' + useKey() + '.';
     return W.power ? 'Main power is ON.' : 'Main power is CUT: the cameras are dark. Restart the backup generator in the bunker\'s generator room (' + useKey() + ' at the generator).'; }
   if (/\bmerit\b/.test(t)) return 'You have ◆ ' + SAVE.merit + ' MERIT to spend (rank ' + RANKS[rankOf(SAVE.total)][1] + '). Every shift pays MERIT at the end, more on harder levels, and every medal pays once. Spend it in UPGRADES on the main menu.';
-  if (info && /\b(retina|eye scan|eye scanner)\b/.test(t)) return 'The RETINA SCAN locks the bunker: the office blast door and the inner blast door open only for your eyes. Walk up to one and press ' + useKey() + ' to scan in. The CODES tab on your iPad opens them too.';
+  if (info && /\bdefen[cs]e grid\b/.test(t) && !/\bon (the |our )?defen[cs]e grid\b/.test(t)) return 'The DEFENSE GRID is a big screen with every gate and door, the fence steel and the base\'s own weapons: the SHOCK FENCE ("electrify the fence": the whole fence and every shut gate zap and stun anyone who touches them) and 4 HUNTER DRONES, HAWK-1 to HAWK-4 ("launch the drones"). Say "defense grid" to open it.';
+  if ((info && /\b(retina|eye scan|eye scanner)\b/.test(t)) || /^how (do|can|should) (i|we) (open|get through|get past|unlock|use) (the |a |my )?(office |inner |bunker'?s? )?blast doors?\b/.test(t)) return 'The RETINA SCAN locks the bunker: the office blast door and the inner blast door open only for your eyes. Walk up to one and press ' + useKey() + ' to scan in. The CODES tab on your iPad opens them too.';
   if (info && /\b(cam|camera|monitor)s? duty\b/.test(t)) { const w = camWatchers().length, fr = camSeatsFree().length; return 'CAM DUTY: regular guards sit at the camera monitors and watch every feed; when one spots an intruder they send guards after him. ' + secPl(w, 'guard') + ' on the monitors now, ' + secPl(fr, 'chair') + ' free. Say "cam duty" to fill them (the squads never sit there).'; }
   if (info && /\b(squads?|alpha|beta|delta)\b/.test(t) && !/\b(doing|up to|where|status|ok|okay|alive|up)\b/.test(t)) { const JOB = { STRIKE: ['strikers', 'the fast assault team'], RESCUE: ['rescue shields', 'a shield wall round you; they patch you up and get downed bodyguards back on their feet'], RECON: ['recon snipers', 'long range, and every intruder they see shows up on your screens'] }, one = SQUADS.filter(q => new RegExp('\\b' + q.k.toLowerCase() + '\\b').test(t)), row = q => q.tag + ' (' + q.n + ' ' + JOB[q.role][0] + '): ' + JOB[q.role][1]; return one.length === 1 ? row(one[0]) + '. Right now ' + sqLine(one[0].k).replace(/^\S+ \([^)]*\) /, '').replace(': ', ', ') + '.' : 'Three squads wait in their rooms in the security office and only move when you name them. ' + (one.length ? one : SQUADS).map(row).join(' · ') + '.'; } /* "what does beta do?": the squad's job */
+  if (info && /\bpanic button\b/.test(t)) return 'The PANIC BUTTON is in the SAFE ROOM. Press it and up to 30 of your nearest guards run to your office, and the base goes to CODE RED. Once a shift' + (G.dir.panicUsed ? ': you\'ve used it.' : '.');
   if (info && /\b(safe ?room|panic room)\b/.test(t) && !/\b(open|shut|closed|locked|unlocked|door)\b/.test(t)) return 'The SAFE ROOM is the bunker\'s last room, behind the SAFE ROOM DOOR: your last stand. In it: the HEAVY WEAPONS RACK (LMG + RPG), monitors for the cameras, the PANIC BUTTON (every guard to your office) and the ESCAPE TUNNEL up into the HQ OFFICE.';
-  if (info && /\bscan\b/.test(t)) return 'A scan sweeps every working camera at once: anyone in view lights up on your screens and the radar for 7 seconds. It needs power and recharges in 25s. Type /scan.';
+  if ((info || aboutQ) && /\bscan\b/.test(t)) return 'A scan sweeps every working camera at once: anyone in view lights up on your screens and the radar for 7 seconds. It needs power and recharges in 25s. Type /scan.';
   if (info && /\b(veterans?|stars?|promot\w*|ranks?)\b/.test(t)) return 'A guard earns a star at 2, 5 and 9 kills: every star is +15% health, +12% damage and sharper aim, and a new rank. Guards out of the fight for 6 seconds patch themselves up. /top shows your best.';
-  if (/\bscan\b/.test(t) && !/\bretina|\beye\b|\bscam/.test(t) && !info) return secScan();
+  if (/\bscan\b/.test(t) && !/\bretina|\beye\b|\bscam/.test(t) && !info && !aboutQ) return secScan();
   if (/\b(best|top|veterans?|vets?|most kills|mvp|stars?)\b/.test(t) && /\b(guards?|soldiers?|vets?|veterans?|kills?|who|stars?)\b/.test(t)) return secTopLine();
   if (/\bdrone\b/.test(t)) return info ? 'The recon drone (a base upgrade in the menu) shows every intruder on your screens for 10 seconds. ' + (upLv('drone') ? 'You have it: /drone.' : 'You don\'t have it yet.') : secDrone();
   const ipm = t.match(/\b(?:open|show|pull up|go to|switch to)\b.*\b(cams|cameras|units|codes|calls|squads)\b/);
@@ -10784,6 +10794,8 @@ function secLocal(text) {
     if (has('what should', 'what do i', 'what now', 'advice', 'tip', 'plan', 'help me', 'what next', 'suggest')) return secAdvice();
     { const wl = secWhereLine(t); if (wl) return wl; } /* "where is the armory?": the place, not the intruders */
     { const cl = secClearLine(t); if (cl) return cl; } /* "is the hangar clear?" */
+    if (ask && /\b(fence|steel)\b/.test(t) && !/\b(shock|electri\w*|zap|live|volts?|voltage|power)\b/.test(t)) return fenceLine(); /* "how's the fence?", "is the steel down?" */
+    if (!ask && /\bsteel\b/.test(t) && /\b(drop|put|bring|lower|slam|deploy|activate|on)\b/.test(t) && !/\b(lift|raise|off|remove|up)\b/.test(t)) return G.dir.steel ? 'LOCKDOWN is already on: steel on the whole fence.' : 'The steel only drops on your word: say "lockdown".'; /* "drop the steel" */
     if (has('camera', 'cams', 'feed', 'cctv', 'monitor')) return secCamLine();
     if (has('door', 'blast', 'gate', 'lockdown', 'locked')) return secDoorLine();
     if (has('intruder', 'enem', 'threat', 'hostile', 'tango', 'attacker', 'where are they', 'where is', 'see them', 'them', 'they')) return secThreatLine();
@@ -10798,7 +10810,7 @@ function secLocal(text) {
   const unitish = /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|guards?|men|soldiers?|troops?|units?|team|squad|dogs?|k9s?|handlers?|officers?|medics?|shields?|heav(?:y|ies)|gunners?|patrols?|everyone|everybody|alpha|beta|delta|squads|strikers?|rescuers?|snipers?|marksm[ae]n|strike team|rescue team|recon team)\b/.test(t);
   // not a move but a plain command the parser knows ("wake the off shift", "we have company", "code black"): the order code itself filters what it runs
   const special = !ask && !order && !unitish && secDir() && (() => { try { return paParse(text, paPlaces()).cmds.some(c => ['bunk', 'alert', 'black', 'unlock', 'calm'].includes(c.act)); } catch (e) { return false; } })();
-  if (order || (!ask && unitish) || special) {
+  if (!aboutQ && (order || (!ask && unitish) || special)) {
     const r = secOrder(text); if (r.ok) return r.acted === false || SEC_NOTDONE.test(r.did) ? r.did[0].toUpperCase() + r.did.slice(1) + '.' : 'Done: ' + r.did + '.';
     if (order && r.did && !/^(nothing I could act on|nothing happened)/.test(r.did)) return r.did[0].toUpperCase() + r.did.slice(1) + '.';
   }
@@ -10855,12 +10867,17 @@ function secBunkerLine() { // "is the bunker safe?": its doors, who's inside, an
   return (bad.length ? '⚠ ' + secPl(bad.length, 'intruder') + ' INSIDE the bunker. ' : near.length ? secPl(near.length, 'intruder') + ' close to the bunker. ' : 'No intruders near the bunker. ')
     + doors.join(', ') + '. ' + secPl(inside, 'guard') + ' inside' + (W && W.blackOn ? ', CODE BLACK on' : '') + '. You\'re ' + (inBunker(P) ? 'inside.' : 'outside.');
 }
+function fenceLine() { /* the fence: LOCKDOWN steel, holes cut in it, the shock fence */
+  const W = G.dir, holes = W.steel ? 0 : (L.ring || []).filter(i => L.t[i] === 1).length;
+  return (W.steel ? 'LOCKDOWN is on: steel on the whole fence, the main gate is the only way in.' : 'No lockdown steel on the fence' + (holes ? ', and it has ' + secPl(holes, 'hole') + ' in it.' : '.')) + ' ' + shockLine();
+}
 function secDoorLine() {
   return [0, 3, 4, 5].filter(g => gateDoors(g).length).map(g => GATE_NAME[g] + ' ' + (gateDoors(g).every(d => d.broken) ? 'WRECKED' : gateShut(g) ? 'SHUT' : 'OPEN')).join(', ') + '. HQ lockdown ' + (G.dir.hqLock ? 'ON' : 'off') + '.';
 }
 function secGuardLine() {
   const units = L.enemies.filter(dirUnit), fight = units.filter(e => e.state === 'combat');
-  return secPl(units.length, 'guard') + ' alive: ' + secCount(units.map(e => lcName(ETYPES[e.type].name))).slice(0, 4).map(([k, n]) => n + ' ' + k + (n > 1 && !/[sy]$/.test(k) ? 's' : '')).join(', ') + '. ' + (fight.length ? 'Fighting: ' + secCount(fight.map(secWhere)).slice(0, 2).map(([k, n]) => n + ' at ' + k).join(', ') + '.' : 'Nobody fighting.') + ' Lost: ' + (G.lost || 0) + '.';
+  const tc = secCount(units.map(e => lcName(ETYPES[e.type].name))), rest = tc.slice(4).reduce((a, c) => a + c[1], 0); /* the 4 biggest kinds, then "and 56 others" so it adds up */
+  return secPl(units.length, 'guard') + ' alive: ' + tc.slice(0, 4).map(([k, n]) => n + ' ' + k + (n > 1 && !/[sy]$/.test(k) ? 's' : '')).join(', ') + (rest ? ' and ' + rest + (rest > 1 ? ' others' : ' other') : '') + '. ' + (fight.length ? 'Fighting: ' + secCount(fight.map(secWhere)).slice(0, 2).map(([k, n]) => n + ' at ' + k).join(', ') + '.' : 'Nobody fighting.') + ' Lost: ' + (G.lost || 0) + '.';
 }
 function secAdvice() {
   const W = G.dir, army = secArmy(), near = army.filter(o => Math.hypot(o.x - P.x, o.y - P.y) < 900), tips = [];
@@ -11674,10 +11691,10 @@ function termLocal(text) { // TERMINATOR's built-in brain (null: not one of its 
   if (/^(bye|goodbye|good bye|see you|see ya|later|good night|goodnight)$/.test(s0)) return 'Standing by.';
   if (/^(what time is it|what'?s the time|what is the time)$/.test(s0)) return 'It\'s ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '.';
   if (/\b(tell me a joke|a joke|make me laugh|say something funny)\b/.test(s0)) { SEC.tjoke = ((SEC.tjoke ?? -1) + 1) % TERM_JOKES.length; return TERM_JOKES[SEC.tjoke]; }
-  if (/\b(what can you do|what do you do|help|commands|hacks|what hacks|abilities|options|what else)\b/.test(t) || /^(how (do|can) i|how to) hack( (stuff|things|anything|something))?$/.test(s0)) return hkList();
+  if (/\b(what can you do|what do you do|help|commands|hacks|what hacks|abilities|options|what else)\b/.test(t) && !/\b(would|will|does|did|could|can|might) (it|that|this) help\b/.test(t) || /^(how (do|can) i|how to) hack( (stuff|things|anything|something))?$/.test(s0)) return hkList();
   if (/^(status|sitrep|status report|report|update)$/.test(s0)) return hkTraceLine();
   if (secCanSpeak && /\b(voice|speak|talk out loud|read (it |them |that )?out)\b/.test(t) && /\b(on|off|stop|quiet|mute|start)\b/.test(t)) { secVoiceToggle(/\boff\b|\bstop\b|\bquiet\b|\bmute\b/.test(t) ? false : true); return 'Voice ' + (SEC.voice ? 'on.' : 'off.'); }
-  const info = /^(what|how|why|explain)\b/.test(t) && /\b(does|do|is|are|works?|mean)\b/.test(t) && !/^how (many|much|far|long|close|near)\b/.test(t); /* "how many guards are left?" is acted on, not explained */
+  const info = (/^(what|how|why|explain)\b/.test(t) && /\b(does|do|is|are|works?|mean)\b/.test(t) || ABOUT_Q.test(t)) && !/^how (many|much|far|long|close|near)\b/.test(t); /* "how many guards are left?" is acted on, not explained */
   if (/^how many (cams?|cameras?)\b|^(are|is) (the |any |their )?(cams?|cameras?)( still)? (on|off|working|watching|up|live|running|looped|blind|down)\b/.test(t) && hkLive()) { const cs = L.enemies.filter(e => ETYPES[e.type].cam && e.hp > 0), nr = cs.filter(e => Math.hypot(e.x - P.x, e.y - P.y) < 700).length, bl = cs.filter(e => e.off || e.loopT > G.time).length; return secPl(cs.length, 'camera') + ' on the base, ' + nr + ' near you' + (bl ? ', ' + bl + ' blind right now' : '') + '. "Loop the cameras" blinds the ones near you.'; }
   { const cq = t.match(/\bcode (green|yellow|red|black)\b/); if (cq && /^(what|explain|is it|are we|are they)\b/.test(t)) { const a = cq[1].toUpperCase(); return 'CODE ' + a + ': ' + ALERTS[a].desc.toLowerCase().replace(/ · /g, ', ') + '. ' + (G.alert === a ? 'That\'s where the base is now.' : 'The base is at CODE ' + G.alert + ' now.'); } }
   if (/\b(keycards?|key ?cards?|cards?)\b/.test(t) && /^(how many|which|what|do i have|have i got|did i get|got)\b/.test(t) && !/\bwhere\b/.test(t)) { /* "how many keycards do i have?" */
@@ -11707,8 +11724,9 @@ function termLocal(text) { // TERMINATOR's built-in brain (null: not one of its 
     let det = 0, n = 0; for (const e of L.enemies) if (e.susOn === P || (e.state === 'combat' && e.target === P)) { det = Math.max(det, e.state === 'combat' ? 1 : e.sus); n++; }
     return det >= 1 ? 'SPOTTED: ' + (n > 1 ? n + ' of them see' : 'one of them sees') + ' you. Break line of sight.' : det > .05 ? 'SUSPICIOUS ' + Math.round(det * 100) + '%: ' + (n > 1 ? n + ' of them are' : 'someone is') + ' getting curious. Get out of sight.' : 'HIDDEN: nobody is looking your way.' + (G.alert !== 'GREEN' && /\b(looking for|chasing|after|hunting|following)\b/.test(t) ? ' But the base is at CODE ' + G.alert + ': ' + ALERTS[G.alert].desc.toLowerCase().replace(/ · /g, ', ') + '.' : ''); }
   if (/\b(alarm|alert) (level|status|code)\b|^what(?:'?s| is) the (alarm|alert)\b|^what code is it\b|^(what|which) (code|alert)( level)? (are we|is the base|is this)\b|\bcurrent (alert |alarm )?code\b|^(is|has) the alarm (on|up|going|raised|been raised)\b/.test(t)) return 'The base is at CODE ' + G.alert + ': ' + ALERTS[G.alert].desc.toLowerCase().replace(/ · /g, ', ') + '.';
+  { const c = dogLine(t) || tkLine(t); if (c) return c; }
   if (SCORE_Q.test(t)) return scoreLine();
-  { const c = ctrlLine(t); if (c) return c; }
+  { const c = ctrlLine(t) || dieLine(t); if (c) return c; }
   if (UPG_Q.test(t)) return upgLine();
   if (/\bmerit\b/.test(t)) return 'You have ◆ ' + SAVE.merit + ' MERIT to spend (rank ' + RANKS[rankOf(SAVE.total)][1] + '). Every mission pays MERIT at the end, more on harder levels, and every medal pays once. Spend it in UPGRADES on the main menu.';
   if (SEC_RANK_Q.test(t)) return secRankLine();
@@ -11823,7 +11841,7 @@ const BSP = {
   trace:     { name: 'LEADER TRACE',     cd: 40, dur: 15, say: 'both squad leaders marked, wherever they are' },
   intercept: { name: 'RADIO INTERCEPT',  cd: 30,          say: 'what each leader is going for' },
   spoof:     { name: 'FALSE INTEL',      cd: 55, dur: 20, say: 'a fake radio report sends one squad the wrong way' },
-  guards:    { name: 'GUARD DISPATCH',   cd: 30,          say: 'the 5 nearest free guards go there' },
+  guards:    { name: 'GUARD DISPATCH',   cd: 30,          say: 'the 5 nearest free guards go there (or as many as you say, up to 5)' },
   dogs:      { name: 'RELEASE THE DOGS', cd: 45, dur: 15, say: 'the dogs hunt the nearest scent' },
   seal:      { name: 'VAULT SEAL',       cd: 90, dur: 18, say: 'the General\'s computer room locked to them' },
   reboot:    { name: 'CAMERA REBOOT',    cd: 50,          say: 'the cameras back on after they kill them' },
@@ -11838,8 +11856,8 @@ const BS_INFO = {
   trace: 'both squad leaders marked for 15 seconds, wherever they are. Kill a leader and his squad falls apart.',
   intercept: 'I listen to their radios: what each leader is going for, which keycards they have, and whether they know the vault code.',
   spoof: 'a fake report on their own radio: one squad (the leader nearest the computer, or the one you name) thinks the target moved and walks to the wrong room for 20 seconds. Each leader falls for it twice at most. Send guards there for an ambush.',
-  guards: 'the 5 nearest free guards run to a spot: the last contact, the computer, you, or an intruder I can see.',
-  dogs: 'every dog near an intruder hunts the nearest scent for 15 seconds, and shows you who it smells.',
+  guards: 'the 5 nearest free guards (or as many as you say, up to 5) run to a spot: the last contact, the computer, you, or an intruder I can see.',
+  dogs: 'every dog near an intruder hunts the nearest scent for 15 seconds (or as many as you say), and shows you who it smells.',
   seal: 'the doors into the General\'s computer room lock for 18 seconds. Only for them: you and your team still get through.',
   reboot: 'when they shut the cameras off at the camera console, I bring them back. They can do it again, so guard that console.',
   alarm: 'code red: every guard on the base searches for them. Once per defense.',
@@ -11963,17 +11981,20 @@ const BS_FN = {
   guards(b, arg) {
     const tg = bsTarget(arg);
     const free = L.enemies.filter(e => { const T = ETYPES[e.type]; return e.hp > 0 && !T.stat && !T.post && !T.boss && !T.fly && !T.cam && e.type !== 'secop' && e.type !== 'dog' && !e.bodyguard && !e.station && !e.sleep && e.state !== 'combat'; })
-      .sort((p, q) => Math.hypot(p.x - tg.x, p.y - tg.y) - Math.hypot(q.x - tg.x, q.y - tg.y)).slice(0, 5);
+      .sort((p, q) => Math.hypot(p.x - tg.x, p.y - tg.y) - Math.hypot(q.x - tg.x, q.y - tg.y)).slice(0, (() => { const m = String(arg || '').toLowerCase().match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|a)\s+(?:more\s+)?(?:guards?|men|soldiers?|troops?)\b/); b.gWant = m ? ({ a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }[m[1]] || +m[1]) : 5; return Math.max(1, Math.min(5, b.gWant)); })()); /* "send 2 guards": 2 (5 at most) */
     if (!free.length) return { ok: false, say: 'No free guards: they\'re all in fights.' };
     for (const e of free) { e.state = 'search'; e.searchT = 0; e.sus = 1; e.invX = tg.x; e.invY = tg.y; guardPathTo(e, tg.x, tg.y); floater(e.x, e.y - e.r - 12, 'ON IT', '#ffb347'); }
     b.goT = G.time + 20; b.goX = tg.x; b.goY = tg.y; sfx('radio', .6);
-    return { ok: true, say: secPl(free.length, 'guard') + ' on the way to ' + tg.nm + '.' + (tg.unseen ? ' No eyes on ' + tg.unseen + ' right now.' : '') };
+    return { ok: true, say: secPl(free.length, 'guard') + ' on the way to ' + tg.nm + '.' + (b.gWant > 5 && free.length === 5 ? ' (5 is the most I can send at once.)' : '') + (tg.unseen ? ' No eyes on ' + tg.unseen + ' right now.' : '') };
   },
-  dogs(b) {
+  dogs(b, arg) {
     const dogs = bsDogs().filter(e => !e.sleep), army = bsArmy();
     if (!dogs.length) return { ok: false, say: 'No dogs left on the base.' };
+    const dm = String(arg || '').match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|a)\s+(?:more\s+)?(?:dogs?|k9s?|k-9s?|hounds?)\b/), want = dm ? ({ a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }[dm[1]] || +dm[1]) : 1e9; /* "let 2 dogs out": 2 */
+    if (want < 1e9) { const near = d => army.reduce((a, o) => Math.min(a, Math.hypot(o.x - d.x, o.y - d.y)), 1e9); dogs.sort((p, q) => near(p) - near(q)); }
     const smelt = new Set(); let n = 0;
     for (const d of dogs) {
+      if (n >= want) break;
       let t = null, td = 1500; for (const o of army) { const v = Math.hypot(o.x - d.x, o.y - d.y); if (v < td) { td = v; t = o; } }
       if (!t) continue;
       d.bsDog = t; d.bsDogT = G.time + BSP.dogs.dur; d.bsDogR = 0; n++; floater(d.x, d.y - d.r - 12, 'WOOF', '#c8a070');
@@ -12028,7 +12049,7 @@ function bsRun(k, arg) { // one protocol: returns what the SECURITY SYSTEM says
 const BS_ALARM_OFF = /\b(turn|switch|shut|power) (off|down) (the |that |your )?(alarms?|sirens?)\b|\b(turn|switch|shut|power) (the |that )?(alarms?|sirens?) (off|down)\b|\b(cancel|stop|silence|kill|disable|deactivate|mute|end|quiet|reset) (the |that )?(alarms?|sirens?)\b|\b(alarms?|sirens?) off\b|\b(do not|dont|don't|never) (sound|raise|ring|set off|trigger|pull)\b/; /* "turn off the alarm": not "sound the alarm" */
 function bsIntent(text) { // plain words → a protocol (null: not one)
   const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9' -]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
-  if (/\b(respawn|revive|reinforce|reinforcements|get (my|the) (sergeants?|squad|team|guys|men|boys) back|bring (back )?(my|the) (sergeants?|squad|team)( back)?|(my|the) (sergeants?|squad|team) back)\b/.test(t)) return 'respawn';
+  if (/\b(respawn|revive|reinforce|reinforcements|get (my|the) (sergeants?|squad|team|guys|men|boys) back|bring (back )?(my|the) (sergeants?|squad|team)( back)?|(my|the) (sergeants?|squad|team) back)\b/.test(t) && !/^ ((can|do|will) i (respawn|come back)|(is there|are there) (a )?respawns?)\b/.test(t)) return 'respawn';
   if ((/\b(send|dispatch|deploy|get|move)\b.*\b(guards?|soldiers?|men|troops?|security team|backup|people|everyone|everybody|all units|all hands)\b/.test(t) || /^ (tell|order|have|make) (the |all the |all |our |some )?(guards?|soldiers?|men|troops)\b.*\b(go|get|head|move|run|come|guard|protect|defend)\b/.test(t) || /^ (protect|guard|defend|secure|cover|watch) (the |our )?(general'?s )?(computer|pc|terminal)\b/.test(t)) && !/\bdogs?\b/.test(t)) return 'guards'; /* t starts with a space */
   if (/\b(seal(ed)?|lock(ed)?|shut|closed?|barricaded?|secured?)\b.*\b(vault|computer|general'?s?|server room|hq|the room)\b/.test(t) || /\b(vault|computer room|general'?s room)\b.*\b(sealed|locked|shut|closed|secured?)\b/.test(t) || /\b(vault seal|lock ?down)\b/.test(t) || /\b(lock|seal|shut|close|bolt)( up)?( all| every)?( of)?( the| our| those)? doors?\b/.test(t)) return 'seal';
   if (/\b(reboot|restart|reset|turn on|switch on|turn back on|bring back|fix|restore|power up|boot up|unfreeze)\b.*\b(cams?|cameras?|feeds?|cctv|monitors?)\b/.test(t) || /\b(cams?|cameras?|feeds?) (back on|back up|online|on again)\b/.test(t)) return 'reboot';
@@ -12044,7 +12065,7 @@ function bsIntent(text) { // plain words → a protocol (null: not one)
 }
 function bsQ(q) { // "what does the seal do?" (how) · "is the vault sealed?" (ask) · an order (neither)
   const t = String(q || '').toLowerCase().trim();
-  const how = /^(what|how|why|explain)\b/.test(t) && /\b(does|do|is|are|works?|mean)\b/.test(t) && !/\b(they|them|their|he|him)\b/.test(t);
+  const how = (/^(what|how|why|explain)\b/.test(t) && /\b(does|do|is|are|works?|mean)\b/.test(t) || ABOUT_Q.test(t) && !/^(should|shall)\b/.test(t)) && !/\b(they|them|their|he|him)\b/.test(t);
   const ask = !how && /^(is|are|was|were|did|does|do|has|have|will|should|why|what|how|when|where|which|who|any|anything|anyone|anybody)\b/.test(t) && !/\b(can you|could you|would you|will you|please)\b/.test(t);
   return { how, ask };
 }
@@ -12101,6 +12122,24 @@ function sqRelay(t) { /* "tell my squad to hold": the squad menu's order, by nam
 }
 const SCORE_Q = /^how many (intruders |enemies |hostiles |tangos |guards |of them |bad guys |people )?(have we|did we|have i|did i|we'?ve|i'?ve) (killed|taken down|taken out|dropped|got|gotten|neutrali[sz]ed)\b|^how many kills\b|\b(my|our) kills\b|\b(kill count|body count|score)\b/;
 const UPG_Q = /^(what|which) upgrades?\b|^(what|which) (upgrades|perks) (do i have|have i (got|bought))\b|^(my|show( me)? my|list my) upgrades\b/;
+function dogLine(t) { /* your K9 partner (Infiltrate / Defend): only the DOG HANDLER class brings him */
+  if (!/^(where(?:'?s| is)|wheres|how(?:'?s| is)|is)\s+(my |the )?(dog|k9|k-9|rex)\b/.test(t)) return null;
+  if (!K9) return 'No dog with you: only the DOG HANDLER class brings REX.';
+  if (K9.state === 'dead') return 'REX is dead.';
+  if (K9.state === 'down') return 'REX is down, ' + hkM(K9.x, K9.y) + ' of you: get to him and press ' + useKey() + '.';
+  return 'REX is ' + hkM(K9.x, K9.y) + ' of you, at ' + Math.round(100 * K9.hp / K9.maxhp) + '% health. ' + (touch.on ? 'K9' : 'G') + ' opens his orders.';
+}
+function tkLine(t) { /* Infiltrate: "what is a takedown?", "how do i do a takedown?" */
+  if (G.mode !== 'op' || !(/^(what(?:'?s| is| are| does)?|whats|how|explain)\b/.test(t) && /\btakedowns?\b/.test(t) || /^how (do|can|should) (i|we) (sneak attack|knock (a guard |someone |him |them )?out|take (a guard |someone |him |them )?(down|out) (silently|quietly))\b/.test(t))) return null;
+  if (/^how many\b/.test(t)) return scoreLine();
+  return 'SILENT TAKEDOWN: sneak up behind a guard who isn\'t fighting you and ' + (touch.on ? 'tap USE' : 'press E') + ': he drops without a sound. ' + (touch.on ? 'CROUCH' : 'C (crouch)') + ' keeps you quiet on the way in.';
+}
+function dieLine(t) { /* "what happens if i die?", "can i respawn?" */
+  if (!/^what (happens|will happen) (if|when) i (die|get killed|am killed|go down)\b|^(can|do|will) i (respawn|come back)\b|^(is there|are there) (a )?respawns?\b/.test(t)) return null;
+  return G.mode === 'def' ? 'You\'re back on your feet 6 seconds after you go down, every time. The base only falls if a leader reaches the General\'s computer.'
+    : G.mode === 'dir' ? 'If you go down, the shift is over (THE DIRECTOR IS DOWN). Keep guards between you and them, or get to the bunker.'
+    : 'If you go down, the mission is over (KILLED IN ACTION): there are no respawns. Heal with MEDKITs and keep your squad close.';
+}
 function ctrlLine(t) { /* "how do i reload / sprint / pause?", "what are the controls?": the key, or the button on a phone */
   const tc = touch.on;
   if (/^(how (do|can|should) (i|we|you)|how to)\b/.test(t)) {
@@ -12125,6 +12164,7 @@ function upgLine() { /* "what upgrades do i have?" */
   const us = UPGRADES.filter(u => upLv(u.k) > 0).map(u => u.name + (u.max > 1 ? ' ' + upLv(u.k) + '/' + u.max : ''));
   return us.length ? 'Your upgrades: ' + us.join(', ') + '. ◆ ' + SAVE.merit + ' MERIT left to spend in UPGRADES on the main menu.' : 'No upgrades yet: spend MERIT in UPGRADES on the main menu (you have ◆ ' + SAVE.merit + ').';
 }
+const ABOUT_Q = /^what (happens|will happen|would happen) (if|when)\b|^what if\b|^tell (me|us) (about|what)\b|^(explain|describe)\b|^(can|could|would) you (tell me|explain|describe) (what|how|about)\b|^(should|shall) (i|we)\b|^(do|would) (i|we) need to\b|^is it (a good idea|smart|wise|worth it) to\b|^(would|will) it (help|be (good|smart|wise|better|a good idea)) to\b/; /* asking about something: "what happens if i ...", "should i ...": explained, never run */
 function tellQ(t) { /* "tell me where they are" → "where are they": the question inside */
   const m = t.match(/^(?:(?:can|could|would) you |please )?tell (?:me|us) (where|what|who|which) (.+?) (is|are|was|were)([?!. ]*)$/);
   if (m) return m[1] + ' ' + m[3] + ' ' + m[2] + m[4];
@@ -12162,8 +12202,9 @@ function bsLocal(text) { // the SECURITY SYSTEM's built-in brain (null: not one 
     if (/\b(guards?|men|soldiers?|troops?|guys|units?)\b/.test(t)) return secPl(gs, 'guard') + ' and ' + secPl(dg, 'dog') + ' left on the base.';
   }
   if (/^(what|how|when|which|is|are)\b/.test(t) && /\bwaves?\b/.test(t)) return 'No waves in DEFEND THE BASE: both squads come at once (' + bsArmy().length + ' of ' + OPS.filter(o => o.team === 'A').length + ' intruders left). Kill them, or hold until the quick reaction force arrives in ' + fmtT(Math.max(0, G.htime)) + '.';
+  { const c = dogLine(t) || tkLine(t); if (c) return c; }
   if (SCORE_Q.test(t)) return scoreLine();
-  { const c = ctrlLine(t); if (c) return c; }
+  { const c = ctrlLine(t) || dieLine(t); if (c) return c; }
   if (UPG_Q.test(t)) return upgLine();
   if (/\bmerit\b/.test(t)) return 'You have ◆ ' + SAVE.merit + ' MERIT to spend (rank ' + RANKS[rankOf(SAVE.total)][1] + '). Every defense pays MERIT at the end, more on harder levels, and every medal pays once. Spend it in UPGRADES on the main menu.';
   if (SEC_RANK_Q.test(t)) return secRankLine();
@@ -12175,7 +12216,7 @@ function bsLocal(text) { // the SECURITY SYSTEM's built-in brain (null: not one 
   if (/^how (do|can|should) i (heal|get health|patch up|fix my health)\b|^(where|how) (can i|do i|to) (find|get) (a )?(medkits?|health|first aid)\b|^where(?:'?s| is| are) (the |a )?(nearest |closest )?(medkits?|health( packs?)?|first aid)\b|^i need (a )?(medkit|health|healing)\b/.test(t)) { let best = null, bd = 1e9; for (const it of L.items) if (it.k === 'H') { const d = Math.hypot(it.x - P.x, it.y - P.y); if (d < bd) { bd = d; best = it; } } return 'Walk over a MEDKIT: +40 health. ' + (best ? 'The nearest one is ' + hkM(best.x, best.y) + '.' : 'None left that I can see.') + ' Health ' + Math.ceil(P.hp) + '/' + P.maxhp + '.'; }
   if (/^who(?:'?s| is) (the )?(general|voss|general voss)\b/.test(t)) return 'GENERAL VOSS commands Fort Irongate, and he\'s on our side' + (L.boss && !alive(L.boss) ? ' (he\'s down)' : '') + '. Tonight the intruders are after his computer, in the GENERAL\'S OFFICE: if a leader reaches it, the base falls.';
   if (L.boss && /^(where(?:'?s| is)|wheres|which way is|how do i get to)\b/.test(t) && /\b(general|voss)\b/.test(t) && !/\b(computer|pc|vault|office|room)\b/.test(t)) return alive(L.boss) ? 'GENERAL VOSS: ' + hkM(L.boss.x, L.boss.y) + ' of you' + (roomNameAt(L.boss.x, L.boss.y) ? ', in ' + theP(roomNameAt(L.boss.x, L.boss.y)) : '') + '. His computer is what they\'re after.' : 'General Voss is down. His computer is still what they\'re after.'; /* it gave the computer */
-  if (L.exit && /^what(?:'?s| is) (the )?general'?s computer\b|^why (do|does) (they|he|the intruders|the leaders?) want (the |his )?(general'?s )?computer\b|^what(?:'?s| is) (so )?(special|important) about (the |his )?(general'?s )?computer\b/.test(t)) return 'Their target: if a leader reaches the General\'s computer, the base falls. It\'s ' + hkM(L.exit.x, L.exit.y) + ' of you' + (roomNameAt(L.exit.x, L.exit.y) ? ', in ' + theP(roomNameAt(L.exit.x, L.exit.y)) : '') + '. Keep guards on it: "send guards to the computer".';
+  if (L.exit && /^what(?:'?s| is) (the )?general'?s computer\b|^what (happens|will happen) (if|when) (they|he|a leader|the leaders?|the intruders?|an intruder|someone|anyone) (reach(es)?|gets? to|gets? into) (the |his )?(general'?s )?computer\b|^why (do|does) (they|he|the intruders|the leaders?) want (the |his )?(general'?s )?computer\b|^what(?:'?s| is) (so )?(special|important) about (the |his )?(general'?s )?computer\b/.test(t)) return 'Their target: if a leader reaches the General\'s computer, the base falls. It\'s ' + hkM(L.exit.x, L.exit.y) + ' of you' + (roomNameAt(L.exit.x, L.exit.y) ? ', in ' + theP(roomNameAt(L.exit.x, L.exit.y)) : '') + '. Keep guards on it: "send guards to the computer".';
   if (/\b(vault|war room)( door)? (code|password|combination)\b|\bcode (for|to|of) the (vault|war room)\b/.test(t) && /^(what|where|wheres|how|do|does|is|tell|give)\b/.test(t) && !/\b(they|he|them|intruders?|leaders?|enemy)\b/.test(t)) { const ns = L.notes.filter(n => (n.gives || []).some(g => g[0] === 1)).map(n => roomNameAt(n.x, n.y)).filter(Boolean); return 'The war room vault code is what they hunt' + (ns.length ? ': it\'s split over ' + (ns.length > 1 ? ns.length + ' notes, in ' + ns.map(theP).join(' and ') : 'a note in ' + theP(ns[0])) : '') + '. A leader who has it all can open the vault, where the RED keycard is. Say "intercept" to hear whether they have it.'; }
   if (/^(where(?:'?s| is)|wheres|which way is) (the )?(exit|way out)\b|^how (do|can) (i|we) (get out|escape|leave)\b/.test(t)) return 'No way out tonight, Chief: you hold the base. Kill both squads, or hold the General\'s computer until the quick reaction force arrives' + (bsLive() ? ' in ' + fmtT(Math.max(0, G.htime)) : '') + '.';
   if (/\bwhere(?:'?s| is| are)? (my |the )?(squad|team|guys|men|sergeants?|teammates?)\b|^how(?:'?s| is| are) my (squad|team|guys|men|sergeants)\b/.test(t)) { const m = myOps(); return !m.length ? 'No sergeants with you tonight.' : m.map(o => o.name + (o.state === 'ok' ? ': ' + hkM(o.x, o.y) + ', ' + Math.round(o.hp / o.maxhp * 100) + '%' : ': DOWN')).join(' · ') + '.'; } /* "where are my sergeants?" */
@@ -12623,7 +12664,7 @@ function bsAct(t) { // one clause: the camera feeds or the hunt route (null: nei
 }
 function bsInstant2(q) { // a message with any of those in it: run them (with any protocols it also asks for), else null
   const s = String(q || '').toLowerCase();
-  if (/^(what|how|why|explain)\b/.test(s.trim()) && /\b(does|do|is|are|works?|mean)\b/.test(s) && !/\b(get to|go to|get there|reach|find|way to)\b/.test(s)) return null; // a question about it: the brain explains
+  if ((/^(what|how|why|explain)\b/.test(s.trim()) && /\b(does|do|is|are|works?|mean)\b/.test(s) || ABOUT_Q.test(s.trim())) && !/\b(get to|go to|get there|reach|find|way to)\b/.test(s)) return null; // a question about it: the brain explains
   const parts = s.split(/\s*(?:,|;|\band then\b|\bthen\b|\band\b|&|\+)\s*/).filter(Boolean);
   const res = parts.slice(0, 4).map(bsAct); // (a clause that isn't one of these does nothing here)
   if (!res.some(Boolean)) return null; // none of them: the usual path runs any protocols it asks for (only once)
@@ -13638,7 +13679,7 @@ function termAct(t) { // one clause: a camera tap, the map, the guide, or a fake
 }
 function termInstant(q) { // a message with any of those in it: run them all (with any plain hacks it also asks for), else null
   const s = String(q || '').toLowerCase();
-  if (/^(what|how|why|explain)\b/.test(s.trim()) && /\b(does|do|is|are|works?|mean)\b/.test(s) && !/\b(get to|go to|get there|reach|find|way to)\b/.test(s)) return null; // a question about it: the brain explains
+  if ((/^(what|how|why|explain)\b/.test(s.trim()) && /\b(does|do|is|are|works?|mean)\b/.test(s) || ABOUT_Q.test(s.trim())) && !/\b(get to|go to|get there|reach|find|way to)\b/.test(s)) return null; // a question about it: the brain explains
   const parts = s.split(/\s*(?:,|;|\band then\b|\bthen\b|\band\b|&|\+)\s*/).filter(Boolean);
   const res = parts.slice(0, 4).map(termAct); // (a clause that isn't one of these does nothing here)
   if (!res.some(Boolean)) return null; // none of them: the usual path runs any hacks it asks for (only once)
@@ -13988,7 +14029,7 @@ function apIntent(t) { // plain words for the autopilot and the projection (null
   if (/^ (you have control|you have the con|take over|take control|you take over|take the wheel|run the defen[cs]e|run it|handle it|you handle it|you got this|take it from here) $/.test(s)) return 'on';
   if (/^ (i have control|i've got it|i got it|i have the con|give me control|back to me|manual control|my control) $/.test(s)) return 'off';
   if (/\b(threat projection|projection|predict|prediction|forecast)\b/.test(s) && !/\b(close|hide|exit)\b/.test(s)) return 'screen';
-  if (/\b(eta|how long (until|till|before|do i have)|when (will|do|are) (they|he|the intruders?) (get|reach|arrive|be)|how much time|time until they|how close are they|how far (away )?are they|where are they heading|where are they going|what are they going for)\b/.test(s) && !/\b(next )?waves?\b/.test(s)) return 'eta'; /* "how long until the next wave": the wave line, not the arrival projection */
+  if (/\b(eta|how long (until|till|before|do i have)|when (will|do|are) (they|he|the intruders?) (get|reach|arrive|be)|how much time|time until they|how close are they|how far (away )?are they|where are they heading|where are they going|what are they going for)\b/.test(s) && !/\b(next )?waves?\b|\bshift\b/.test(s)) return 'eta'; /* "how long until the next wave": the wave line, not the arrival projection */
   if (/\b(intercept|ambush|cut (him|them) off|head (him|them) off)\b/.test(s)) return 'cut';
   return null;
 }
@@ -14144,9 +14185,9 @@ function defParse(q) { // the Defense Grid weapons in plain words: "electrify th
   if (hunt && /\b(enemy|enemies|their|hostile|intruders?|spy|spies|his)( [a-z]+)? drones?\b/.test(t) && !/\b(our|my|hunter|hunters|hawks?)\b/.test(t)) hunt = false; // "where's the enemy drone?": theirs, not ours
   if (!shock && !hunt) return null;
   if (/^ (show|see|view|display|open|pull up|bring up|put up|let me see)( me)?( the| our| my)? (hunter drones?|hunters|drones|hawks|shock fence|electric fence|live fence|weapons)( on the map)? $/.test(t)) return jvGrid(); // "show me the drones": the Defense Grid screen has them
-  const ask = /^ (how|what|why|explain|tell me about|is|are|does|do|where|when|which|any)\b/.test(t) && !/\b(can you|could you|would you|will you)\b/.test(t);
+  const ask = /^ (how|what|why|explain|tell me about|is|are|does|do|where|when|which|any|should|shall)\b/.test(t) && (!/\b(can you|could you|would you|will you)\b/.test(t) || /\b(can|could|would) you (tell me|explain|describe)\b/.test(t)) || /^ (can|could|would) you (tell me|explain|describe) (what|how|about)\b/.test(t) || ABOUT_Q.test(t.trim());
   const info = ask || (/\b(status|report|battery|batteries|charged?|charging|left|how many)\b/.test(t) && !/\b(launch|send|deploy|release|go|fly|dive|recall|on|off|activate|turn|switch|electrify|start|kill)\b/.test(t));
-  const how = /\b(how|what|explain|work|works|tell me about)\b/.test(t) && !/\bhow (many|much)\b/.test(t); /* "how many drones are up?": the count, not the explanation */
+  const how = (/\b(how|what|explain|work|works|tell me about)\b/.test(t) || /^ (should|shall)\b/.test(t) || ABOUT_Q.test(t.trim())) && !/\bhow (many|much)\b/.test(t); /* "how many drones are up?": the count, not the explanation */
   if (shock && (!hunt || /\b(fence|wire|gates?)\b/.test(t))) {
     if (info) return (how ? 'The shock fence electrifies the whole fence and every shut gate: anyone who touches it gets zapped, hurt and stunned, and shows up on your screens. It needs power, drains in about ' + Math.round(1 / SHOCK_DRAIN) + ' seconds, then recharges. ' : '') + shockLine();
     const off = /\b(off|down|kill|cut|disable|deactivate|stop|end|cancel|unplug|de-?electri\w*|no more|kill the power)\b/.test(t) && !/\bturn (it |the fence |the shock fence |the shock )?on\b/.test(t);
