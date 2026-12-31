@@ -186,8 +186,10 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 .scw .sccr1,.scw .sccr2{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap}
 .scw .scnum{flex:none;width:17px;height:17px;border-radius:50%;background:#ff3b3b;color:#fff;text-shadow:none;font-size:11px;display:flex;align-items:center;justify-content:center}
 .scw .scname{color:#ffd6d6;overflow:hidden;text-overflow:ellipsis}
+@container (min-width:187px){.scw .scname{flex-shrink:0}} /* a card with room for the name: it keeps its width and the weapon gives way first (four cards on a mid-size window cut it to "★ REA…"); a phone's narrower card still shortens it */
 .scw .scwpn{font-style:normal;opacity:.7;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .scw .scnew{margin-left:auto;flex:none;font-style:normal;font-size:10px;letter-spacing:1px;color:#201600;background:#ffd23f;border-radius:3px;padding:0 4px;text-shadow:none}
+@container (max-width:170px){.scw .sccr1{flex-wrap:wrap;row-gap:1px}} /* an upright phone's narrow card: NEW (or the rank too) goes onto a second line rather than cutting the name ("★ BLACKJ…" before) */
 .scw .schp{flex:none;width:42px;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
 .scw .schp i{display:block;height:100%;width:100%;background:#ff5c5c}
 .scw .schp.low i{background:#ffb347}
@@ -196,6 +198,7 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 .scw .scrank{flex:none;font-weight:normal;font-size:10px;letter-spacing:1px;color:#140c0c;border-radius:3px;padding:0 4px;text-shadow:none;line-height:1.5}
 .scw .scarm{flex:none;font-size:10px;letter-spacing:.5px;opacity:.8}
 @container (max-width:380px){.scw .sccr2{flex-wrap:wrap;row-gap:1px}.scw .scwhere{order:3;flex:1 1 100%;white-space:normal}.scw .scdo{margin-left:auto}} /* a narrow card: where he is on its own line, as on an upright phone (3-4 contacts on a laptop cut it to "2m NE · …"), and onto a second one if a phone's card is too narrow even for that */
+@container (max-width:209px){.scw .sccr1{gap:5px}.scw .scrank,.scw .scnew{letter-spacing:.5px}} /* a narrow card: the top row a little tighter, so the weapon still shows whole beside a name that now keeps its width */
 .scw .scside.clr{grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
 .scw .scside.clr .scclr{grid-row:auto;padding:10px;gap:5px}
 .scw .scside.clr .scfeed{aspect-ratio:auto}
@@ -206,7 +209,12 @@ body.scr:not(.scrmenu) #secScr,body.scr:not(.scrmenu) #secLight,body.scanon #sec
 #jv .jvfeed canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #jv .jvfeed>b{position:absolute;top:6px;z-index:1;font-weight:normal;font-size:12px;letter-spacing:1px;white-space:nowrap}
 #jv .jvfeed>b span{background:rgba(0,0,0,.62);padding:1px 6px;border-radius:3px}
-#jv .jvtl{left:8px;max-width:min(62%,calc(100% - 124px));overflow:hidden;text-overflow:ellipsis} /* the timer on the right ("● LIVE 12:34") keeps its room on a narrow feed */
+#jv .jvtl{left:8px;max-width:min(62%,calc(100% - 124px));overflow:hidden;text-overflow:ellipsis}
+#jv .jvfeed{container-type:inline-size} /* the name and the timer can ask how wide the picture is */
+#jv .jvfeed>b.jvtl{white-space:normal;text-overflow:clip} /* a long camera name goes onto a second line ("CAM 10 · DIRECTOR'S OFF…" before); no "…" (a wrapped line's backing can poke 2px past the edge, which would draw a stray one) */
+#jv .jvtl span{-webkit-box-decoration-break:clone;box-decoration-break:clone} /* each line of a two-line name gets its own backing */
+#jvRec i{font-style:normal}
+@container (max-width:299px){#jv .jvfeed>b.jvtl{max-width:calc(100% - 44px)}#jvRec i{display:none}} /* a phone's narrow feed: the timer folds to its red dot, so the name has the room (every name was cut on a sideways phone) */ /* the timer on the right ("● LIVE 12:34") keeps its room on a narrow feed */
 #jv .jvtr{right:8px;color:#ff6b6b;text-shadow:0 0 6px rgba(255,60,60,.7)}
 #jv .jvlock{position:absolute;left:50%;bottom:10px;z-index:1;transform:translateX(-50%);max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 12px;border:1px solid currentColor;border-radius:4px;background:rgba(0,0,0,.62);font-size:12px;letter-spacing:2px;color:var(--sg)}
 #jv .jvlock.live{color:#ff6b6b;text-shadow:0 0 7px rgba(255,60,60,.8)}
@@ -9102,7 +9110,7 @@ function paRun(c, text) { // one understood order → { label, fx, reply, unit, 
     case 'posts': {
       const list = L.enemies.filter(e => dirUnit(e) && e.post && (!who || who === 'all' || pool.includes(e))), home0 = sfw ? list.filter(sqHome).length : 0, n = dirOrder(list, { kind: 'post' });
       if (sfw) return { label: 'RECALL ▸ ' + (list.length ? paWhoName(list) : who), fx: !list.length ? 'nobody to call back' : home0 === list.length ? paWhoName(list) + ' already in their room' : paWhoName(list) + ' heading back to their room', main: 1, unit: list[0], reply: R('Copy, back to the squad room.', 'Heading home, Director.', 'Roger, returning to our room.') };
-      return { label: 'BACK TO POSTS', fx: n ? secPl(n, 'guard') + ' back on their posts' : 'everyone is already on post', main: 1, unit: list[0], reply: R('Back to our posts.', 'Copy, resuming patrol.') };
+      return { label: 'BACK TO POSTS', fx: n > 1 ? n + ' guards back on their posts' : n ? '1 guard back on post' : 'everyone is already on post', main: 1, unit: list[0], reply: R('Back to our posts.', 'Copy, resuming patrol.') };
     }
     case 'lockdown': case 'unlock': { // plain "lockdown": steel on the fence (the Director's order) · "the hq": its doors · "lift lockdown": whatever's on
       const on = c.act === 'lockdown', tg = c.target || (on ? 'base' : 'any');
@@ -9478,7 +9486,7 @@ function ipAct(a, arg) {
       if (!sel.length) return;
       if (arg === 'cams') { const free = camSeatsFree().length, u = dirCamDuty(sel); msg(u.length ? paWhoName(u) + ' heading to the camera monitors' + (u.length < sel.length ? ' (' + (free > u.length ? 'the rest can\'t get to a free chair' : 'no more free chairs') + ')' : '') : free ? 'They can\'t get to a free monitor chair' + (gateShut(3) ? ': the office blast door is shut' : '') : 'No free monitor chair (' + CAM_SEATS.length + ' in all)', u.length ? '#9fd8ff' : '#86907a'); sfx('radio'); break; }
       if (arg === 'hunt') { const t = OPS.filter(o => o.team === 'A' && o.state === 'ok' && o.markT > G.time).sort((p, q) => q.markT - p.markT)[0]; if (!t) { msg('Mark an intruder first', '#86907a'); return; } const n = dirOrder(sel, { kind: 'hunt', t }); msg(n + ' going after ' + t.name, '#d6d0a0'); }
-      else { const n = dirOrder(sel, { kind: arg }); msg(secPl(n, 'guard') + ': ' + ({ hold: 'holding position', escort: 'coming to you', post: 'back to their posts' })[arg], '#d6d0a0'); }
+      else { const n = dirOrder(sel, { kind: arg }); msg(secPl(n, 'guard') + ': ' + ({ hold: 'holding position', escort: 'coming to you', post: n === 1 ? 'back to post' : 'back to their posts' })[arg], '#d6d0a0'); }
       sfx('radio'); break;
     }
     case 'camduty': { const u = dirCamDuty(camPool('').slice(0, CAM_DUTY_N)); msg(u.length ? paWhoName(u) + ' heading to the monitors in the ' + [...new Set(u.map(e => camWho(e.camSeat)))].join(' + ') : 'Nobody free to watch the cameras', u.length ? '#9fd8ff' : '#86907a'); if (u.length) { sfx('radio'); dirLog('Put ' + paWhoName(u) + ' on the camera monitors', '#9fd8ff'); } break; }
@@ -10830,7 +10838,7 @@ function cyArm(W) { // a fresh wave: hand laptops to some of the squads
   if (!made.length) return;
   setTimeout(() => { if (G.dir !== W || G.state === 'menu') return;
     cySay('💻 CYBER: ' + (made.length > 1 ? made.length + ' HACKERS are' : 'a HACKER is') + ' with this wave — ' + made.map(o => o.name + ' (' + DIR_SQUAD[o.sq % DIR_SQUAD.length] + ')').join(', ') + '. Expect cameras, gates and turrets to get hit.', '#4fd8ff');
-    if (cyAtDesk().length) setTimeout(() => G.dir === W && G.state !== 'menu' && msg('🛡 CYBER TEAM (server room): ' + secPl(cyAtDesk().length, 'analyst') + ' at their desks. Tell JARVIS "trace the hacker" or "counter-hack".', '#9fe8ff'), 2600);
+    if (cyAtDesk().length) setTimeout(() => G.dir === W && G.state !== 'menu' && msg('🛡 CYBER TEAM (server room): ' + (n => n === 1 ? '1 analyst at a desk' : n + ' analysts at their desks')(cyAtDesk().length) + '. Tell JARVIS "trace the hacker" or "counter-hack".', '#9fe8ff'), 2600);
   }, 4200);
 }
 // ---- every frame (Director shift)
@@ -10970,7 +10978,7 @@ function cyLine() {
   const W = G.dir; if (!W) return 'No shift running.';
   const s = cyS(), team = cyTeam(), nd = cyAtDesk().length, hk = cyHackers(), cams = L.enemies.filter(e => ETYPES[e.type].cam && e.hxT > G.time).length, tur = L.enemies.filter(e => e.type === 'turret' && e.hxT > G.time).length;
   const cd = (t, n) => n + ' ' + (t > G.time ? Math.ceil(t - G.time) + 's' : 'ready');
-  return 'Cyber team: ' + (team.length ? nd + ' of ' + team.length + ' analysts at their desks (server room)' : 'all dead') + ' · ' + (hk.length ? secPl(hk.length, 'hacker') + ' on the base: ' + hk.map(o => o.name + (o.cyTrace > G.time || dirSees(o) ? ' at ' + cyWhere(o).toLowerCase() : ' (not traced)') + (o.hxCd > G.time + 20 ? ', laptop fried' : '')).join(', ') : 'no hackers on the base') + ' · hacked now: ' + (cams || tur || s.blackT > G.time ? [cams ? secPl(cams, 'camera') : '', tur ? secPl(tur, 'turret') : '', s.blackT > G.time ? 'lights' : ''].filter(Boolean).join(', ') : 'nothing') + ' · ' + s.blocked + ' of ' + s.hacks + ' hacks blocked · ' + [cd(s.cdTrace, 'trace'), cd(s.cdCounter, 'counter-hack'), cd(s.cdRestore, 'restore')].join(', ') + '.';
+  return 'Cyber team: ' + (team.length > 1 ? nd + ' of ' + team.length + ' analysts at their desks (server room)' : team.length ? 'the last analyst, ' + (nd ? 'at a desk' : 'away from the desks') + ' (server room)' : 'all dead') + ' · ' + (hk.length ? secPl(hk.length, 'hacker') + ' on the base: ' + hk.map(o => o.name + (o.cyTrace > G.time || dirSees(o) ? ' at ' + cyWhere(o).toLowerCase() : ' (not traced)') + (o.hxCd > G.time + 20 ? ', laptop fried' : '')).join(', ') : 'no hackers on the base') + ' · hacked now: ' + (cams || tur || s.blackT > G.time ? [cams ? secPl(cams, 'camera') : '', tur ? secPl(tur, 'turret') : '', s.blackT > G.time ? 'lights' : ''].filter(Boolean).join(', ') : 'nothing') + ' · ' + s.blocked + ' of ' + s.hacks + ' hacks blocked · ' + [cd(s.cdTrace, 'trace'), cd(s.cdCounter, 'counter-hack'), cd(s.cdRestore, 'restore')].join(', ') + '.';
 }
 function cyIntent(t) { // plain words for the cyber team (null: not one of theirs)
   t = ' ' + String(t || '').toLowerCase().replace(/[^a-z0-9' -]+/g, ' ').replace(/\s+/g, ' ') + ' ';
@@ -11411,7 +11419,7 @@ function ssPurge(h) { // INTRUSION: every hack that's running gets killed
 function ssSweepRun(h) { // its routine: a camera sweep (sharper cameras for a few seconds, and it may find a loop)
   h.sweepT = G.time + 6;
   let caught = 0; for (const c of L.enemies) if (ETYPES[c.type].cam && c.loopT > G.time && Math.random() < ([.3, .4, .5, .6][G.diff] || .4)) { c.loopT = 0; caught++; }
-  if (caught) { hkTrace(6 + caught * 3, h.lastX, h.lastY); ssSay('Camera sweep: loop found on ' + secPl(caught, 'camera') + '. Feeds restored.', true); termSay('Their sweep caught my loop on ' + secPl(caught, 'camera') + '. Those are live again.', true); }
+  if (caught) { hkTrace(6 + caught * 3, h.lastX, h.lastY); ssSay('Camera sweep: loop found on ' + secPl(caught, 'camera') + '. Feeds restored.', true); termSay('Their sweep caught my loop on ' + secPl(caught, 'camera') + (caught === 1 ? '. That one is live again.' : '. Those are live again.'), true); }
   else if (SEC.per === 'term') secLine('sys', '⚠ SECURITY SYSTEM: routine camera sweep (6s).');
 }
 function ssDrone(h) { // a hunter drone from the security room
@@ -12230,7 +12238,7 @@ function bsFeedTick(now) {
   const st = bsCamSt(c), v = st === 'live' ? bsCamDraw(cv, c, now) : (camStatic(cv, st, 1), null), t = G.time;
   if (v) for (const o of v.foes) { if (!(o.markT > t + 1.5)) o.markT = t + 2.5; bsLast(o); } // seen on a feed you're watching: on every screen
   jvSet('jvCam', hkCamName(c));
-  { const s = (now - JV.t0) / 1000 | 0; jvSet('jvRec', '● LIVE ' + (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0')); }
+  { const s = (now - JV.t0) / 1000 | 0; jvSet('jvRec', '●<i> LIVE ' + (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0') + '</i>', true); }
   const n = v ? v.foes.length : 0, ld = v ? v.foes.some(o => o.role === 'lead') : false;
   const lk = st === 'dead' ? 'CAMERA DESTROYED' : st === 'off' ? (L.camsOff ? 'NO SIGNAL · REBOOT THE CAMERAS' : 'NO SIGNAL') : n ? '⚠ ' + n + ' INTRUDER' + (n > 1 ? 'S' : '') + ' IN VIEW' + (ld ? ' · ★ LEADER' : '') : 'LIVE · CLEAR';
   const lc = st !== 'live' ? 'down' : n ? 'warn' : 'live';
@@ -12697,7 +12705,7 @@ function jvTrackTick(now) {
   else if (JV.vis) { const c = jvNearCam(o); if (c) drawCamThumb(cv, c, o.x, o.y); else scanNoise(cv); jvReticle(g, W, H, o, now, '#ffb347', nm); lock = o.markT > G.time ? 'NO CAMERA · FOLLOWING HIS MARKER' : 'NO CAMERA · GUARD REPORTS'; lc = 'warn'; }
   else { scanNoise(cv); lock = 'SIGNAL LOST · SEARCHING'; lc = 'lost'; }
   jvSet('jvCam', !up ? (o.name || 'INTRUDER') + ' · DOWN' : JV.live ? scanCamName(JV.cam) : JV.vis ? 'NO CAMERA · ' + (roomNameAt(o.x, o.y) || 'GROUNDS') : 'NO SIGNAL');
-  { const s = (now - JV.t0) / 1000 | 0; jvSet('jvRec', '● REC ' + (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0')); }
+  { const s = (now - JV.t0) / 1000 | 0; jvSet('jvRec', '●<i> REC ' + (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0') + '</i>', true); }
   { const lk = jvSet('jvLock', lock); if (lk && lk.dataset.c !== lc) { lk.dataset.c = lc; lk.className = 'jvlock ' + lc; } }
   const st = jvSet('jvSt', !up ? 'ELIMINATED' : JV.live ? 'LOCKED' : JV.vis ? 'TRACKING' : 'SIGNAL LOST'); if (st) st.classList.toggle('hot', up && !JV.vis);
   document.getElementById('jvPb').style.width = (!up ? 0 : JV.live ? 100 : JV.vis ? 60 : Math.max(0, 100 - (now - JV.lostAt) / 200)).toFixed(1) + '%'; // signal strength: it fades for 20s after we lose him
@@ -13051,7 +13059,7 @@ function hkTapTick(now) {
   if (v) for (const e of v.foes) e.k9Mark = Math.max(e.k9Mark || 0, G.time + 2.5); // seen through their own camera: marked for you (HUD and map)
   const me = !lock && hkCamMe(c);
   jvSet('jvCam', hkCamName(c));
-  { const s = (now - JV.t0) / 1000 | 0; jvSet('jvRec', '● TAP ' + (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0')); }
+  { const s = (now - JV.t0) / 1000 | 0; jvSet('jvRec', '●<i> TAP ' + (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0') + '</i>', true); }
   const n = v ? v.foes.length : 0;
   const lk = st === 'lock' ? 'FIREWALL · TAP CUT · BACK IN ' + Math.ceil(h.lockT - G.time) + 's' : st === 'dead' ? 'CAMERA DESTROYED' : st === 'off' ? 'NO SIGNAL · CAMERA OFFLINE' : st === 'dark' ? 'NO POWER · BLACKOUT'
     : me ? '⚠ THIS CAMERA SEES ' + (c.seen === P ? 'YOU' : String(c.seen.name || 'YOUR SQUAD').toUpperCase()) + ' · ' + Math.round(clamp(c.sus, 0, 1) * 100) + '%' : st === 'loop' ? 'LOOPED · THEY SEE A RECORDING · ' + n + ' IN VIEW' : hkSweep() ? '⚠ SWEEP · THEY\'RE CHECKING THE FEEDS' : 'LIVE · ' + n + ' IN VIEW';
@@ -13839,7 +13847,7 @@ function jvAct(act, n, s) { // the screens' buttons
     case 'pj': { if (JV.kind !== 'predict') return; const r = pjAct(n); if (JV.open && JV.kind === 'predict') jvToast(r); else if (r && !JV.open) secLine('cso', r); return; }
     case 'prev': case 'next': { const l = jvTargets(); if (o && o.state === 'ok' && !l.includes(o)) l.unshift(o); if (!l.length) return; const i = l.indexOf(o), nx = l[((i < 0 ? 0 : i + (act === 'next' ? 1 : -1)) + l.length) % l.length]; if (nx && nx !== o) { jvTrackSet(nx); sfx('lock', .5); } return; }
     case 'send': if (o && o.state === 'ok' && JV.vis) { const r = huntSend(o, +n, 'track'); jvToast((r.n ? '✔ ' : '') + r.text); } return;
-    case 'off': if (o) { const k = huntOff(o); jvToast(k ? '✔ ' + secPl(k, 'guard') + ' called off: back to their posts' : ''); } return;
+    case 'off': if (o) { const k = huntOff(o); jvToast(k ? '✔ ' + (k === 1 ? '1 guard called off: back to post' : k + ' guards called off: back to their posts') : ''); } return;
     case 'ipad': if (JV.cam) jvToast(secShowCam(camNo(JV.cam))); return;
     case 'scan': { const r = secScan(); if (!/^SCAN/.test(r)) jvToast(r); return; }
     case 'track': { const t = jvTargets()[0]; if (t) jvOpen('track', t); else jvToast('No eyes on any intruder right now: run a scan first.'); return; }
@@ -14311,7 +14319,7 @@ function huntRun(h, how) {
   if (h.dead) return { ok: false, hunt: true, did: (h.t.name || 'he') + ' is already down: pick a live one on the scan' };
   const r = huntSend(h.t, h.n, how, !h.known, h.sq); return { ok: r.n > 0, hunt: true, did: r.text }; // not seen: a search team
 }
-function huntOff(t) { const on = huntersOf(t); if (on.length) { dirOrder(on, { kind: 'post' }); msg('🎯 JARVIS · ' + secPl(on.length, 'guard') + ' called off ' + (t.name || 'him') + ': back to their posts', '#4dff88'); } return on.length; }
+function huntOff(t) { const on = huntersOf(t); if (on.length) { dirOrder(on, { kind: 'post' }); msg('🎯 JARVIS · ' + secPl(on.length, 'guard') + ' called off ' + (t.name || 'him') + (on.length === 1 ? ': back to post' : ': back to their posts'), '#4dff88'); } return on.length; }
 function scanPick(o) { SC.sel = o && o !== SC.sel && o.state === 'ok' ? o : null; SC.ordK = ''; SC.okMsg = ''; try { sfx(SC.sel ? 'beep' : 'tick', .5); } catch (e) {} } // tap him again to let go
 function scanClick(e) {
   const d = SC.d; if (!d || !SC.open) return;
@@ -14338,7 +14346,7 @@ function scanAct(act, arg) {
   const o = SC.sel; if (!o) return;
   if (act === 'track') { jvOpen('track', o); return; }
   if (act === 'send') { const r = huntSend(o, +arg, 'scan'); SC.okMsg = (r.n ? '✔ ' : '') + r.text; SC.okT = performance.now() + 4000; }
-  else if (act === 'off') { const n = huntOff(o); SC.okMsg = n ? '✔ ' + secPl(n, 'guard') + ' called off: back to their posts' : ''; SC.okT = performance.now() + 3000; }
+  else if (act === 'off') { const n = huntOff(o); SC.okMsg = n ? '✔ ' + (n === 1 ? '1 guard called off: back to post' : n + ' guards called off: back to their posts') : ''; SC.okT = performance.now() + 3000; }
   SC.ordK = ''; SC.ordT = 0;
 }
 function scanOrd(now) { // the order bar under the cards: who you picked, and the buttons (rebuilt only when they change, so a click never lands on a button that just got replaced)
